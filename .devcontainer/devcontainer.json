@@ -4,6 +4,7 @@
   "service": "workspace",
   "workspaceFolder": "/workspace",
   "shutdownAction": "stopCompose",
+  "runArgs": ["--userns=keep-id"],
   "customizations": {
     "vscode": {
       "extensions": [

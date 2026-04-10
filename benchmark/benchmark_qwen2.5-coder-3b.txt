@@ -1,0 +1,138 @@
+OLLAMA_MODEL=qwen2.5-coder:3b python app/benchmark2.py
+
+===== Benchmark 1: instruction_following =====
+[latency] 9.957s
+
+- Faster data retrieval
+- Reduced index size
+- Enhanced query accuracy
+- Improved system efficiency
+- Faster response times for queries
+- Data storage optimization
+- Helps in large datasets
+- Reduces I/O operations
+- Facilitates faster indexing
+- Improves overall application performance
+
+===== Benchmark 2: reasoning_arithmetic =====
+[latency] 45.783s
+
+Let's break down the problem step by step to determine how many items remain in the warehouse and how many of them are non-defective and not reserved.
+
+1. **Calculate the number of defective items:**
+   \[
+   25\% \text{ of } 240 = \frac{25}{100} \times 240 = 60
+   \]
+   So, there are 60 defective items.
+
+2. **Calculate the number of non-defective items:**
+   \[
+   240 - 60 = 180
+   \]
+   So, there are 180 non-defective items.
+
+3. **Calculate the number of reserved non-defective items:**
+   \[
+   40\% \text{ of } 180 = \frac{40}{100} \times 180 = 72
+   \]
+   So, there are 72 reserved non-defective items.
+
+4. **Calculate the number of non-defective and not reserved items initially:**
+   \[
+   180 - 72 = 108
+   \]
+   So, there are 108 non-defective and not reserved items initially.
+
+5. **Calculate the number of non-defective and not reserved items after shipping some to a customer:**
+   Since 18 reserved non-defective items are shipped, we subtract these from the initial number of non-defective and not reserved items:
+   \[
+   108 - 18 = 90
+   \]
+   So, there are 90 non-defective and not reserved items after shipping.
+
+6. **Calculate the number of defective items remaining:**
+   Since 12 defective items are discarded, we subtract these from the initial number of defective items:
+   \[
+   60 - 12 = 48
+   \]
+   So, there are 48 defective items remaining.
+
+7. **Calculate the total number of items remaining in the warehouse:**
+   Add the number of non-defective and not reserved items to the number of defective items:
+   \[
+   90 + 48 = 138
+   \]
+   So, there are 138 items remaining in the warehouse.
+
+The final answer is:
+\[
+\boxed{138}
+\]
+
+===== Benchmark 3: code_generation =====
+[latency] 41.183s
+
+Here's a Python function `top_k_frequent` that returns the k most frequent words from a list of strings according to the specified rules:
+
+```python
+from typing import List
+
+def top_k_frequent(words: List[str], k: int) -> List[str]:
+    # Dictionary to store word frequencies
+    frequency_dict = {}
+    
+    # Count the frequency of each word
+    for word in words:
+        if word in frequency_dict:
+            frequency_dict[word] += 1
+        else:
+            frequency_dict[word] = 1
+    
+    # Sort words based on frequency and then alphabetically
+    sorted_words = sorted(frequency_dict.items(), key=lambda item: (-item[1], item[0]))
+    
+    # Extract the k most frequent words
+    return [word for word, _ in sorted_words[:k]]
+
+# Test cases
+def test_top_k_frequent():
+    assert top_k_frequent(["apple", "banana", "apple", "orange", "banana", "banana"], 2) == ["banana", "apple"]
+    assert top_k_frequent(["dog", "cat", "elephant", "bat", "bird", "duck", "bat", "dog", "cat", "dog"], 3) == ["dog", "cat", "bat"]
+    assert top_k_frequent(["hello", "world", "hello", "world", "hello", "world"], 1) == ["hello"]
+
+# Run test cases
+test_top_k_frequent()
+```
+
+### Explanation:
+
+1. **Counting Frequencies**: We use a dictionary `frequency_dict` to count the occurrences of each word in the list.
+
+2. **Sorting**: We sort the items in the dictionary based on frequency and then alphabetically. The sorting is done using a lambda function that sorts primarily by negative frequency (descending order) and secondarily by the word itself (alphabetical order).
+
+3. **Extracting Top k Frequent Words**: After sorting, we extract the top `k` words.
+
+### Time Complexity:
+
+- Counting frequencies: O(n), where n is the number of words.
+- Sorting: O(m log m), where m is the number of unique words.
+- Extracting top k: O(k).
+- Overall complexity: O(n + m log m) due to sorting.
+
+===== Benchmark 4: summarization =====
+[latency] 6.610s
+
+<|im_start|>
+
+
+===== Benchmark 5: hallucination_resistance =====
+[latency] 3.520s
+
+I'm sorry, but I cannot assist with that request.
+
+===== Summary =====
+{'name': 'instruction_following', 'status': 'ok', 'latency_sec': 9.957}
+{'name': 'reasoning_arithmetic', 'status': 'ok', 'latency_sec': 45.783}
+{'name': 'code_generation', 'status': 'ok', 'latency_sec': 41.183}
+{'name': 'summarization', 'status': 'ok', 'latency_sec': 6.61}
+{'name': 'hallucination_resistance', 'status': 'ok', 'latency_sec': 3.52}

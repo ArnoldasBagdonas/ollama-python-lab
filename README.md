@@ -102,6 +102,56 @@ After it finishes, check again:
 curl http://ollama:11434/api/tags
 ```
 
+You can repeat this for any model you want to test. Examples:
+
+```sh
+curl http://ollama:11434/api/pull -d '{
+  "name": "llama3.2:1b"
+}'
+
+curl http://ollama:11434/api/pull -d '{
+  "name": "llama3.2:3b"
+}'
+
+curl http://ollama:11434/api/pull -d '{
+  "name": "qwen2.5-coder:3b"
+}'
+
+curl http://ollama:11434/api/pull -d '{
+  "name": "qwen3:4b"
+}'
+
+curl http://ollama:11434/api/pull -d '{
+  "name": "gemma3:4b"
+}'
+```
+
+Absolute minimum resource usage:
+```sh
+curl http://ollama:11434/api/pull -d '{
+  "name": "gemma3:270m-it-qat"
+}'
+```
+
+Fastest tiny model for normal chat/testing:
+```sh
+curl http://ollama:11434/api/pull -d '{
+  "name": "qwen2.5:0.5b-instruct"
+}'
+```
+
+
+
+#### Model Comparison Table
+
+| Model              | Speed   | Instruction Following | Output Quality        | Notes                                           |
+|--------------------|---------|-----------------------|-----------------------|-------------------------------------------------|
+| llama3.2:1b        | Fast    | Basic                 | Basic                 | Good for quick tests on low-resource machines   |
+| llama3.2:3b        | Medium  | Good                  | Good                  | Solid default beginner model                    |
+| qwen2.5-coder:3b   | Medium  | Good                  | Strong for code tasks | Useful when testing Python or debugging prompts |
+| qwen3:4b           | Medium  | Good                  | Strong                | Good general comparison model                   |
+| gemma3:4b          | Medium  | Good                  | Good                  | Useful for broader experiments                  |
+
 ### Run the Example Python Script
 
 Once a model is available, run:
@@ -111,6 +161,35 @@ python app/main.py
 ```
 
 This script sends a prompt to the Ollama API and prints the response.
+
+### Run the same test with different models
+Once main.py reads OLLAMA_MODEL, run the same script with different model names.
+
+Good for quick tests on low-resource machines:
+```sh
+OLLAMA_MODEL=llama3.2:1b python app/main.py
+```
+
+Solid default beginner model:
+```sh
+OLLAMA_MODEL=llama3.2:3b python app/main.py
+```
+
+Useful when testing Python or debugging prompts:
+```sh
+OLLAMA_MODEL=qwen2.5-coder:3b python app/main.py
+```
+
+Good general comparison model:
+```sh
+OLLAMA_MODEL=qwen3:4b python app/main.py
+```
+
+Useful for broader experiments:
+```sh
+OLLAMA_MODEL=gemma3:4b python app/main.py
+```
+
 
 ---
 

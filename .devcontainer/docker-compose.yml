@@ -3,12 +3,14 @@ services:
     build:
       context: ..
       dockerfile: .devcontainer/Dockerfile
-    volumes:
-      - ..:/workspace:cached
-    working_dir: /workspace
     command: sleep infinity
+    working_dir: /workspace
     depends_on:
       - ollama
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace
 
   ollama:
     image: ollama/ollama:latest

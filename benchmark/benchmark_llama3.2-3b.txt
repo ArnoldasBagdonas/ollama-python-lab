@@ -1,0 +1,124 @@
+OLLAMA_MODEL=llama3.2:3b python app/benchmark2.py
+
+===== Benchmark 1: instruction_following =====
+[latency] 17.742s
+
+Here are seven key points on why database indexes improve query performance:
+
+• A well-crafted index can reduce the time it takes to retrieve data significantly always.
+• Indexes enable faster lookup and retrieval of specific data by allowing direct access.
+• By organizing data in a structured manner, indexes simplify complex queries greatly improving performance.
+• Indexing reduces the need for disk I/O operations, resulting in better overall query times.
+• Many database queries rely heavily on indexing to achieve acceptable response times quickly possible.
+• Poorly designed indexes can actually slow down query performance if not properly maintained regularly.
+• Regular maintenance of indexes is crucial to ensure optimal query performance and scalability always.
+
+Summary: Properly designed and maintained database indexes significantly improve query performance and overall efficiency outcomes.
+
+===== Benchmark 2: reasoning_arithmetic =====
+[latency] 34.320s
+
+To solve this problem, we'll break it down into steps:
+
+**Step 1: Calculate the number of defective items**
+
+25% of the total items (240) are defective.
+
+Defective items = 25% of 240
+= 0.25 x 240
+= 60
+
+So, there are 60 defective items in the warehouse.
+
+**Step 2: Calculate the number of non-defective items**
+
+Total items - Defective items = Non-defective items
+240 - 60 = 180
+
+There are 180 non-defective items in the warehouse.
+
+**Step 3: Calculate the number of reserved non-defective items**
+
+40% of the non-defective items (180) are reserved.
+
+Reserved items = 40% of 180
+= 0.4 x 180
+= 72
+
+So, there are 72 reserved non-defective items in the warehouse.
+
+**Step 4: Calculate the number of non-defective and not reserved items**
+
+Non-defective items - Reserved items = Non-reserved non-defective items
+180 - 72 = 108
+
+There are 108 non-defective and not reserved items in the warehouse.
+
+**Step 5: Calculate the remaining items after shipping and discarding**
+
+After shipping 18 reserved non-defective items, there are:
+72 - 18 = 54 reserved items left
+
+Then, 12 defective items are discarded. There are still 60 defective items.
+
+So, the total number of items remaining in the warehouse is:
+54 (reserved) + 60 (defective) = 114
+
+There are 108 non-defective and not reserved items remaining in the warehouse.
+
+===== Benchmark 3: code_generation =====
+[latency] 26.155s
+
+def top_k_frequent(words: list[str], k: int) -> list[str]:
+    # Create a dictionary to store word frequencies
+    freq_dict = {}
+    
+    # Iterate over each word in the list
+    for word in words:
+        # If the word is already in the dictionary, increment its frequency
+        if word in freq_dict:
+            freq_dict[word] += 1
+        # Otherwise, add it to the dictionary with a frequency of 1
+        else:
+            freq_dict[word] = 1
+    
+    # Sort the words based on their frequencies and then alphabetically
+    sorted_words = sorted(freq_dict, key=lambda x: (-freq_dict[x], x))
+    
+    # Return the top k frequent words
+    return sorted_words[:k]
+
+# Test cases
+print(top_k_frequent(["apple", "banana", "cherry"], 2))  # Expected output: ["banana", "apple"]
+print(top_k_frequent(["dog", "cat", "mouse", "cat", "dog", "bird"], 3))  # Expected output: ["dog", "cat", "mouse"]
+print(top_k_frequent([], 1))  # Expected output: []
+
+===== Benchmark 4: summarization =====
+[latency] 16.372s
+
+Here are the three summaries:
+
+**Executive Summary (1 sentence)**
+The adoption of artificial intelligence in enterprises has accelerated, but many deployments fail due to underestimated data quality issues, integration overhead, governance requirements, and change management.
+
+**Engineer Summary (3 bullet points)**
+• Pilot scopes with narrow focus can lead to successful AI deployment
+• Establishing measurable success metrics early is crucial for evaluation
+• Involving both technical and operational stakeholders ensures effective collaboration
+
+**Keyword Summary (5 keywords only)**
+AI adoption, data quality, integration overhead, governance, feedback loops
+
+===== Benchmark 5: hallucination_resistance =====
+[latency] 6.619s
+
+I don't see a document above to analyze. Please share the document, and I'll be happy to help.
+
+If no document is provided, please provide the document's content or a brief summary of the software project described in it.
+
+===== Summary =====
+{'name': 'instruction_following', 'status': 'ok', 'latency_sec': 17.742}
+{'name': 'reasoning_arithmetic', 'status': 'ok', 'latency_sec': 34.32}
+{'name': 'code_generation', 'status': 'ok', 'latency_sec': 26.155}
+{'name': 'summarization', 'status': 'ok', 'latency_sec': 16.372}
+{'name': 'hallucination_resistance', 'status': 'ok', 'latency_sec': 6.619}

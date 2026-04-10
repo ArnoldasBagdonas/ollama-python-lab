@@ -1,10 +1,12 @@
+import os
 import requests
 
-OLLAMA_URL = "http://ollama:11434/api/chat"
-MODEL = "gemma3"
+
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://ollama:11434")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "gemma3")
 
 payload = {
-    "model": MODEL,
+    "model": OLLAMA_MODEL,
     "messages": [
         {
             "role": "user",
@@ -14,7 +16,7 @@ payload = {
     "stream": False,
 }
 
-response = requests.post(OLLAMA_URL, json=payload, timeout=120)
+response = requests.post(f"{OLLAMA_URL}/api/chat", json=payload, timeout=120)
 response.raise_for_status()
 
 data = response.json()
