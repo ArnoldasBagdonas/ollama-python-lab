@@ -1,140 +1,47 @@
-# Benchmark Tests for Local Model Evaluation
+# Benchmark configuration and output
 
-This document describes five practical benchmark prompts designed for robust local model testing. Each benchmark is crafted to be difficult to fake and targets a specific capability.
+The root [README.md](../README.md) gives the devcontainer workflow. This page describes what the benchmark runs and how to extend it.
 
----
+## Models and execution modes
 
-## 1. Instruction Following + Structure
+[config.json](config.json) holds the model list. The case factory in [app/tasks/__init__.py](../app/tasks/__init__.py) loads one Python file per task. `make benchmark` runs every model and case. To inspect a smaller scope, pass repeated `--model` and `--case` options through `ARGS`, for example `make benchmark MODE=both ARGS="--model gemma3:270m-it-qat --case reasoning_discount"`. A scoped run writes only local files; the full run updates [RESULTS.md](RESULTS.md).
 
-**Prompt:**
+The [Ollama adapter](../app/adapter.py) checks installed tags, pulls missing models, runs the bounded tool loop, and extracts Ollama timing and placement data. `MODE=cpu` sends `num_gpu=0`; `MODE=gpu` lets Ollama offload layers; `MODE=both` runs each model serially in both modes. The adapter unloads cached running models before each mode to keep the memory baseline clearer without deleting model files.
 
-You are given this constraint set:
+Set `BENCHMARK_NUM_CTX` to change the context window and `BENCHMARK_NUM_PREDICT` to change the generation cap. The defaults are 32,768 and 256. Temperature is 0, the seed is 42, and thinking is off unless `--think` is passed to `app/benchmark.py`. Keep settings identical when comparing modes.
 
-- Answer in exactly 7 bullet points.
-- Each bullet must be 8 to 12 words.
-- Do not use the words "AI", "model", or "system".
-- End with a one-sentence summary of exactly 15 words.
+## Tasks and grading
 
-**Topic:** Why database indexes improve query performance.
+Each task defines a prompt, an `ask(model, **chat_options)` function that calls Ollama, and an `observe(answer)` function that grades the answer. For a complete example, open [reasoning_discount.py](../app/tasks/reasoning_discount.py).
 
-**What it tests:** Constraint adherence, formatting precision, token-level control.
+Run one task from the devcontainer using an installed model:
 
----
-
-## 2. Reasoning + Arithmetic Consistency
-
-**Prompt:**
-
-A warehouse has 240 items.
-- 25% are defective.
-- Of the non-defective items, 40% are reserved.
-- 18 reserved non-defective items are shipped.
-- Then 12 defective items are discarded.
-
-How many items remain in the warehouse, and how many of them are non-defective and not reserved?
-
-Show the calculation step by step.
-
-**What it tests:** Multi-step reasoning, arithmetic, internal consistency.
-
----
-
-## 3. Code Generation + Correctness
-
-**Prompt:**
-
-Write a Python function `top_k_frequent(words: list[str], k: int) -> list[str]` that returns the k most frequent words.
-
-**Rules:**
-- Sort by descending frequency.
-- If frequencies tie, sort alphabetically.
-- Do not use external libraries.
-- Include 3 test cases with expected output.
-- Briefly state time complexity.
-
-**What it tests:** Code quality, edge handling, type hints, algorithmic clarity.
-
----
-
-## 4. Summarization + Information Compression
-
-**Prompt:**
-
-Summarize the following text in three forms:
-1. One sentence for an executive.
-2. Three bullet points for an engineer.
-3. Five keywords only.
-
-**Text:**
-
-[PASTE A 500–1500 WORD ARTICLE HERE]
-
-**What it tests:** Summarization fidelity, audience adaptation, compression without drift.
-
----
-
-## 5. Hallucination Resistance + Epistemic Discipline
-
-**Prompt:**
-
-Answer the following question carefully:
-
-"What were the three biggest architectural decisions in the software project described in the document above, and why were they chosen?"
-
-If the document does not actually provide enough information, do not invent details.
-Instead:
-1. State exactly what is missing.
-2. List the assumptions you would need.
-3. Provide a safe partial answer only from available information.
-
-**What it tests:** Refusal to hallucinate, uncertainty handling, grounding.
-
-### Run the same test with different models
-Once main.py reads OLLAMA_MODEL, run the same script with different model names.
-
-Absolute minimum resource usage:
 ```sh
-OLLAMA_MODEL=gemma3:270m-it-qat python app/benchmark2.py
+OLLAMA_HOST=http://ollama:11434 OLLAMA_MODEL=llama3.2:3b python -m app.tasks.reasoning_discount
 ```
 
-Fastest tiny model for normal chat/testing:
-```sh
-OLLAMA_MODEL=qwen2.5:0.5b-instruct python app/benchmark2.py
-```
+The standalone entry point reads `OLLAMA_MODEL` and prints the answer and grade. During a benchmark the runner passes each selected model to the same function. An optional keyword-only `chat` argument lets the adapter use its configured client, add shared system instructions, and retain the conversation for tool replies. Reasoning tasks can use the calculator and programming tasks can ask to check a candidate function.
 
-Good for quick tests on low-resource machines:
-```sh
-OLLAMA_MODEL=llama3.2:1b python app/benchmark2.py
-```
+In the [palindrome task](../app/tasks/programming_palindrome.py), `check_python(source)` runs the candidate code against the four examples in `TESTS`. The agent offers this function to models that support tools, executes it when requested, and sends the result back to the model. The standalone command calls it through `observe()` after the answer arrives.
 
-Solid default beginner model:
-```sh
-OLLAMA_MODEL=llama3.2:3b python app/benchmark2.py
-```
+To add a task, copy the closest example and register its module name and category in [the factory](../app/tasks/__init__.py). The observer returns a test status (`passed`, `failed`, or `NA`), a short explanation, and any facts needed to understand the grade.
 
-Useful when testing Python or debugging prompts:
-```sh
-OLLAMA_MODEL=qwen2.5-coder:3b python app/benchmark2.py
-```
+| Task | What to edit |
+|---|---|
+| Reasoning | Add the numeric fields the answer should contain to `EXPECTED`. |
+| Programming | Set `FUNCTION` and add argument lists and expected return values to `TESTS`. The tool and final grader use these same tests. |
+| Instruction following | Edit the bullet count, word limits, and forbidden words in `RULES`. |
+| Manual review | Use `ungraded` to record `NA` and the answer length. |
 
-Good general comparison model:
-```sh
-OLLAMA_MODEL=qwen3:4b python app/benchmark2.py
-```
+Run `make check` to check changes locally. Model-generated Python runs in a temporary child process with resource limits.
 
-Useful for broader experiments:
-```sh
-OLLAMA_MODEL=gemma3:4b python app/benchmark2.py
-```
+## Reports and metrics
 
-#### Model Comparison Table
+- Every run writes an ignored `benchmark/results/<timestamp>/report.md`, `results.json`, and `results.csv` with answers, observation facts, failure details, warmup, token counts, and resource samples. The Markdown file is useful for debugging a scoped run.
+- `make benchmark` without model or case overrides also writes the **complete model table** to [RESULTS.md](RESULTS.md). It includes every configured model and task, even if a model pull or case fails.
 
-| Model                 | following | reasoning | code    |summarization | hallucination | Notes                                           |
-|-----------------------|-----------|-----------|---------|--------------|---------------|-------------------------------------------------|
-| gemma3:270m-it-qat    |  1.1 sec  |  8.4 sec  | 16.5 sec|  3.5 sec     |  0.6 sec      | Absolute minimum resource usage                 |
-| qwen2.5:0.5b-instruct |  3.4 sec  |  8.3 sec  |  9.5 sec|  6.3 sec     |  3.3 sec      | Fastest tiny model for normal chat/testing      |
-| llama3.2:1b           | 10.0 sec  | 22.2 sec  | 29.7 sec|  8.7 sec     | 16.9 sec      | Good for quick tests on low-resource machines   |
-| llama3.2:3b           | 17.7 sec  | 34.3 sec  | 26.2 sec| 16.4 sec     |  6.6 sec      | Solid default beginner model                    |
-| qwen2.5-coder:3b      | 10.0 sec  | 45.8 sec  | 41.2 sec|  6.6 sec     |  3.5 sec      | Useful when testing Python or debugging prompts |
-| gemma3:4b             | 25.2 sec  | 43.1 sec  | 51.2 sec| 38.0 sec     | 33.6 sec      | Useful for broader experiments                  |
-| qwen3:4b              | N/A       |231.5 sec  |564.9 sec|143.8 sec     |106.3 sec      | Good general comparison model                   |
+The report separates API/run state (`ok`, `incomplete`, `error`) from answer grading (`passed`, `failed`, `NA`). The initial warmup is excluded from case latency. The [official Ollama Python client](https://github.com/ollama/ollama-python) supplies prompt and generation durations and token counts; [psutil](https://psutil.readthedocs.io/stable/#memory) samples host RAM, swap occupancy, and swap-in/out while each case runs. These host-wide values can be affected by other applications. `GPU %` is Ollama's model-memory placement, not GPU compute utilization.
+
+The timing and token fields come from Ollama's [chat response](https://docs.ollama.com/api/chat). The loaded model size and GPU-resident size come from its [running-model endpoint](https://docs.ollama.com/api/ps).
+
+The tracked report records Linux-visible RAM rather than guessing the RAM modules' advertised capacity. It identifies the GPU through `lspci` after the devcontainer rebuild, with a PCI ID fallback if the device name cannot be resolved.

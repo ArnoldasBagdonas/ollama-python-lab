@@ -1,0 +1,10 @@
+# Requires the native Linux Docker Engine with access to the host AMD GPU.
+# Docker Desktop for Linux runs in a VM and does not expose these host devices.
+services:
+  ollama:
+    environment:
+      # Ollama otherwise drops the integrated Radeon 8060S during GPU discovery.
+      OLLAMA_IGPU_ENABLE: "1"
+    devices:
+      - /dev/kfd:/dev/kfd
+      - /dev/dri:/dev/dri
