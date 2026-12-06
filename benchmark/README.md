@@ -4,9 +4,9 @@ The root [README.md](../README.md) gives the devcontainer workflow. This page de
 
 ## Models and execution modes
 
-[config.json](config.json) holds the model list. The case factory in [app/tasks/__init__.py](../app/tasks/__init__.py) loads one Python file per task. `make benchmark` runs every model and case. To inspect a smaller scope, pass repeated `--model` and `--case` options through `ARGS`, for example `make benchmark MODE=both ARGS="--model gemma3:270m-it-qat --case reasoning_discount"`. A scoped run writes only local files; the full run updates [RESULTS.md](RESULTS.md).
+[config.json](config.json) holds the model list. The case factory in [app/tasks/__init__.py](../app/tasks/__init__.py) loads one Python file per task. `make benchmark` runs every model and case on CPU. To inspect a smaller scope, pass repeated `--model` and `--case` options through `ARGS`, for example `make benchmark ARGS="--model gemma3:270m-it-qat --case reasoning_discount"`. A scoped run writes only local files. The full run updates [RESULTS.md](RESULTS.md).
 
-The [Ollama adapter](../app/adapter.py) checks installed tags, pulls missing models, runs the bounded tool loop, and extracts Ollama timing and placement data. `MODE=cpu` sends `num_gpu=0`; `MODE=gpu` lets Ollama offload layers; `MODE=both` runs each model serially in both modes. The adapter unloads cached running models before each mode to keep the memory baseline clearer without deleting model files.
+The [Ollama adapter](../app/adapter.py) checks installed tags, pulls missing models, runs the bounded tool loop, and extracts Ollama timing and placement data. CPU mode sends `num_gpu=0`. With a separately configured GPU-capable Ollama server, `MODE=gpu` allows GPU offload and `MODE=both` runs each model serially in both modes. The adapter unloads cached running models before each mode to keep the memory baseline clearer without deleting model files.
 
 Set `BENCHMARK_NUM_CTX` to change the context window and `BENCHMARK_NUM_PREDICT` to change the generation cap. The defaults are 32,768 and 256. Temperature is 0, the seed is 42, and thinking is off unless `--think` is passed to `app/benchmark.py`. Keep settings identical when comparing modes.
 
@@ -44,4 +44,4 @@ The report separates API/run state (`ok`, `incomplete`, `error`) from answer gra
 
 The timing and token fields come from Ollama's [chat response](https://docs.ollama.com/api/chat). The loaded model size and GPU-resident size come from its [running-model endpoint](https://docs.ollama.com/api/ps).
 
-The tracked report records Linux-visible RAM rather than guessing the RAM modules' advertised capacity. It identifies the GPU through `lspci` after the devcontainer rebuild, with a PCI ID fallback if the device name cannot be resolved.
+The report records the Linux-visible RAM and swap where the benchmark runs. On Docker Desktop, those figures describe the Linux VM.

@@ -4,7 +4,6 @@ services:
       context: ..
       dockerfile: .devcontainer/Dockerfile
     command: sleep infinity
-    working_dir: /workspace
     depends_on:
       - ollama
     volumes:

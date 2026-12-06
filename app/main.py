@@ -9,7 +9,7 @@ from tasks import create_cases
 
 
 name = sys.argv[1] if len(sys.argv) > 1 else "reasoning_discount"
-mode = os.getenv("MODE", "gpu")
+mode = os.getenv("MODE", "cpu")
 try:
     case = create_cases([name])[0]
 except ValueError as exc:

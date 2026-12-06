@@ -224,7 +224,7 @@ def write_reports(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=("cpu", "gpu", "both"), default="gpu")
+    parser.add_argument("--mode", choices=("cpu", "gpu", "both"), default="cpu")
     parser.add_argument("--model", action="append", help="Run only this model; repeat for multiple models")
     parser.add_argument("--case", action="append", help="Run only this case; repeat for multiple cases")
     parser.add_argument("--context", type=int, default=int(os.getenv("BENCHMARK_NUM_CTX", "32768")))
