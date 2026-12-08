@@ -1,0 +1,10 @@
+name: ollama-python-lab-linux-amd
+
+services:
+  ollama:
+    environment:
+      OLLAMA_IGPU_ENABLE: "1"
+    devices:
+      - /dev/kfd:/dev/kfd
+      - /dev/dri:/dev/dri
+    ports: !reset []

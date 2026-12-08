@@ -12,9 +12,12 @@ Start with a small Python agent in [app/main.py](app/main.py), then benchmark lo
 
 The Ollama model volume persists across devcontainer rebuilds. Pulling an installed model is skipped.
 
-## Windows AMD GPU
+## GPU devcontainers
 
-With Docker Desktop's WSL 2 backend and a compatible AMD Windows driver, run **Dev Containers: Reopen in Container** and choose **Windows AMD GPU (WSL2)**. If you're already in **Portable CPU only**, use **Dev Containers: Switch Container**. The Ollama image bundles ROCm and the AMD ROCDXG bridge. Docker passes in the WSL GPU device and DXCore library. [AMD's ROCDXG container guide](https://github.com/ROCm/librocdxg#using-rocdxg-in-docker-containers)
+Run **Dev Containers: Reopen in Container** and select the option for your host. If you're already in a devcontainer, use **Dev Containers: Switch Container**.
+
+- **Windows AMD GPU (WSL2)** uses Docker Desktop's WSL 2 backend and a compatible AMD Windows driver. The Ollama image bundles ROCm and the AMD ROCDXG bridge. Docker passes in the WSL GPU device and DXCore library. [AMD's ROCDXG container guide](https://github.com/ROCm/librocdxg#using-rocdxg-in-docker-containers)
+- **Linux AMD GPU (Ubuntu)** uses native Docker Engine with the Compose plugin and the AMD driver on the host. Check that `/dev/kfd` and a `/dev/dri/renderD*` device exist on Ubuntu. The Ollama service receives those devices and uses the Vulkan backend bundled in the image. [Docker Engine on Ubuntu](https://docs.docker.com/engine/install/ubuntu/) · [Ollama Vulkan setup](https://docs.ollama.com/docker#vulkan-support)
 
 Run one small model in both modes from the devcontainer terminal:
 
@@ -22,7 +25,7 @@ Run one small model in both modes from the devcontainer terminal:
 make benchmark MODE=both ARGS="--model gemma3:270m-it-qat --case reasoning_discount"
 ```
 
-The report should show zero GPU placement in the CPU run and nonzero placement in the GPU run. This devcontainer has its own persistent model volume and Ollama is reachable from the workspace at `http://ollama:11434`.
+The report should show zero GPU placement in the CPU run and nonzero placement in the GPU run. Each GPU devcontainer has its own persistent model volume. The workspace reaches Ollama at `http://ollama:11434`.
 
 ## Benchmark settings
 
