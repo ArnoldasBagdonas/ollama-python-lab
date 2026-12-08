@@ -1,0 +1,20 @@
+name: ollama-python-lab-windows-amd
+
+services:
+  ollama:
+    image: ollama-python-lab-windows-amd:0.40.21
+    build:
+      context: windows-amd
+    environment:
+      HSA_ENABLE_DXG_DETECTION: "1"
+      OLLAMA_IGPU_ENABLE: "1"
+    devices:
+      - /dev/dxg:/dev/dxg
+    ports: !reset []
+    volumes:
+      - type: bind
+        source: /usr/lib/wsl/lib/libdxcore.so
+        target: /usr/lib/libdxcore.so
+        read_only: true
+        bind:
+          create_host_path: false

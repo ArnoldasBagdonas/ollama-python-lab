@@ -1,16 +1,28 @@
 # Ollama Python Lab
 
-Start with a small Python agent in [app/main.py](app/main.py), then benchmark local Ollama models. The same CPU-only devcontainer runs on Linux and Windows. The benchmark checks reasoning and generated code, records RAM and swap visible to the workspace, and writes a model table to [benchmark/RESULTS.md](benchmark/RESULTS.md) after a complete run.
+Start with a small Python agent in [app/main.py](app/main.py), then benchmark local Ollama models. The default CPU devcontainer runs on Linux and Windows. The benchmark checks reasoning and generated code, records RAM and swap visible to the workspace, and writes a model table to [benchmark/RESULTS.md](benchmark/RESULTS.md) after a complete run.
 
 ## Workflow
 
 1. **Start Docker on the host.** Use Docker Engine or Docker Desktop on Linux, or Docker Desktop in Linux container mode on Windows. Check that `docker version` shows both **Client** and **Server**.
-2. **Rebuild the devcontainer.** Open this repository in VS Code with the Dev Containers extension and run **Dev Containers: Rebuild and Reopen in Container**. The rebuild installs the Python dependencies and starts Ollama. See the [VS Code devcontainer guide](https://code.visualstudio.com/docs/devcontainers/create-dev-container) for setup details.
+2. **Rebuild the devcontainer.** Open this repository in VS Code with the Dev Containers extension, run **Dev Containers: Rebuild and Reopen in Container**, and select **Portable CPU only**. The rebuild installs the Python dependencies and starts Ollama. See the [VS Code devcontainer guide](https://code.visualstudio.com/docs/devcontainers/create-dev-container) for setup details.
 3. **Try the agent.** In the devcontainer terminal at `/workspace`, run `python app/main.py`. It selects a passing model from a recent benchmark when possible, otherwise starts with `llama3.2:3b`, downloads it if needed, and solves one graded reasoning task.
 4. **Try one benchmark case.** Run `make benchmark ARGS="--model gemma3:270m-it-qat --case reasoning_discount"` in the same terminal. The run prints the path to a local Markdown report and JSON/CSV data under Git-ignored `benchmark/results/`.
 5. **Run the complete benchmark.** Run `make benchmark` without overrides. It downloads missing models, runs every configured case on the CPU, and updates [benchmark/RESULTS.md](benchmark/RESULTS.md) with the complete model table and host details.
 
 The Ollama model volume persists across devcontainer rebuilds. Pulling an installed model is skipped.
+
+## Windows AMD GPU
+
+With Docker Desktop's WSL 2 backend and a compatible AMD Windows driver, run **Dev Containers: Reopen in Container** and choose **Windows AMD GPU (WSL2)**. If you're already in **Portable CPU only**, use **Dev Containers: Switch Container**. The Ollama image bundles ROCm and the AMD ROCDXG bridge. Docker passes in the WSL GPU device and DXCore library. [AMD's ROCDXG container guide](https://github.com/ROCm/librocdxg#using-rocdxg-in-docker-containers)
+
+Run one small model in both modes from the devcontainer terminal:
+
+```sh
+make benchmark MODE=both ARGS="--model gemma3:270m-it-qat --case reasoning_discount"
+```
+
+The report should show zero GPU placement in the CPU run and nonzero placement in the GPU run. This devcontainer has its own persistent model volume and Ollama is reachable from the workspace at `http://ollama:11434`.
 
 ## Benchmark settings
 

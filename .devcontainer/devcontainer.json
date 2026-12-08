@@ -1,5 +1,5 @@
 {
-  "name": "ollama-python-lab",
+  "name": "Portable CPU only",
   "dockerComposeFile": ["docker-compose.yml"],
   "service": "workspace",
   "workspaceFolder": "/workspace",
