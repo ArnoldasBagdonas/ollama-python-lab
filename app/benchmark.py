@@ -22,13 +22,16 @@ from tasks import create_cases
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "benchmark" / "results"
+LOCAL_RESULTS = RESULTS.with_name("results-local")
 GIB = 1024**3
 MIB = 1024**2
 
 
-def choose_model(case_name: str, mode: str, results_dir: Path = RESULTS) -> str:
+def choose_model(case_name: str, mode: str, results_dir: Path | None = None) -> str:
     """Use the fastest passing tool-capable model in the newest relevant run."""
-    for path in sorted(results_dir.glob("*/results.json"), reverse=True):
+    directories = (results_dir,) if results_dir is not None else (RESULTS, LOCAL_RESULTS)
+    reports = (path for directory in directories for path in directory.glob("*/results.json"))
+    for path in sorted(reports, key=lambda report: report.parent.name, reverse=True):
         rows = json.loads(path.read_text(encoding="utf-8"))["rows"]
         passed = [
             row for row in rows
@@ -240,6 +243,15 @@ def main(argv: list[str] | None = None) -> int:
     except ValueError as exc:
         parser.error(str(exc))
     full_run = not (args.model or args.case)
+    output = args.output or RESULTS / report_now().strftime("%Y%m%d-%H%M%S-%f")
+    try:
+        output.mkdir(parents=True, exist_ok=True)
+    except PermissionError:
+        if args.output is not None:
+            raise
+        output = LOCAL_RESULTS / output.name
+        output.mkdir(parents=True, exist_ok=True)
+        print(f"[report] {RESULTS} is read-only for this user. Writing to {output}.", flush=True)
     agent = OllamaAdapter(timeout=args.timeout, think=args.think)
     started_at = report_now().isoformat(timespec="seconds")
     try:
@@ -258,7 +270,6 @@ def main(argv: list[str] | None = None) -> int:
             continue
         for mode in modes:
             rows.extend(one_run(agent, model, mode, cases, args.context, args.num_predict))
-    output = args.output or RESULTS / report_now().strftime("%Y%m%d-%H%M%S")
     meta = {
         "started_at": started_at,
         "finished_at": report_now().isoformat(timespec="seconds"),

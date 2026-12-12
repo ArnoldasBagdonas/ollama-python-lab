@@ -4,7 +4,7 @@ import os
 import sys
 
 from adapter import OllamaAdapter
-from benchmark import RESULTS, choose_model
+from benchmark import choose_model
 from tasks import create_cases
 
 
@@ -16,7 +16,7 @@ except ValueError as exc:
     raise SystemExit(str(exc)) from exc
 
 try:
-    model = os.getenv("OLLAMA_MODEL") or choose_model(name, mode, RESULTS)
+    model = os.getenv("OLLAMA_MODEL") or choose_model(name, mode)
 except ValueError:
     model = "llama3.2:3b"
 

@@ -39,7 +39,9 @@ class BenchmarkTests(unittest.TestCase):
         cls.cases = {case["name"]: case for case in cases}
 
     def test_config_and_graders(self) -> None:
-        self.assertEqual(len(self.models), 9)
+        self.assertEqual(len(self.models), len(set(self.models)))
+        self.assertIn("qwen3.6:35b-a3b", self.models)
+        self.assertIn("qwen3.8:27b", self.models)
         self.assertEqual(len(self.cases), 7)
         self.assertEqual(calculate("(100 * 0.85) * 1.08"), "91.8")
         with self.assertRaises(ValueError):

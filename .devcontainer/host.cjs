@@ -1,0 +1,290 @@
+// Runs with desktop VS Code's bundled Node runtime on Ubuntu and Windows.
+const cp = require('node:child_process');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const net = require('node:net');
+const os = require('node:os');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { setTimeout: delay } = require('node:timers/promises');
+const { createInterface } = require('node:readline');
+
+const root = path.dirname(__dirname);
+const windows = process.platform === 'win32';
+const extension = 'ms-vscode-remote.remote-containers';
+const checkoutKey = crypto.createHash('sha256').update(root).digest('hex').slice(0, 20);
+// Keep the undo record compatible with previous launches of this checkout.
+const stateFile = path.join(os.homedir(), '.ollama-python-lab', checkoutKey, 'state.json');
+
+function run(command, args, { capture = false, allowFailure = false, env = process.env } = {}) {
+    const result = cp.spawnSync(command, args, {
+        encoding: 'utf8', env, cwd: root,
+        stdio: capture ? ['inherit', 'pipe', 'pipe'] : 'inherit',
+    });
+    if (result.error) {
+        if (result.error.code === 'ENOENT') throw new Error(`Install ${command} and make it available on PATH.`);
+        throw result.error;
+    }
+    if (!allowFailure && result.status !== 0) {
+        throw new Error(result.stderr?.trim() || `${command} ${args[0]} failed (exit ${result.status}).`);
+    }
+    return result;
+}
+
+const output = (command, args) => run(command, args, { capture: true }).stdout.trim();
+const lines = text => text.split(/\r?\n/).filter(Boolean);
+const docker = (context, ...args) => run('docker', ['--context', context, ...args]);
+const query = (context, ...args) => output('docker', ['--context', context, ...args]);
+const active = unit => run('systemctl', ['is-active', '--quiet', unit], { allowFailure: true }).status === 0;
+const defaultEngine = win => win ? 'desktop-linux' : 'default';
+
+function readState() {
+    return fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, 'utf8')) : {};
+}
+
+function saveState(state) {
+    fs.mkdirSync(path.dirname(stateFile), { recursive: true });
+    fs.writeFileSync(stateFile + '.tmp', JSON.stringify(state), { mode: 0o600 });
+    fs.renameSync(stateFile + '.tmp', stateFile);
+}
+
+function desktopStatus() {
+    return JSON.parse(output('docker', ['desktop', 'status', '--format', 'json'])).Status.toLowerCase();
+}
+
+function prepareEngine(state, win = windows, save = saveState) {
+    if (win) {
+        const status = desktopStatus();
+        if (status === 'stopped') {
+            state.previous_context ??= output('docker', ['context', 'show']);
+            state.started_desktop = true;
+            save(state);
+            run('docker', ['desktop', 'start']);
+        } else if (status !== 'running') {
+            throw new Error(`Docker Desktop is ${status}. Retry after startup finishes.`);
+        }
+        const current = run('docker', ['--context', 'default', 'info', '--format', '{{.OSType}}'],
+            { capture: true, allowFailure: true });
+        if (current.stdout.trim() === 'windows') {
+            if (query('default', 'ps', '-q')) throw new Error('Stop Windows containers before switching to Linux containers.');
+            state.previous_context ??= output('docker', ['context', 'show']);
+            state.switched_engine = true;
+            save(state);
+            run('docker', ['desktop', 'engine', 'use', 'linux']);
+        }
+    } else {
+        if (output('systemctl', ['show', 'docker.service', '-p', 'LoadState', '--value']) !== 'loaded') {
+            throw new Error('Install native Docker Engine and its Compose plugin for Ubuntu.');
+        }
+        if (!active('docker.service')) {
+            state.started_units ??= ['docker.socket', 'docker.service'].filter(unit => !active(unit));
+            save(state);
+            run('sudo', ['systemctl', 'start', 'docker.service']);
+        }
+    }
+    const context = defaultEngine(win);
+    const server = JSON.parse(query(context, 'info', '--format', '{{json .}}'));
+    if (server.OSType !== 'linux' || (win && !/microsoft/i.test(server.KernelVersion))) {
+        throw new Error('Select Linux containers and the WSL 2 engine in Docker Desktop, apply and restart.');
+    }
+    if (!win && /docker desktop/i.test(server.OperatingSystem)) throw new Error('Select native Docker Engine for the default context.');
+    query(context, 'compose', 'version');
+    return context;
+}
+
+function undo(state, win = windows) {
+    if (!Object.keys(state).length) return console.log('Setup has no recorded host changes to undo.');
+    const running = win ? desktopStatus() === 'running' : active('docker.service');
+    const windowsMode = win && running && state.switched_engine && query('default', 'info', '--format', '{{.OSType}}') === 'windows';
+    if (running && query(windowsMode ? 'default' : defaultEngine(win), 'ps', '-q')) {
+        throw new Error('Close the dev container and stop remaining workloads on this engine before undoing startup.');
+    }
+    if (win) {
+        const current = output('docker', ['context', 'show']);
+        if (running && state.switched_engine && !windowsMode) run('docker', ['desktop', 'engine', 'use', 'windows']);
+        if (running && state.started_desktop) run('docker', ['desktop', 'stop']);
+        if (current === 'desktop-linux' || current === state.previous_context) run('docker', ['context', 'use', state.previous_context]);
+    } else {
+        const units = ['docker.socket', 'docker.service'].filter(unit => state.started_units.includes(unit));
+        if (units.length) run('sudo', ['systemctl', 'stop', ...units]);
+    }
+    fs.rmSync(stateFile, { force: true });
+    console.log('Restored the previous Docker backend settings.');
+}
+
+function checkGpu() {
+    if (windows) {
+        const result = run('wsl.exe', ['-d', 'docker-desktop', '--exec', 'sh', '-c',
+            'test -c /dev/dxg && test -r /usr/lib/wsl/lib/libdxcore.so'], { capture: true, allowFailure: true });
+        if (result.status !== 0) throw new Error('Install the compatible Windows AMD driver, update WSL and restart Desktop, or use MODE=cpu.');
+    } else {
+        const dri = '/dev/dri';
+        const found = fs.existsSync(dri) && fs.readdirSync(dri).some(name => {
+            const vendor = path.join('/sys/class/drm', name, 'device/vendor');
+            return /^renderD\d+$/.test(name) && fs.statSync(path.join(dri, name)).isCharacterDevice()
+                && fs.existsSync(vendor) && fs.readFileSync(vendor, 'utf8').trim() === '0x1002';
+        });
+        if (!found || !fs.statSync('/dev/kfd', { throwIfNoEntry: false })?.isCharacterDevice()) {
+            throw new Error('Enable the AMD driver for /dev/kfd and an AMD render node, or use MODE=cpu.');
+        }
+    }
+}
+
+function code(args, options) {
+    if (!windows) return run('code', args, options);
+    // Launch the Windows CLI directly, including when the checkout is a WSL UNC path.
+    const cli = path.join(path.dirname(process.execPath), 'resources/app/out/cli.js');
+    if (!fs.existsSync(cli)) throw new Error('Install desktop VS Code and put code.cmd on PATH.');
+    return run(process.execPath, [cli, ...args], { ...options, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } });
+}
+
+function editorUri(folder, config, context, win = windows) {
+    const file = pathToFileURL(config, { windows: win });
+    const authority = {
+        hostPath: folder, settings: { context },
+        configFile: { scheme: 'file', authority: file.host, path: decodeURIComponent(file.pathname) },
+    };
+    return 'vscode-remote://dev-container+' + Buffer.from(JSON.stringify(authority)).toString('hex') + '/workspace';
+}
+
+const composeLabel = 'com.docker.compose.';
+function samePath(a, b) { return !!a && path.relative(a, b) === ''; }
+
+// Keep actual Compose project names, including the ones VS Code assigns to CPU profiles.
+function composeContainers(context) {
+    const fields = ['project', 'project.working_dir', 'service'].map(label => `{{json (.Label "${composeLabel}${label}")}}`);
+    const format = '[' + [...fields, '{{json (.Label "devcontainer.local_folder")}}', '{{json .Image}}'].join(',') + ']';
+    return lines(query(context, 'ps', '-a', '--filter', 'label=' + composeLabel + 'project', '--format', format))
+        .map(row => {
+            const [project, directory, service, owner, image] = JSON.parse(row);
+            return { project, directory, service, owner, image };
+        });
+}
+
+async function openContainer(mode) {
+    if (!['gpu', 'cpu'].includes(mode)) throw new Error('Use MODE=gpu or MODE=cpu for make devcontainer.');
+    const location = code(['--locate-extension', extension], { capture: true, allowFailure: true }).stdout.trim();
+    const cli = path.join(location, 'dist/spec-node/devContainersSpecCLI.js');
+    if (!location || !fs.existsSync(cli)) throw new Error(`Install Dev Containers with code --install-extension ${extension}.`);
+    const context = prepareEngine(readState());
+    if (mode === 'gpu') checkGpu();
+    const directory = path.join(root, '.devcontainer', mode === 'cpu' ? '' : windows ? 'windows-amd' : 'linux-amd');
+    const config = path.join(directory, 'devcontainer.json');
+    const profile = JSON.parse(fs.readFileSync(config, 'utf8'));
+    const files = profile.dockerComposeFile.flatMap(file => ['-f', path.resolve(directory, file)]);
+    const project = JSON.parse(query(context, 'compose', ...files, 'config', '--format', 'json')).name;
+    if (composeContainers(context).some(c => c.project === project && (c.owner && !samePath(c.owner, root)
+            || c.directory && !samePath(c.directory, path.join(root, '.devcontainer'))))) {
+        throw new Error(`Compose project ${project} already belongs to a different checkout.`);
+    }
+    console.log(`Rebuilding ${profile.name} on Docker context ${context} …`);
+    const build = cp.spawnSync(process.execPath, [cli, 'up', '--workspace-folder', root, '--config', config, '--remove-existing-container'], {
+        cwd: root, encoding: 'utf8', stdio: ['inherit', 'pipe', 'inherit'], env: { ...process.env, DOCKER_CONTEXT: context, ELECTRON_RUN_AS_NODE: '1' },
+    });
+    if (build.error) throw build.error;
+    if (build.status !== 0) throw new Error(build.stdout.trim() || 'The dev container rebuild failed.');
+    const { containerId } = JSON.parse(lines(build.stdout).at(-1));
+    for (let attempt = 0; attempt < 60; attempt++) {
+        const result = run('docker', ['--context', context, 'exec', containerId, 'python', '-c',
+            "import urllib.request; urllib.request.urlopen('http://ollama:11434/api/version', timeout=2).read()"], { capture: true, allowFailure: true });
+        if (result.status === 0) {
+            code(['--new-window', '--folder-uri', editorUri(root, config, context)]);
+            console.log(`Run make benchmark MODE=${mode} in the container terminal.`);
+            return;
+        }
+        await delay(1000);
+    }
+    throw new Error('The workspace started but Ollama did not answer on port 11434. Check the Ollama service logs.');
+}
+
+function cleanupEngine() {
+    const context = process.env.PURGE_CONTEXT || defaultEngine(windows);
+    if (!['default', 'desktop-linux'].includes(context)) throw new Error('Use PURGE_CONTEXT=default or desktop-linux.');
+    const endpoint = query(context, 'context', 'inspect', context, '--format', '{{ (index .Endpoints "docker").Host }}');
+    if (!/^(unix:\/\/\/|npipe:\/\/\/\/\.\/pipe\/)/.test(endpoint)) throw new Error(`Cleanup requires a local Docker socket. Found ${endpoint}.`);
+    return context;
+}
+
+function cleanDevcontainer() {
+    const context = cleanupEngine();
+    const directory = path.join(root, '.devcontainer');
+    const containers = composeContainers(context);
+    const belongsHere = c => samePath(c.directory, directory) && (!c.owner || samePath(c.owner, root));
+    const projects = new Set(containers.filter(belongsHere).map(c => c.project));
+    const workspaceImages = new Set();
+    for (const project of projects) {
+        const members = containers.filter(c => c.project === project);
+        if (!members.every(belongsHere)) throw new Error(`Another checkout also uses Compose project ${project}. Cleanup stopped.`);
+        for (const c of members) {
+            if (c.service === 'workspace' && c.image.startsWith('vsc-')) workspaceImages.add(c.image);
+        }
+    }
+    for (const project of projects) {
+        // Both profiles extend these same two services. Compose preserves named volumes.
+        docker(context, 'compose', '-p', project, '-f', path.join(directory, 'docker-compose.yml'), 'down', '--rmi', 'local');
+    }
+    for (const image of workspaceImages) {
+        if (query(context, 'image', 'ls', '-q', image) && !query(context, 'ps', '-aq', '--filter', 'ancestor=' + image)) {
+            docker(context, 'image', 'rm', image);
+        }
+    }
+    console.log(projects.size ? 'Cleaned this checkout’s dev containers. Model volumes are available for the next build.'
+        : 'No dev containers found for this checkout.');
+}
+
+async function cleanDocker(input = process.stdin) {
+    const context = cleanupEngine();
+    console.log(`Docker disk usage on ${context}`);
+    docker(context, 'system', 'df');
+    console.log('This stops every container and permanently deletes images, build cache, unused networks and local volumes for every project on this engine, including Ollama models and databases.');
+    const prompt = createInterface({ input });
+    process.stdout.write(`Type 'purge ${context}' to continue: `);
+    let answer;
+    try {
+        for await (const line of prompt) { answer = line; break; }
+    } finally { prompt.close(); }
+    if (answer !== 'purge ' + context) throw new Error('Cleanup cancelled.');
+    const running = lines(query(context, 'container', 'ls', '--quiet'));
+    for (let start = 0; start < running.length; start += 100) docker(context, 'container', 'stop', ...running.slice(start, start + 100));
+    docker(context, 'system', 'prune', '--all', '--force');
+    docker(context, 'volume', 'prune', '--all', '--force');
+    docker(context, 'system', 'df');
+    if (query(context, 'container', 'ls', '--all', '--quiet')) throw new Error('Containers remain. Check for automatically restarted workloads.');
+}
+
+async function main(action, mode = 'gpu') {
+    if (action === undefined || ['help', '--help', '-h'].includes(action)) {
+        console.log(`host.cjs <command>
+  open [gpu|cpu]      Rebuild the workspace and open VS Code. Defaults to GPU.
+  undo                Restore Docker settings changed by setup.
+  devcontainer-clean  Remove this checkout's dev containers and local workspace images.
+  docker-clean-all    Confirm and purge every project on the engine, including model volumes.
+
+Run make help for the corresponding Make targets and benchmark examples.`);
+        return;
+    }
+    // Drop inherited Docker routing and Electron's CLI-only mode for child applications.
+    for (const key of ['DOCKER_CONTEXT', 'DOCKER_HOST', 'DOCKER_TLS_VERIFY', 'DOCKER_CERT_PATH', 'ELECTRON_RUN_AS_NODE']) delete process.env[key];
+    // OS-owned IPC addresses are released even if Make is interrupted.
+    const lock = net.createServer(socket => socket.destroy());
+    const address = windows ? '\\\\.\\pipe\\ollama-lab-' + checkoutKey : '\0ollama-lab-' + checkoutKey;
+    await new Promise((resolve, reject) => {
+        lock.once('error', error => reject(error.code === 'EADDRINUSE' ? new Error('Another host command is running for this checkout.') : error));
+        lock.listen(address, resolve);
+    });
+    try {
+        switch (action) {
+        case 'open': return await openContainer(mode);
+        case 'undo': return undo(readState());
+        case 'devcontainer-clean': return cleanDevcontainer();
+        case 'docker-clean-all': return await cleanDocker();
+        default: throw new Error('Unknown host command: ' + action + '. Run make help to see the available targets.');
+        }
+    } finally { lock.close(); }
+}
+
+module.exports = { prepareEngine, undo, editorUri, cleanDocker, cleanDevcontainer };
+if (require.main === module) main(...process.argv.slice(2)).catch(error => {
+    console.error(error.message);
+    process.exitCode = 1;
+});
