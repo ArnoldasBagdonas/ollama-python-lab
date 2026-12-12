@@ -210,8 +210,7 @@ function openContainer(mode) {
     code(['--reuse-window', '--folder-uri', editorUri(root, config, context)]);
 }
 
-function cleanupEngine() {
-    const context = process.env.PURGE_CONTEXT || defaultEngine(windows);
+function cleanupEngine(context = process.env.PURGE_CONTEXT || defaultEngine(windows)) {
     if (!['default', 'desktop-linux'].includes(context)) throw new Error('Use PURGE_CONTEXT=default or desktop-linux.');
     const endpoint = query(context, 'context', 'inspect', context, '--format', '{{ (index .Endpoints "docker").Host }}');
     if (!/^(unix:\/\/\/|npipe:\/\/\/\/\.\/pipe\/)/.test(endpoint)) throw new Error(`Cleanup requires a local Docker socket. Found ${endpoint}.`);
@@ -245,12 +244,18 @@ function cleanDevcontainer() {
         : 'No dev containers found for this checkout.');
 }
 
-async function cleanDocker(input = process.stdin) {
-    const context = cleanupEngine();
-    console.log(`Docker disk usage on ${context}`);
-    docker(context, 'system', 'df');
-    console.log('This stops every container and permanently deletes images, build cache, unused networks and local volumes for every project on this engine, including Ollama models and databases.');
-    process.stdout.write(`Type 'purge ${context}' to continue: `);
+function purgeContexts(win, selected) {
+    if (selected || win) return [cleanupEngine(selected || defaultEngine(win))];
+    const registered = lines(output('docker', ['context', 'ls', '--format', '{{.Name}}']));
+    const contexts = ['default'];
+    if (registered.includes('desktop-linux')) contexts.push('desktop-linux');
+    return contexts.map(context => cleanupEngine(context));
+}
+
+async function confirmPurge(contexts, input) {
+    const confirmation = 'purge ' + contexts.join(' ');
+    console.log(`This stops every container and permanently deletes images, build cache, unused networks and local volumes for every project on ${contexts.join(' and ')}, including Ollama models and databases.`);
+    process.stdout.write(`Type '${confirmation}' to continue: `);
     let answer;
     const prompt = createInterface({ input });
     try {
@@ -265,14 +270,18 @@ async function cleanDocker(input = process.stdin) {
             answer = /^([^\r\n]*)\r?\n$/.exec(buffer.toString('utf8', 0, bytesRead))?.[1];
         } finally { await consoleInput.close(); }
     }
-    if (answer !== 'purge ' + context) throw new Error('Cleanup cancelled.');
+    if (answer !== confirmation) throw new Error('Cleanup cancelled.');
+}
+
+function purgeEngine(context, win) {
+    console.log(`Cleaning Docker context ${context}`);
     const running = lines(query(context, 'container', 'ls', '--quiet'));
     for (let start = 0; start < running.length; start += 100) docker(context, 'container', 'stop', ...running.slice(start, start + 100));
     docker(context, 'system', 'prune', '--all', '--force');
     docker(context, 'volume', 'prune', '--all', '--force');
     docker(context, 'system', 'df');
     if (query(context, 'container', 'ls', '--all', '--quiet')) throw new Error('Containers remain. Check for automatically restarted workloads.');
-    if (windows && context === 'desktop-linux') {
+    if (win && context === 'desktop-linux') {
         const disk = path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'),
             'Docker', 'wsl', 'disk', 'docker_data.vhdx');
         console.log(`
@@ -293,13 +302,45 @@ Wait for compaction to finish before restarting Docker Desktop.`);
     }
 }
 
+async function cleanDocker(input = process.stdin, win = windows, selected = process.env.PURGE_CONTEXT) {
+    const contexts = purgeContexts(win, selected);
+    const engines = new Map();
+    for (const context of contexts) {
+        try {
+            const id = query(context, 'info', '--format', '{{.ID}}');
+            if (!id) throw new Error('Docker returned an empty engine ID.');
+            if (engines.has(id)) {
+                console.log(`${context} shares the engine already listed for ${engines.get(id)}.`);
+                continue;
+            }
+            engines.set(id, context);
+            console.log(`Docker disk usage on ${context}`);
+            docker(context, 'system', 'df');
+        } catch (error) {
+            throw new Error(`Cannot inspect ${context}. Start or check this engine, or select a single engine with PURGE_CONTEXT.\n${error.message}`);
+        }
+    }
+    await confirmPurge(contexts, input);
+    const failures = [];
+    for (const [id, context] of engines) {
+        try {
+            if (query(context, 'info', '--format', '{{.ID}}') !== id) throw new Error('The Docker engine changed after confirmation.');
+            purgeEngine(context, win);
+        } catch (error) {
+            failures.push(`${context}: ${error.message}`);
+        }
+    }
+    if (failures.length) throw new Error(failures.join('\n'));
+}
+
 async function main(action, mode = 'auto') {
     if (action === undefined || ['help', '--help', '-h'].includes(action)) {
         console.log(`host.cjs <command>
   open [auto|gpu|cpu] Open the devcontainer in the current VS Code window. Auto prefers GPU.
   undo                Restore Docker settings changed by setup.
   devcontainer-clean  Remove this checkout's dev containers and local workspace images.
-  docker-clean-all    Confirm and purge every project on the engine, including model volumes.
+  docker-clean-all    Purge native Docker and registered Docker Desktop on Ubuntu, or Docker Desktop on Windows/WSL.
+                      Type the displayed confirmation. Set PURGE_CONTEXT to select one engine.
 
 Run make help for the corresponding Make targets and benchmark examples.`);
         return;

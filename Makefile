@@ -62,8 +62,9 @@ On the host
   make devcontainer        Prefer AMD GPU and fall back to CPU. Use MODE=gpu to require GPU or MODE=cpu for CPU only.
   make devcontainer-undo   Restore the Docker backend settings changed by setup.
   make devcontainer-clean  Remove this checkout's containers, networks and workspace images. Keep downloaded models.
-  make docker-clean-all    After confirmation, purge ALL projects on the selected Docker engine, including model and database volumes.
-                           Cleanup uses default on Ubuntu and desktop-linux on Windows/WSL. Override with PURGE_CONTEXT.
+  make docker-clean-all    Purge ALL projects, including model and database volumes. Shows disk usage and asks once.
+                           Ubuntu uses native Docker and Docker Desktop when its context exists. Windows/WSL uses Docker Desktop.
+                           Start the selected engines first. Limit cleanup with PURGE_CONTEXT=default or PURGE_CONTEXT=desktop-linux.
 
 Inside the dev container
   make benchmark           Run the full suite. MODE=cpu (default), MODE=gpu or MODE=both.

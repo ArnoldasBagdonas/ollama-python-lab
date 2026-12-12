@@ -22,9 +22,9 @@ Run cleanup commands from a host terminal while Docker is running.
 | Target | Scope |
 |---|---|
 | `make devcontainer-clean` | Removes this checkout's Compose containers, networks, and local workspace images. Keeps downloaded Ollama models for the next run. |
-| `make docker-clean-all` | Asks for confirmation, then removes **every project's containers, images, local volumes (including models), unused networks, and build cache** on one Docker engine. |
+| `make docker-clean-all` | Shows disk usage on each selected engine and asks once before removing **every project's containers, images, local volumes (including models), unused networks, and build cache**. |
 
-Ubuntu targets native Docker (`default`). Windows and WSL target `desktop-linux`. Use `PURGE_CONTEXT=desktop-linux` to select Docker Desktop on Ubuntu.
+On Ubuntu, `make docker-clean-all` targets native Docker (`default`) and also Docker Desktop when its `desktop-linux` context exists. Each selected engine must be running. Windows and WSL target Docker Desktop. To purge just one engine, use `make docker-clean-all PURGE_CONTEXT=default` or `make docker-clean-all PURGE_CONTEXT=desktop-linux`.
 
 ## Choose what to measure
 

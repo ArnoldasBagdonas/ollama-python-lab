@@ -157,23 +157,79 @@ test('scoped clean refuses a Compose name shared with a different checkout', t =
     assert.throws(() => host.cleanDevcontainer(), /Another checkout/);
 });
 
-for (const confirmed of [false, true]) {
-    test('engine purge with confirmation ' + confirmed, async t => {
-        const ops = [];
-        const context = process.env.PURGE_CONTEXT || (process.platform === 'win32' ? 'desktop-linux' : 'default');
-        const input = Readable.from([confirmed ? 'purge ' + context + '\n' : 'cancel\n']);
-        fakeDocker(t, args => {
-            const cmd = args.slice(2).join(' ');
-            if (cmd.startsWith('context inspect')) return 'unix:///var/run/docker.sock';
-            ops.push(cmd);
-            return cmd === 'container ls --quiet' ? 'running' : '';
-        });
-        if (confirmed) {
-            await host.cleanDocker(input);
-            assert.deepEqual(ops, ['system df', 'container ls --quiet', 'container stop running', 'system prune --all --force', 'volume prune --all --force', 'system df', 'container ls --all --quiet']);
-        } else {
-            await assert.rejects(host.cleanDocker(input), /cancelled/);
-            assert.deepEqual(ops, ['system df']);
-        }
+function simulatePurge(t, { registered = ['default', 'desktop-linux', 'remote'],
+    engineId = context => context, endpoint = context => 'unix:///run/' + context + '.sock' } = {}) {
+    const calls = [];
+    fakeDocker(t, args => {
+        if (args.join(' ') === 'context ls --format {{.Name}}') return registered.join('\n');
+        const [flag, context, ...command] = args;
+        assert.equal(flag, '--context');
+        assert.ok(registered.includes(context));
+        if (command[0] === 'context') return endpoint(context);
+        if (command.join(' ') === 'info --format {{.ID}}') return engineId(context);
+        calls.push([context, command.join(' ')]);
+        if (command.join(' ') === 'container ls --quiet') return context + '-container';
+    });
+    return calls;
+}
+
+const reply = answer => Readable.from([answer + '\n']);
+const expectedPurge = context => ['container ls --quiet', 'container stop ' + context + '-container',
+    'system prune --all --force', 'volume prune --all --force', 'system df', 'container ls --all --quiet']
+    .map(command => [context, command]);
+
+test('Ubuntu previews both local engines and purges both after one confirmation', async t => {
+    const calls = simulatePurge(t);
+    await host.cleanDocker(reply('purge default desktop-linux'), false, '');
+    assert.deepEqual(calls, [
+        ['default', 'system df'], ['desktop-linux', 'system df'],
+        ...expectedPurge('default'), ...expectedPurge('desktop-linux'),
+    ]);
+});
+
+test('a single-engine answer cannot authorize a two-engine purge', async t => {
+    const calls = simulatePurge(t);
+    await assert.rejects(host.cleanDocker(reply('purge default'), false, ''), /cancelled/);
+    assert.deepEqual(calls, [['default', 'system df'], ['desktop-linux', 'system df']]);
+});
+
+test('an unreachable registered Desktop stops cleanup before either engine is purged', async t => {
+    const calls = simulatePurge(t, { engineId(context) {
+        if (context === 'desktop-linux') throw new Error('socket unavailable');
+        return context;
+    } });
+    await assert.rejects(host.cleanDocker(reply('purge default desktop-linux'), false, ''), /Cannot inspect desktop-linux/);
+    assert.deepEqual(calls, [['default', 'system df']]);
+});
+
+test('a remote endpoint in a registered local context prevents cleanup', async t => {
+    const calls = simulatePurge(t, { endpoint: context => context === 'default' ? 'unix:///run/docker.sock' : 'ssh://other' });
+    await assert.rejects(host.cleanDocker(reply('purge default desktop-linux'), false, ''), /local Docker socket/);
+    assert.deepEqual(calls, []);
+});
+
+test('two contexts pointing to one daemon purge it once', async t => {
+    const calls = simulatePurge(t, { engineId: () => 'shared' });
+    await host.cleanDocker(reply('purge default desktop-linux'), false, '');
+    assert.deepEqual(calls, [['default', 'system df'], ...expectedPurge('default')]);
+});
+
+test('a replaced engine is skipped and reported while the other confirmed engine is cleaned', async t => {
+    let nativeChecks = 0;
+    const calls = simulatePurge(t, { engineId: context => context === 'default' ? 'native-' + ++nativeChecks : context });
+    await assert.rejects(host.cleanDocker(reply('purge default desktop-linux'), false, ''), /default: The Docker engine changed/);
+    assert.deepEqual(calls, [['default', 'system df'], ['desktop-linux', 'system df'], ...expectedPurge('desktop-linux')]);
+});
+
+for (const [label, registered, win, selected, target] of [
+    ['native-only Ubuntu', ['default'], false, '', 'default'],
+    ['Windows and WSL', ['default', 'desktop-linux'], true, '', 'desktop-linux'],
+    ['explicit native context', ['default', 'desktop-linux'], false, 'default', 'default'],
+    ['explicit Desktop context', ['default', 'desktop-linux'], false, 'desktop-linux', 'desktop-linux'],
+]) {
+    test(label + ' previews and purges one engine', async t => {
+        const calls = simulatePurge(t, { registered });
+        await host.cleanDocker(reply('purge ' + target), win, selected);
+        assert.deepEqual(calls, [[target, 'system df'], ...expectedPurge(target)]);
     });
 }
