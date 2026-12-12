@@ -1,4 +1,4 @@
-.PHONY: benchmark check help devcontainer devcontainer-undo devcontainer-clean docker-clean-all
+.PHONY: benchmark check run help devcontainer devcontainer-undo devcontainer-clean docker-clean-all
 
 # Execute host.cjs with VS Code's bundled runtime.
 host_targets := devcontainer devcontainer-undo devcontainer-clean docker-clean-all
@@ -39,9 +39,14 @@ benchmark:
 
 check:
 	python -m unittest discover -s tests
+	node --test tests/*.test.cjs
+
+run: export WEBUI_MODEL := $(MODEL)
+run:
+	@node .devcontainer/run.cjs
 
 devcontainer:
-	@$(call launch_host,open $(or $(MODE),gpu))
+	@$(call launch_host,open $(or $(MODE),auto))
 
 devcontainer-undo:
 	@$(call launch_host,undo)
@@ -54,7 +59,7 @@ docker-clean-all:
 
 define HELP_TEXT
 On the host
-  make devcontainer        Open the AMD GPU workspace in the current VS Code window. Use MODE=cpu for CPU only.
+  make devcontainer        Prefer AMD GPU and fall back to CPU. Use MODE=gpu to require GPU or MODE=cpu for CPU only.
   make devcontainer-undo   Restore the Docker backend settings changed by setup.
   make devcontainer-clean  Remove this checkout's containers, networks and workspace images. Keep downloaded models.
   make docker-clean-all    After confirmation, purge ALL projects on the selected Docker engine, including model and database volumes.
@@ -62,9 +67,17 @@ On the host
 
 Inside the dev container
   make benchmark           Run the full suite. MODE=cpu (default), MODE=gpu or MODE=both.
-  make check               Run the Python tests.
+  make check               Run the Python and Node.js tests.
 
   Example: make benchmark MODE=both ARGS="--model gemma3:270m-it-qat --case reasoning_discount"
+
+Experimental features inside the dev container
+  make run                 Start Open WebUI and preload the first installed recommended model.
+                           Combine r (recommended), d (all defaults), and model names with commas.
+                           Press Enter on an empty line to skip downloads.
+  make run MODEL=tag       Choose an Ollama model for this run, including tags outside models.json.
+  Cline                    Open Cline in the VS Code sidebar to use local Ollama independently.
+                           Both tools use context limits from models.json. Set a limit to null for Ollama's default.
 
 Anywhere in the checkout
   make help                Show these commands.

@@ -45,6 +45,44 @@ test('Windows editor URIs retain drive and WSL checkout paths', () => {
     }
 });
 
+test('Windows automatic mode requires both an AMD adapter and WSL GPU forwarding', t => {
+    let adapter = 'PCI\\VEN_1002&DEV_1586';
+    let forwarding = 0;
+    const calls = [];
+    t.mock.method(cp, 'spawnSync', command => {
+        calls.push(command);
+        if (command === 'pnputil.exe') return { status: 0, stdout: adapter };
+        assert.equal(command, 'wsl.exe');
+        return { status: forwarding, stdout: '' };
+    });
+    assert.equal(host.selectMode('cpu', true), 'cpu');
+    assert.deepEqual(calls, []);
+    assert.equal(host.selectMode('auto', true), 'gpu');
+    forwarding = 1;
+    assert.equal(host.selectMode('auto', true), 'cpu');
+    assert.throws(() => host.selectMode('gpu', true), /WSL 2 GPU device/);
+    adapter = 'PCI\\VEN_10DE&DEV_2803';
+    calls.length = 0;
+    assert.equal(host.selectMode('auto', true), 'cpu');
+    assert.deepEqual(calls, ['pnputil.exe']);
+});
+
+test('Ubuntu automatic mode requires an AMD render node and /dev/kfd', t => {
+    let vendor = '0x1002';
+    let kfd = true;
+    t.mock.method(fs, 'existsSync', () => true);
+    t.mock.method(fs, 'readdirSync', () => ['card0', 'renderD128']);
+    t.mock.method(fs, 'statSync', file => ({ isCharacterDevice: () => file !== '/dev/kfd' || kfd }));
+    t.mock.method(fs, 'readFileSync', () => vendor);
+    assert.equal(host.selectMode('auto', false), 'gpu');
+    kfd = false;
+    assert.equal(host.selectMode('auto', false), 'cpu');
+    assert.throws(() => host.selectMode('gpu', false), /AMD render node/);
+    kfd = true;
+    vendor = '0x8086';
+    assert.equal(host.selectMode('auto', false), 'cpu');
+});
+
 test('Ubuntu undo checks for workloads before stopping the service it started', t => {
     t.mock.method(cp, 'spawnSync', (command, args) => {
         if (command === 'systemctl') return { status: 0 };

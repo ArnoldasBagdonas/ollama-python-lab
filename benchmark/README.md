@@ -17,7 +17,7 @@ Each task defines a prompt, an `ask(model, **chat_options)` function that calls 
 Run one task from the devcontainer using an installed model:
 
 ```sh
-OLLAMA_HOST=http://ollama:11434 OLLAMA_MODEL=llama3.2:3b python -m app.tasks.reasoning_discount
+OLLAMA_URL=http://ollama-direct:11434 OLLAMA_MODEL=llama3.2:3b python -m app.tasks.reasoning_discount
 ```
 
 The standalone entry point reads `OLLAMA_MODEL` and prints the answer and grade. During a benchmark the runner passes each selected model to the same function. An optional keyword-only `chat` argument lets the adapter use its configured client, add shared system instructions, and retain the conversation for tool replies. Reasoning tasks can use the calculator and programming tasks can ask to check a candidate function.

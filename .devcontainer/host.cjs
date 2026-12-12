@@ -111,22 +111,36 @@ function undo(state, win = windows) {
     console.log('Restored the previous Docker backend settings.');
 }
 
-function checkGpu() {
-    if (windows) {
+function gpuIssue(win) {
+    if (win) {
+        const displays = run('pnputil.exe', ['/enum-devices', '/class', 'Display', '/connected'],
+            { capture: true, allowFailure: true });
+        if (displays.status !== 0 || !/PCI\\VEN_1002&/i.test(displays.stdout)) {
+            return 'No AMD display adapter was detected on Windows.';
+        }
         const result = run('wsl.exe', ['-d', 'docker-desktop', '--exec', 'sh', '-c',
             'test -c /dev/dxg && test -r /usr/lib/wsl/lib/libdxcore.so'], { capture: true, allowFailure: true });
-        if (result.status !== 0) throw new Error('Install the compatible Windows AMD driver, update WSL and restart Desktop, or use MODE=cpu.');
+        if (result.status !== 0) return 'Docker Desktop cannot see the WSL 2 GPU device and DXCore library.';
     } else {
         const dri = '/dev/dri';
         const found = fs.existsSync(dri) && fs.readdirSync(dri).some(name => {
             const vendor = path.join('/sys/class/drm', name, 'device/vendor');
-            return /^renderD\d+$/.test(name) && fs.statSync(path.join(dri, name)).isCharacterDevice()
+            return /^renderD\d+$/.test(name) && fs.statSync(path.join(dri, name), { throwIfNoEntry: false })?.isCharacterDevice()
                 && fs.existsSync(vendor) && fs.readFileSync(vendor, 'utf8').trim() === '0x1002';
         });
         if (!found || !fs.statSync('/dev/kfd', { throwIfNoEntry: false })?.isCharacterDevice()) {
-            throw new Error('Enable the AMD driver for /dev/kfd and an AMD render node, or use MODE=cpu.');
+            return 'Linux does not expose /dev/kfd and an AMD render node.';
         }
     }
+}
+
+function selectMode(mode, win = windows) {
+    if (mode === 'cpu') return 'cpu';
+    const issue = gpuIssue(win);
+    if (!issue) return 'gpu';
+    if (mode === 'gpu') throw new Error(issue + ' Use MODE=cpu to open the CPU profile.');
+    console.log(issue + ' Opening the CPU profile.');
+    return 'cpu';
 }
 
 function windowsCodeCli(runtime) {
@@ -178,12 +192,12 @@ function composeContainers(context) {
 }
 
 function openContainer(mode) {
-    if (!['gpu', 'cpu'].includes(mode)) throw new Error('Use MODE=gpu or MODE=cpu for make devcontainer.');
+    if (!['auto', 'gpu', 'cpu'].includes(mode)) throw new Error('Use MODE=auto, MODE=gpu or MODE=cpu for make devcontainer.');
     const location = code(['--locate-extension', extension], { capture: true, allowFailure: true }).stdout.trim();
     if (!location || !fs.existsSync(location)) throw new Error(`Install Dev Containers with code --install-extension ${extension}.`);
     const context = prepareEngine(readState());
-    if (mode === 'gpu') checkGpu();
-    const directory = path.join(root, '.devcontainer', mode === 'cpu' ? '' : windows ? 'windows-amd' : 'linux-amd');
+    const selected = selectMode(mode);
+    const directory = path.join(root, '.devcontainer', selected === 'cpu' ? '' : windows ? 'windows-amd' : 'linux-amd');
     const config = path.join(directory, 'devcontainer.json');
     const profile = JSON.parse(fs.readFileSync(config, 'utf8'));
     const files = profile.dockerComposeFile.flatMap(file => ['-f', path.resolve(directory, file)]);
@@ -258,12 +272,31 @@ async function cleanDocker(input = process.stdin) {
     docker(context, 'volume', 'prune', '--all', '--force');
     docker(context, 'system', 'df');
     if (query(context, 'container', 'ls', '--all', '--quiet')) throw new Error('Containers remain. Check for automatically restarted workloads.');
+    if (windows && context === 'desktop-linux') {
+        const disk = path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'),
+            'Docker', 'wsl', 'disk', 'docker_data.vhdx');
+        console.log(`
+Docker cleanup complete. Windows may still reserve space for Docker Desktop's WSL 2 virtual disk.
+To reclaim space manually, verify the disk location in Docker Desktop > Settings > Resources > Advanced.
+Save work in all WSL distributions and quit Docker Desktop. Open PowerShell as Administrator and run
+
+  wsl --shutdown
+  diskpart
+
+At the DISKPART prompt, use the verified VHDX path in the first command.
+
+  select vdisk file="${fs.existsSync(disk) ? disk : '<full path to Docker Desktop VHDX>'}"
+  compact vdisk
+  exit
+
+Wait for compaction to finish before restarting Docker Desktop.`);
+    }
 }
 
-async function main(action, mode = 'gpu') {
+async function main(action, mode = 'auto') {
     if (action === undefined || ['help', '--help', '-h'].includes(action)) {
         console.log(`host.cjs <command>
-  open [gpu|cpu]      Open the devcontainer in the current VS Code window. Defaults to GPU.
+  open [auto|gpu|cpu] Open the devcontainer in the current VS Code window. Auto prefers GPU.
   undo                Restore Docker settings changed by setup.
   devcontainer-clean  Remove this checkout's dev containers and local workspace images.
   docker-clean-all    Confirm and purge every project on the engine, including model volumes.
@@ -291,7 +324,7 @@ Run make help for the corresponding Make targets and benchmark examples.`);
     } finally { lock.close(); }
 }
 
-module.exports = { prepareEngine, undo, editorUri, windowsCodeCli, cleanDocker, cleanDevcontainer };
+module.exports = { prepareEngine, undo, editorUri, windowsCodeCli, cleanDocker, cleanDevcontainer, selectMode };
 if (require.main === module) main(...process.argv.slice(2)).catch(error => {
     console.error(error.message);
     process.exitCode = 1;

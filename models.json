@@ -1,0 +1,190 @@
+{
+  "context": {
+    "qwen4:35b-a3b-q4_K_M": 1048576,
+    "qwen3.6:35b": 262144,
+    "qwen3.8:27b-q4_K_M": 262144,
+    "gemma4:31b-it-q4_K_M": 262144,
+    "gpt-oss:20b": 131072,
+    "qwen3.6:35b-a3b-q8_0": 262144,
+    "qwen3.6:35b-a3b-mtp-q8_0": 262144,
+    "qwen3-next:80b-a3b-thinking-q4_K_M": 262144,
+    "qwen3-next:80b-a3b-instruct-q4_K_M": 262144,
+    "inkling-2-mini:26b-a5b-iq4_NL": 1048576,
+    "qwen3.6:35b-a3b-coding": 262144,
+    "flint-1.1:40b-a2b-q4_K_M": 262144,
+    "glm-4.7-flash:q4_K_M": 202752,
+    "qwen3.8:27b-q8_0": 262144,
+    "deepseek-r1:32b": 131072,
+    "deepseek-r1:32b-qwen-distill-q8_0": 131072,
+    "qwq:32b": 40960,
+    "ornith-1.5:35b": 262144,
+    "gemma4:31b-it-q8_0": 262144,
+    "gemma4:26b-a4b-it-qat": 262144,
+    "nemotron-3.5-lightning:30b": 1048576,
+    "gemma4:26b-a4b-it-q8_0": 262144,
+    "translategemma:27b-it-q4_K_M": 131072,
+    "translategemma:27b-it-q8_0": 131072,
+    "translategemma:12b-it-bf16": 131072,
+    "translategemma:12b-it-q8_0": 131072,
+    "translategemma:12b-it-q4_K_M": 131072
+  },
+  "recommended": [
+    {
+      "model": "qwen3.6:35b",
+      "description": "Primary resident model, mathematics, fast reasoning"
+    },
+    {
+      "model": "qwen4:35b-a3b-q4_K_M",
+      "description": "Advanced intelligence, programming, automation"
+    }
+  ],
+  "models": [
+    {
+      "name": "General intelligence",
+      "description": "General assistance, knowledge work, research, synthesis and complex everyday questions.",
+      "default": "qwen4:35b-a3b-q4_K_M",
+      "models": [
+        "qwen4:35b-a3b-q4_K_M",
+        "qwen3.6:35b",
+        "qwen3.8:27b-q4_K_M",
+        "gemma4:31b-it-q4_K_M",
+        "gpt-oss:20b",
+        "qwen3.6:35b-a3b-q8_0",
+        "qwen3.6:35b-a3b-mtp-q8_0",
+        "qwen3-next:80b-a3b-thinking-q4_K_M",
+        "qwen3-next:80b-a3b-instruct-q4_K_M"
+      ]
+    },
+    {
+      "name": "Programming",
+      "description": "Code generation, debugging, architecture, code review and software engineering.",
+      "default": "qwen4:35b-a3b-q4_K_M",
+      "models": [
+        "qwen4:35b-a3b-q4_K_M",
+        "inkling-2-mini:26b-a5b-iq4_NL",
+        "qwen3.6:35b-a3b-coding",
+        "flint-1.1:40b-a2b-q4_K_M",
+        "glm-4.7-flash:q4_K_M",
+        "qwen3.6:35b-a3b-q8_0",
+        "qwen3.6:35b-a3b-mtp-q8_0",
+        "qwen3-next:80b-a3b-thinking-q4_K_M"
+      ]
+    },
+    {
+      "name": "Mathematics",
+      "description": "Mathematical problem solving, symbolic reasoning, statistics and quantitative analysis.",
+      "default": "qwen3.6:35b",
+      "models": [
+        "qwen3.6:35b",
+        "qwen3.8:27b-q8_0",
+        "deepseek-r1:32b",
+        "deepseek-r1:32b-qwen-distill-q8_0",
+        "qwq:32b",
+        "qwen3.6:35b-a3b-q8_0",
+        "qwen3.6:35b-a3b-mtp-q8_0",
+        "qwen3-next:80b-a3b-thinking-q4_K_M"
+      ]
+    },
+    {
+      "name": "Complex and scientific reasoning",
+      "description": "Scientific analysis, logical inference, planning, problem decomposition and independent verification.",
+      "default": "qwen3.8:27b-q4_K_M",
+      "models": [
+        "qwen3.8:27b-q4_K_M",
+        "qwen3.8:27b-q8_0",
+        "qwen4:35b-a3b-q4_K_M",
+        "ornith-1.5:35b",
+        "deepseek-r1:32b",
+        "deepseek-r1:32b-qwen-distill-q8_0",
+        "qwq:32b",
+        "qwen3.6:35b-a3b-q8_0",
+        "qwen3.6:35b-a3b-mtp-q8_0",
+        "qwen3-next:80b-a3b-thinking-q4_K_M"
+      ]
+    },
+    {
+      "name": "Psychology and human behaviour",
+      "description": "Academic psychology, interpersonal communication, behavioural analysis and reflective conversations; not clinical diagnosis.",
+      "default": "gemma4:31b-it-q4_K_M",
+      "models": [
+        "gemma4:31b-it-q4_K_M",
+        "gemma4:31b-it-q8_0",
+        "qwen3.6:35b",
+        "qwen3.8:27b-q4_K_M",
+        "qwen3.6:35b-a3b-q8_0",
+        "qwen3-next:80b-a3b-instruct-q4_K_M"
+      ]
+    },
+    {
+      "name": "Creative and professional writing",
+      "description": "Reports, correspondence, editing, storytelling, tone adaptation and long-form writing.",
+      "default": "qwen3.8:27b-q4_K_M",
+      "models": [
+        "qwen3.8:27b-q4_K_M",
+        "gemma4:31b-it-q8_0",
+        "gemma4:31b-it-q4_K_M",
+        "gemma4:26b-a4b-it-qat",
+        "nemotron-3.5-lightning:30b",
+        "qwen3.6:35b-a3b-q8_0",
+        "qwen3-next:80b-a3b-instruct-q4_K_M",
+        "qwen3-next:80b-a3b-thinking-q4_K_M"
+      ]
+    },
+    {
+      "name": "Vision and document analysis",
+      "description": "Interpret images, screenshots, charts, diagrams and visually rich documents.",
+      "default": "inkling-2-mini:26b-a5b-iq4_NL",
+      "models": [
+        "inkling-2-mini:26b-a5b-iq4_NL",
+        "gemma4:26b-a4b-it-q8_0",
+        "gemma4:26b-a4b-it-qat",
+        "gemma4:31b-it-q4_K_M",
+        "qwen3.6:35b-a3b-q8_0",
+        "qwen3.6:35b-a3b-mtp-q8_0"
+      ]
+    },
+    {
+      "name": "Agents and automation",
+      "description": "Tool calling, structured output, multi-step workflows and task automation.",
+      "default": "qwen4:35b-a3b-q4_K_M",
+      "models": [
+        "qwen4:35b-a3b-q4_K_M",
+        "inkling-2-mini:26b-a5b-iq4_NL",
+        "nemotron-3.5-lightning:30b",
+        "flint-1.1:40b-a2b-q4_K_M",
+        "glm-4.7-flash:q4_K_M",
+        "qwen3.6:35b-a3b-q8_0",
+        "qwen3.6:35b-a3b-mtp-q8_0",
+        "qwen3-next:80b-a3b-instruct-q4_K_M"
+      ]
+    },
+    {
+      "name": "Voice and low-latency assistance",
+      "description": "Interactive conversation and quick answers; speech recognition and synthesis are handled by separate audio engines.",
+      "default": "qwen3.6:35b",
+      "models": [
+        "qwen3.6:35b",
+        "gpt-oss:20b",
+        "glm-4.7-flash:q4_K_M",
+        "gemma4:26b-a4b-it-qat"
+      ]
+    },
+    {
+      "name": "Translation and localization",
+      "description": "Multilingual translation, document and image-text translation, localization, terminology preservation and adaptation to the target language and cultural context.",
+      "default": "translategemma:27b-it-q4_K_M",
+      "models": [
+        "translategemma:27b-it-q4_K_M",
+        "translategemma:27b-it-q8_0",
+        "translategemma:12b-it-bf16",
+        "translategemma:12b-it-q8_0",
+        "translategemma:12b-it-q4_K_M",
+        "gemma4:31b-it-q4_K_M",
+        "gemma4:31b-it-q8_0",
+        "qwen3.6:35b",
+        "qwen3.8:27b-q4_K_M",
+        "qwen4:35b-a3b-q4_K_M"
+      ]
+    }
+  ]
+}

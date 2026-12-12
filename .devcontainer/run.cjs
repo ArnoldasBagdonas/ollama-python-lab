@@ -1,0 +1,200 @@
+const fs = require('node:fs');
+const net = require('node:net');
+const { spawn, execFileSync } = require('node:child_process');
+const readline = require('node:readline');
+const { Readable } = require('node:stream');
+const { setTimeout: sleep } = require('node:timers/promises');
+const { STATE, VENV, OLLAMA, api, inventory, tag } = require('./models.cjs');
+
+const url = 'http://127.0.0.1:3000';
+const log = STATE + '/server.log';
+const data = STATE + '/data';
+
+async function ready() {
+    try {
+        const response = await fetch(url + '/ready', { signal: AbortSignal.timeout(2000) });
+        await response.body?.cancel();
+        return response.ok;
+    } catch {
+        return false;
+    }
+}
+
+async function startWebUI() {
+    execFileSync('mountpoint', ['-q', STATE]);
+    const executable = VENV + '/bin/open-webui';
+    if (!fs.existsSync(VENV + '/.installed') || !fs.existsSync(executable)) {
+        throw Error('Rebuild the devcontainer to finish Open WebUI setup.');
+    }
+    await api('version');
+    if (await ready()) return;
+    fs.mkdirSync(data, { mode: 0o700, recursive: true });
+    console.log('Starting Open WebUI. Startup log:', log);
+    const fd = fs.openSync(log, 'a');
+    const child = spawn('flock', ['-n', '-F', '-E', '75', STATE + '/server.lock',
+        executable, 'serve', '--host', '127.0.0.1', '--port', '3000'], {
+        detached: true, cwd: data, stdio: ['ignore', fd, fd],
+        env: {
+            ...process.env, DATA_DIR: data, OLLAMA_BASE_URL: OLLAMA,
+            ENABLE_OPENAI_API: 'false', ENABLE_VERSION_UPDATE_CHECK: 'false',
+            EMBEDDING_ENGINE: 'ollama', EMBEDDING_MODEL: 'nomic-embed-text',
+        },
+    });
+    fs.closeSync(fd);
+    child.unref();
+    const deadline = Date.now() + 300000;
+    while (Date.now() < deadline) {
+        if (await ready()) return;
+        // Exit 75 means another launcher owns the lock and is starting WebUI.
+        if (child.signalCode || (child.exitCode !== null && child.exitCode !== 75)) {
+            throw Error('Open WebUI exited. See ' + log);
+        }
+        await sleep(1000);
+    }
+    throw Error('Open WebUI did not become ready. See ' + log);
+}
+
+function printInventory(config, installed, loaded) {
+    const names = new Set();
+    function row(name, marked) {
+        names.add(name);
+        const status = loaded.has(name) ? 'loaded' : installed.has(name) ? 'installed' : 'missing';
+        console.log(' ', marked ? '*' : ' ', status.padEnd(9), name);
+    }
+    console.log('\nOpen WebUI inventory (* = category default)');
+    for (const group of config.models) {
+        console.log('\n' + group.name);
+        if (group.description) console.log('  ' + group.description);
+        for (const name of group.models) row(name, name === group.default);
+    }
+    console.log('\nRecommended models');
+    for (const item of config.recommended) {
+        row(tag(item.model), true);
+        if (item.description) console.log('              ' + item.description);
+    }
+    const missing = [...names].filter(name => !installed.has(name)).length;
+    console.log('\n%d models available, %d installed, %d missing.', names.size, names.size - missing, missing);
+}
+
+async function ask(prompt) {
+    const input = readline.createInterface({ input: process.stdin, output: process.stdout });
+    try {
+        process.stdout.write(prompt);
+        for await (const line of input) return line.trim();
+        return '';
+    } finally {
+        input.close();
+    }
+}
+
+function downloads(answer, config, installed) {
+    const chosen = new Set();
+    for (const token of answer.split(',').map(s => s.trim()).filter(Boolean)) {
+        const names = /^r$/i.test(token) ? config.startup : /^d$/i.test(token) ? config.defaults : [tag(token)];
+        for (const name of names) if (!installed.has(name)) chosen.add(name);
+    }
+    return [...chosen];
+}
+
+async function choose(config, installed, requested) {
+    if (!process.stdin.isTTY) return [];
+    if (requested) {
+        if (installed.has(requested)) return [];
+        const answer = await ask('Install ' + requested + '? Type y or press Enter to skip: ');
+        return /^y(es)?$/i.test(answer) ? [requested] : [];
+    }
+    console.log('\nInstall models?\n');
+    console.log('  r   Recommended models    (%d missing)', downloads('r', config, installed).length);
+    console.log('  d   All defaults          (%d missing)', downloads('d', config, installed).length);
+    console.log('\nEnter shortcuts or model names separated by commas, e.g. r, nemotron-3.5-lightning:30b');
+    console.log('Press Enter to skip downloads.');
+    return downloads(await ask('> '), config, installed);
+}
+
+async function pull(model) {
+    console.log('Ollama: downloading', model);
+    const response = await fetch(OLLAMA + '/api/pull', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model, stream: true }),
+    });
+    const lines = readline.createInterface({ input: Readable.fromWeb(response.body) });
+    let previous;
+    for await (const line of lines) {
+        if (!line.trim()) continue;
+        const { status, error } = JSON.parse(line);
+        if (error || !response.ok) throw Object.assign(Error(error || response.statusText), { status: response.status });
+        if (status !== previous) console.log('Ollama:', status);
+        previous = status;
+    }
+    if (previous !== 'success') throw Error('Incomplete download for ' + model);
+}
+
+async function preload() {
+    const config = inventory();
+    const requested = process.env.WEBUI_MODEL?.trim() ? tag(process.env.WEBUI_MODEL) : null;
+    const installed = new Set((await api('tags')).models.map(m => tag(m.model || m.name)));
+    const loaded = new Set((await api('ps')).models.map(m => tag(m.name || m.model)));
+    printInventory(config, installed, loaded);
+    const selected = await choose(config, installed, requested);
+    for (const name of selected) {
+        try {
+            await pull(name);
+            installed.add(name);
+        } catch (error) {
+            if (requested || error.status !== 404) throw error;
+            console.warn('Ollama:', name, error.message);
+        }
+    }
+    if (selected.length) console.log('Refresh an existing Open WebUI tab to see new downloads.');
+    const model = (requested ? [requested] : config.startup).find(name => installed.has(name));
+    if (!model) return console.log('Ollama: no matching model installed. Skipping preload.');
+    const info = await api('show', { model });
+    if (!info.capabilities?.includes('completion')) throw Error(model + ' is not a chat model.');
+    console.log('Ollama: loading installed model', model, 'into memory …');
+    try {
+        await api('generate', { model, prompt: '', stream: false, keep_alive: '30m' });
+    } catch (error) {
+        console.error('Ollama: could not preload', model, error.message);
+        console.error('If memory is insufficient, lower the context in models.json or choose another model in WebUI.');
+        process.exitCode = 1;
+        return;
+    }
+    const active = (await api('ps')).models.find(m => (m.name || m.model) === model);
+    console.log('Ollama: %s is ready. Context: %s', model, active?.context_length ?? 'unknown');
+}
+
+async function openBrowser() {
+    if (!process.env.VSCODE_IPC_HOOK_CLI) return console.log('Open WebUI:', url);
+    const deadline = Date.now() + 20000;
+    while (Date.now() < deadline) {
+        const socket = net.connect('\0ollama-lab-webui-' + process.getuid());
+        socket.setTimeout(30000, () => socket.destroy(Error('VS Code browser timed out.')));
+        try {
+            for await (const line of readline.createInterface({ input: socket })) {
+                const message = JSON.parse(line);
+                if (message.error) throw Error(message.error);
+                if (message.url) console.log('Open WebUI:', message.url);
+                if (message.opened) return;
+            }
+            throw Error('VS Code did not confirm opening the browser.');
+        } catch (error) {
+            if (error.code !== 'ECONNREFUSED') throw error;
+            await sleep(250);
+        } finally {
+            socket.destroy();
+        }
+    }
+    throw Error('Reload the VS Code window to activate its browser bridge, then run make run again.');
+}
+
+async function main() {
+    await startWebUI();
+    await preload();
+    await openBrowser();
+}
+
+if (require.main === module) main().catch(error => {
+    console.error('Open WebUI:', error.message, error.cause?.message ?? '');
+    process.exitCode = 1;
+});
+module.exports = { downloads };

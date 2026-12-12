@@ -2,6 +2,7 @@ name: ollama-python-lab-linux-amd
 
 services:
   ollama:
+    image: ollama/ollama:rocm
     environment:
       OLLAMA_IGPU_ENABLE: "1"
     devices:
