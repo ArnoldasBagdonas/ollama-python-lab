@@ -17,7 +17,9 @@ $$code = Get-Command code.cmd -ErrorAction SilentlyContinue; \
 if ($$code) { $$runtime = Join-Path (Split-Path (Split-Path $$code.Source)) 'Code.exe' }; \
 if (!$$runtime -or !(Test-Path -LiteralPath $$runtime)) { $$runtime = (Get-Command node.exe -ErrorAction SilentlyContinue).Source }; \
 if (!$$runtime) { throw 'Install desktop VS Code and put code.cmd on PATH.' }; \
-& $$runtime $$env:LAB_HOST_SCRIPT $(1); exit $$LASTEXITCODE
+$$script = '"' + $$env:LAB_HOST_SCRIPT + '"'; \
+$$process = Start-Process -FilePath $$runtime -ArgumentList $$script, '$(1)' -NoNewWindow -Wait -PassThru; \
+exit $$process.ExitCode
 endef
 else
 define launch_host
@@ -52,7 +54,7 @@ docker-clean-all:
 
 define HELP_TEXT
 On the host
-  make devcontainer        Rebuild the AMD GPU workspace and open VS Code. Use MODE=cpu for CPU only.
+  make devcontainer        Open the AMD GPU workspace in the current VS Code window. Use MODE=cpu for CPU only.
   make devcontainer-undo   Restore the Docker backend settings changed by setup.
   make devcontainer-clean  Remove this checkout's containers, networks and workspace images. Keep downloaded models.
   make docker-clean-all    After confirmation, purge ALL projects on the selected Docker engine, including model and database volumes.
@@ -66,8 +68,9 @@ Inside the dev container
 
 Anywhere in the checkout
   make help                Show these commands.
+
+For all benchmark flags, run make benchmark ARGS=--help inside the container.
 endef
 
 help:
 	@$(info $(HELP_TEXT))
-	@echo For all benchmark flags, run make benchmark ARGS=--help inside the container.

@@ -6,7 +6,6 @@ const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { setTimeout: delay } = require('node:timers/promises');
 const { createInterface } = require('node:readline');
 
 const root = path.dirname(__dirname);
@@ -130,11 +129,28 @@ function checkGpu() {
     }
 }
 
+function windowsCodeCli(runtime) {
+    const install = path.win32.dirname(runtime);
+    const bin = path.win32.join(install, 'bin');
+    const launcher = path.win32.join(bin, 'code.cmd');
+    if (fs.existsSync(launcher)) {
+        // The launcher selects the current resources directory on versioned installs.
+        const entry = fs.readFileSync(launcher, 'utf8')
+            .match(/"%~dp0(\.\.\\(?:[^"\\\r\n]+\\)?resources\\app\\out\\cli\.js)"/i)?.[1];
+        if (entry) {
+            const cli = path.win32.resolve(bin, entry);
+            if (fs.existsSync(cli)) return cli;
+        }
+    }
+    const cli = path.win32.join(install, 'resources', 'app', 'out', 'cli.js');
+    if (!fs.existsSync(cli)) throw new Error(`Could not locate the VS Code CLI next to ${runtime}.`);
+    return cli;
+}
+
 function code(args, options) {
     if (!windows) return run('code', args, options);
     // Launch the Windows CLI directly, including when the checkout is a WSL UNC path.
-    const cli = path.join(path.dirname(process.execPath), 'resources/app/out/cli.js');
-    if (!fs.existsSync(cli)) throw new Error('Install desktop VS Code and put code.cmd on PATH.');
+    const cli = windowsCodeCli(process.execPath);
     return run(process.execPath, [cli, ...args], { ...options, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } });
 }
 
@@ -161,11 +177,10 @@ function composeContainers(context) {
         });
 }
 
-async function openContainer(mode) {
+function openContainer(mode) {
     if (!['gpu', 'cpu'].includes(mode)) throw new Error('Use MODE=gpu or MODE=cpu for make devcontainer.');
     const location = code(['--locate-extension', extension], { capture: true, allowFailure: true }).stdout.trim();
-    const cli = path.join(location, 'dist/spec-node/devContainersSpecCLI.js');
-    if (!location || !fs.existsSync(cli)) throw new Error(`Install Dev Containers with code --install-extension ${extension}.`);
+    if (!location || !fs.existsSync(location)) throw new Error(`Install Dev Containers with code --install-extension ${extension}.`);
     const context = prepareEngine(readState());
     if (mode === 'gpu') checkGpu();
     const directory = path.join(root, '.devcontainer', mode === 'cpu' ? '' : windows ? 'windows-amd' : 'linux-amd');
@@ -177,24 +192,8 @@ async function openContainer(mode) {
             || c.directory && !samePath(c.directory, path.join(root, '.devcontainer'))))) {
         throw new Error(`Compose project ${project} already belongs to a different checkout.`);
     }
-    console.log(`Rebuilding ${profile.name} on Docker context ${context} …`);
-    const build = cp.spawnSync(process.execPath, [cli, 'up', '--workspace-folder', root, '--config', config, '--remove-existing-container'], {
-        cwd: root, encoding: 'utf8', stdio: ['inherit', 'pipe', 'inherit'], env: { ...process.env, DOCKER_CONTEXT: context, ELECTRON_RUN_AS_NODE: '1' },
-    });
-    if (build.error) throw build.error;
-    if (build.status !== 0) throw new Error(build.stdout.trim() || 'The dev container rebuild failed.');
-    const { containerId } = JSON.parse(lines(build.stdout).at(-1));
-    for (let attempt = 0; attempt < 60; attempt++) {
-        const result = run('docker', ['--context', context, 'exec', containerId, 'python', '-c',
-            "import urllib.request; urllib.request.urlopen('http://ollama:11434/api/version', timeout=2).read()"], { capture: true, allowFailure: true });
-        if (result.status === 0) {
-            code(['--new-window', '--folder-uri', editorUri(root, config, context)]);
-            console.log(`Run make benchmark MODE=${mode} in the container terminal.`);
-            return;
-        }
-        await delay(1000);
-    }
-    throw new Error('The workspace started but Ollama did not answer on port 11434. Check the Ollama service logs.');
+    console.log(`Opening ${profile.name} in VS Code on Docker context ${context} …`);
+    code(['--reuse-window', '--folder-uri', editorUri(root, config, context)]);
 }
 
 function cleanupEngine() {
@@ -237,12 +236,21 @@ async function cleanDocker(input = process.stdin) {
     console.log(`Docker disk usage on ${context}`);
     docker(context, 'system', 'df');
     console.log('This stops every container and permanently deletes images, build cache, unused networks and local volumes for every project on this engine, including Ollama models and databases.');
-    const prompt = createInterface({ input });
     process.stdout.write(`Type 'purge ${context}' to continue: `);
     let answer;
+    const prompt = createInterface({ input });
     try {
         for await (const line of prompt) { answer = line; break; }
     } finally { prompt.close(); }
+    // Code.exe can receive an empty stdin even when attached to a Windows console.
+    if (answer === undefined && windows && input === process.stdin && !input.isTTY && process.stdout.isTTY) {
+        const consoleInput = await fs.promises.open('\\\\.\\CONIN$');
+        try {
+            // A single read avoids leaving a second console read pending after the prompt.
+            const { buffer, bytesRead } = await consoleInput.read(Buffer.alloc(256));
+            answer = /^([^\r\n]*)\r?\n$/.exec(buffer.toString('utf8', 0, bytesRead))?.[1];
+        } finally { await consoleInput.close(); }
+    }
     if (answer !== 'purge ' + context) throw new Error('Cleanup cancelled.');
     const running = lines(query(context, 'container', 'ls', '--quiet'));
     for (let start = 0; start < running.length; start += 100) docker(context, 'container', 'stop', ...running.slice(start, start + 100));
@@ -255,7 +263,7 @@ async function cleanDocker(input = process.stdin) {
 async function main(action, mode = 'gpu') {
     if (action === undefined || ['help', '--help', '-h'].includes(action)) {
         console.log(`host.cjs <command>
-  open [gpu|cpu]      Rebuild the workspace and open VS Code. Defaults to GPU.
+  open [gpu|cpu]      Open the devcontainer in the current VS Code window. Defaults to GPU.
   undo                Restore Docker settings changed by setup.
   devcontainer-clean  Remove this checkout's dev containers and local workspace images.
   docker-clean-all    Confirm and purge every project on the engine, including model volumes.
@@ -274,7 +282,7 @@ Run make help for the corresponding Make targets and benchmark examples.`);
     });
     try {
         switch (action) {
-        case 'open': return await openContainer(mode);
+        case 'open': return openContainer(mode);
         case 'undo': return undo(readState());
         case 'devcontainer-clean': return cleanDevcontainer();
         case 'docker-clean-all': return await cleanDocker();
@@ -283,7 +291,7 @@ Run make help for the corresponding Make targets and benchmark examples.`);
     } finally { lock.close(); }
 }
 
-module.exports = { prepareEngine, undo, editorUri, cleanDocker, cleanDevcontainer };
+module.exports = { prepareEngine, undo, editorUri, windowsCodeCli, cleanDocker, cleanDevcontainer };
 if (require.main === module) main(...process.argv.slice(2)).catch(error => {
     console.error(error.message);
     process.exitCode = 1;

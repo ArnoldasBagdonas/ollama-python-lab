@@ -15,6 +15,23 @@ function fakeDocker(t, respond) {
     });
 }
 
+test('Windows CLI lookup follows the active VS Code launcher and supports the legacy layout', t => {
+    const install = 'C:\\Program Files\\Microsoft VS Code';
+    const runtime = path.win32.join(install, 'Code.exe');
+    const launcher = path.win32.join(install, 'bin', 'code.cmd');
+    const versioned = path.win32.join(install, 'c1c08d4bc3', 'resources', 'app', 'out', 'cli.js');
+    const legacy = path.win32.join(install, 'resources', 'app', 'out', 'cli.js');
+    const files = new Set([launcher, versioned, legacy]);
+    t.mock.method(fs, 'existsSync', file => files.has(file));
+    t.mock.method(fs, 'readFileSync', file => {
+        assert.equal(file, launcher);
+        return '"%~dp0..\\Code.exe" "%~dp0..\\c1c08d4bc3\\resources\\app\\out\\cli.js" %*';
+    });
+    assert.equal(host.windowsCodeCli(runtime), versioned);
+    files.delete(launcher);
+    assert.equal(host.windowsCodeCli(runtime), legacy);
+});
+
 test('Windows editor URIs retain drive and WSL checkout paths', () => {
     for (const folder of ['C:\\My Lab', '\\\\wsl.localhost\\Ubuntu\\home\\user\\lab']) {
         const config = path.win32.join(folder, '.devcontainer', 'windows-amd', 'devcontainer.json');

@@ -6,7 +6,7 @@ Benchmark local Ollama models on reasoning, instruction following, summarization
 
 Run `make help` in the checkout for host commands, benchmark options, and cleanup targets.
 
-1. From the checkout on Ubuntu, Windows, or WSL, run `make devcontainer`. It rebuilds the AMD GPU workspace and opens a new VS Code window. For a CPU-only workspace use `make devcontainer MODE=cpu`. The host uses GNU Make, Docker with Compose, and desktop VS Code with Dev Containers. Python runs inside the workspace.
+1. From the checkout on Ubuntu, Windows, or WSL, run `make devcontainer` to open the AMD GPU workspace in the last active VS Code window. For a CPU-only workspace use `make devcontainer MODE=cpu`. The Dev Containers extension builds or starts the workspace and shows progress in VS Code. Use **Dev Containers: Rebuild Container** to force a rebuild. The host uses GNU Make, Docker with Compose, and desktop VS Code with Dev Containers. Python runs inside the workspace.
 2. In the new window's terminal, try a single model and case on CPU and GPU.
 
    ```sh
