@@ -139,9 +139,10 @@ function replaceFile(file, createTemporary) {
     } finally { fs.rmSync(temporary, { force: true }); }
 }
 
-function publishClientSettings(directory, openCode, qwen) {
+function publishClientSettings(directory, openCode, qwen, piModels) {
     const profiles = path.join(directory, 'client-profiles');
-    const files = { 'opencode.json': openCode, 'qwen.json': qwen };
+    const files = { 'opencode.json': openCode, 'qwen.json': qwen, 'pi-models.json': piModels,
+        'pi-mcp.json': { mcpServers: qwen.mcpServers || {} } };
     const revision = createHash('sha256').update(JSON.stringify(files)).digest('hex');
     const destination = path.join(profiles, revision);
     fs.mkdirSync(destination, { recursive: true });
@@ -196,7 +197,7 @@ async function configureCodingClients(directory, { model, capabilities, limit, a
         model: { name: provider.id },
         modelProviders: { openai: [provider] },
     };
-    if (process.env.QWEN_BROWSER === '1') {
+    if (process.env.AGENT_BROWSER === '1') {
         qwen.mcpServers = {
             playwright: {
                 command: 'playwright-mcp',
@@ -205,10 +206,18 @@ async function configureCodingClients(directory, { model, capabilities, limit, a
                     '--output-dir=/workspace/.qwen/browser-output'],
             },
         };
-        console.log('Qwen Code browser tools enabled. Use /mcp in a new Qwen session to check the connection.');
+        console.log('Qwen Code and Pi browser tools enabled. Use /mcp in a new session to check the connection.');
     }
-    publishClientSettings(directory, openCode, qwen);
-    console.log('Run opencode or qwen to use', model);
+    const piModel = { id: provider.id, name: model, input: definition.capabilities.input };
+    if (context) {
+        piModel.contextWindow = context;
+        piModel.maxTokens = Math.max(1, Math.min(16384, Math.floor(context / 2)));
+    }
+    const piModels = { providers: { ollama: {
+        baseUrl: baseURL, api: 'openai-completions', apiKey: 'ollama', models: [piModel],
+    } } };
+    publishClientSettings(directory, openCode, qwen, piModels);
+    console.log('Run pi, opencode or qwen to use', model);
     if (!definition.capabilities.tools) console.log('For coding tasks, select a model with Ollama tool support.');
     // Qwen Code 0.29.10 pads its first prompt estimate by 20,000 tokens.
     if (context && context <= 20000) {

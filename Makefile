@@ -81,12 +81,13 @@ Experimental features inside the dev container
   make run MODEL=tag       Choose an Ollama model for this run, including tags outside models.json.
   Cline                    Open Cline in the VS Code sidebar to use local Ollama independently.
   opencode                 After make run, start OpenCode in this terminal. Choose a tool-capable model for coding.
+  pi                       Start Pi with the selected local Ollama model.
   qwen                     After make run, start Qwen Code in this terminal with the same local Ollama model.
                            For example, run make run MODEL=qwen3.6:35b, then qwen.
-                           Both CLIs use the context from models.json. Null uses Ollama's default.
+                           The CLIs use the context from models.json. Null uses Ollama's default.
                            For screenshots, focus the Qwen prompt, press Ctrl+K then Ctrl+V to open image paste.
                            Press Ctrl+V in the paste box to attach the image to the same terminal session.
-  make run QWEN_BROWSER=1  Enable headless Chromium for trusted previews. Start qwen and ask it to inspect localhost:5173.
+  make run AGENT_BROWSER=1  Enable headless Chromium for trusted previews in Qwen and Pi on localhost:5173.
                            Use a vision-capable MODEL to compare screenshots. A plain make run disables the browser.
 
 Anywhere in the checkout

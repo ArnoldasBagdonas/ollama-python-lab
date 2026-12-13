@@ -21,6 +21,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends chromium-headle
     rm -rf /var/lib/apt/lists/* && npm install --global @playwright/mcp@0.0.87 && npm cache clean --force
 COPY .devcontainer/package-bridge.cjs .devcontainer/webui-browser.cjs .devcontainer/terminal-image.cjs /tmp/webui-browser/
 RUN node /tmp/webui-browser/package-bridge.cjs
+RUN npm install --global --ignore-scripts @earendil-works/pi-coding-agent@1.10.0 && pi --version && npm cache clean --force
+RUN install -d -o vscode -g vscode /home/vscode/.pi/agent && \
+    ln -s /var/lib/ollama-lab-webui/client-profiles/selected/pi-models.json /home/vscode/.pi/agent/models.json && \
+    ln -s /var/lib/ollama-lab-webui/client-profiles/selected/pi-mcp.json /home/vscode/.pi/agent/mcp.json && \
+    printf '%s\n' '{"defaultProvider":"ollama","enabledModels":["ollama/*"]}' > /home/vscode/.pi/agent/settings.json && \
+    chown vscode:vscode /home/vscode/.pi/agent/settings.json
 COPY --chown=vscode:vscode .qwen/settings.json /home/vscode/.qwen/settings.json
 
 # Keep lab commands available when the host only mounts workspace/.

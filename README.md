@@ -62,3 +62,9 @@ The runner has two CPUs, 1 GiB of RAM and a private network with no internet rou
 The container mounts the host's `workspace/` at `/workspace`. Edits appear immediately on the host. On first setup, the container creates a separate local Git baseline with no remote. Local commits survive closing an agent or restarting the same container. Rebuilding the container starts a new baseline from the files currently on the host.
 
 The parent checkout's Git history stays on the host. VS Code Dev Containers can forward a running host SSH agent independently of the workspace mount. For work that requires host credentials to be inaccessible, use a host account or VM without those credentials. [VS Code credential sharing](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials)
+
+## Screenshots and browser previews
+
+For a visual task, run `make run MODEL=qwen3.6:35b AGENT_BROWSER=1`, then open a fresh Qwen Code or Pi session. Ask it to open the local preview URL, take a screenshot, and compare it with your reference. Use a vision-capable model. In the Qwen terminal, press **Ctrl+K, Ctrl+V**, then paste the reference image into the box. In Pi, pass a reference file with `pi @reference.png`.
+
+Start `pi`, `qwen`, or `opencode` in the terminal. Each uses the model selected by `make run`. Cline is available in the VS Code sidebar with its own local Ollama settings.

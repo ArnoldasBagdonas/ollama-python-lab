@@ -25,7 +25,7 @@ async function listen(t, server) {
     return 'http://127.0.0.1:' + server.address().port;
 }
 
-test('make run keeps OpenCode and Qwen Code on the same successful model selection', async t => {
+test('make run publishes one successful model selection for OpenCode, Qwen and Pi', async t => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'coding-clients-'));
     t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
     t.mock.method(console, 'log', () => {});
@@ -35,17 +35,18 @@ test('make run keeps OpenCode and Qwen Code on the same successful model selecti
     fs.writeFileSync(file, '{"model":"previous"}');
     const settings = () => JSON.parse(fs.readFileSync(file, 'utf8'));
     const qwenSettings = () => JSON.parse(fs.readFileSync(path.join(directory, 'client-profiles', 'selected', 'qwen.json'), 'utf8'));
+    const piSettings = file => JSON.parse(fs.readFileSync(path.join(directory, 'client-profiles', 'selected', file), 'utf8'));
     const model = inventory().startup[0];
     const custom = 'example/custom:latest';
     const requested = process.env.WEBUI_MODEL;
-    const browser = process.env.QWEN_BROWSER;
+    const browser = process.env.AGENT_BROWSER;
     const previousExitCode = process.exitCode;
     t.after(() => {
         process.exitCode = previousExitCode;
         if (requested === undefined) delete process.env.WEBUI_MODEL;
         else process.env.WEBUI_MODEL = requested;
-        if (browser === undefined) delete process.env.QWEN_BROWSER;
-        else process.env.QWEN_BROWSER = browser;
+        if (browser === undefined) delete process.env.AGENT_BROWSER;
+        else process.env.AGENT_BROWSER = browser;
     });
     const created = [];
     let active;
@@ -69,7 +70,7 @@ test('make run keeps OpenCode and Qwen Code on the same successful model selecti
         }
     });
     process.env.WEBUI_MODEL = model;
-    process.env.QWEN_BROWSER = '1';
+    process.env.AGENT_BROWSER = '1';
     await preload(directory);
     const provider = settings().providers.ollama;
     assert.equal(settings().model, 'ollama/' + model);
@@ -79,6 +80,10 @@ test('make run keeps OpenCode and Qwen Code on the same successful model selecti
     assert.match(provider.models[model].modelID, /^ollama-lab-opencode:/);
     assert.deepEqual(created, [{ model: provider.models[model].modelID, from: model, parameters: { num_ctx: 8192 }, stream: false }]);
     const qwen = qwenSettings();
+    const pi = piSettings('pi-models.json').providers.ollama;
+    assert.equal(pi.baseUrl, 'http://ollama:11434/v1');
+    assert.deepEqual(pi.models, [{ id: qwen.model.name, name: model, input: ['text', 'image'], contextWindow: 8192, maxTokens: 4096 }]);
+    assert.deepEqual(piSettings('pi-mcp.json').mcpServers, qwen.mcpServers);
     assert.equal(qwen.security.auth.selectedType, 'openai');
     assert.equal(qwen.mcpServers.playwright.command, 'playwright-mcp');
     assert.ok(qwen.mcpServers.playwright.args.includes('--headless'));
@@ -92,7 +97,7 @@ test('make run keeps OpenCode and Qwen Code on the same successful model selecti
     assert.match(warnings.mock.calls[0].arguments[0], /Qwen Code.*32768/);
 
     process.env.WEBUI_MODEL = 'example/custom';
-    delete process.env.QWEN_BROWSER;
+    delete process.env.AGENT_BROWSER;
     await preload(directory);
     assert.equal(created.length, 1);
     assert.equal(settings().model, 'ollama/' + custom);
@@ -100,6 +105,10 @@ test('make run keeps OpenCode and Qwen Code on the same successful model selecti
         limit: { context: 8192 }, capabilities: { tools: false, input: ['text'] },
     });
     const switched = qwenSettings();
+    const switchedPi = piSettings('pi-models.json');
+    assert.deepEqual(switchedPi.providers.ollama.models[0].input, ['text']);
+    assert.equal(switchedPi.providers.ollama.models[0].id, custom);
+    assert.deepEqual(piSettings('pi-mcp.json').mcpServers, {});
     assert.equal(switched.mcpServers, undefined);
     assert.equal(switched.model.name, custom);
     assert.equal(switched.modelProviders.openai[0].id, custom);
@@ -117,6 +126,7 @@ test('make run keeps OpenCode and Qwen Code on the same successful model selecti
     assert.deepEqual(errors.mock.calls.at(-1).arguments, ['Coding client configuration failed:', 'disk full']);
     assert.equal(settings().model, 'ollama/' + custom);
     assert.deepEqual(qwenSettings(), switched);
+    assert.deepEqual(piSettings('pi-models.json'), switchedPi);
 
     failCreate = true;
     await preload(directory);
