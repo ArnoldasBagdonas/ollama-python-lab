@@ -21,3 +21,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends chromium-headle
     rm -rf /var/lib/apt/lists/* && npm install --global @playwright/mcp@0.0.87 && npm cache clean --force
 COPY .devcontainer/package-bridge.cjs .devcontainer/webui-browser.cjs .devcontainer/terminal-image.cjs /tmp/webui-browser/
 RUN node /tmp/webui-browser/package-bridge.cjs
+COPY --chown=vscode:vscode .qwen/settings.json /home/vscode/.qwen/settings.json
+
+# Keep lab commands available when the host only mounts workspace/.
+COPY Makefile models.json .gitignore /opt/ollama-lab/
+COPY .devcontainer/*.cjs /opt/ollama-lab/.devcontainer/
+COPY .devcontainer/register-sandbox.py /opt/ollama-lab/.devcontainer/
+COPY app/ /opt/ollama-lab/app/
+COPY --chown=vscode:vscode benchmark/ /opt/ollama-lab/benchmark/
+COPY tests/ /opt/ollama-lab/tests/
+ENV MAKEFILES=/opt/ollama-lab/Makefile

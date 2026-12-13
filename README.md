@@ -44,3 +44,21 @@ Every run prints its report path and writes Markdown, JSON, and CSV under `bench
 Compare the same model and case across modes. Zero GPU placement indicates CPU execution. Nonzero placement shows that Ollama offloaded some or all of the model. The answer check is independent of placement. `passed` and `failed` describe the answer, while `NA` marks a manual review or a run error. RAM and swap figures reflect what the workspace can see.
 
 For grading rules, warmup behavior, and measurement details, see the [benchmark reference](benchmark/README.md).
+
+## Run code in Open WebUI
+
+After rebuilding the devcontainer, run `make run` as usual. This registers **sandbox** for administrator chats. In the message box, click the cloud icon beside **+** and choose **sandbox**. The selected machine's name appears beside the icon. To use it by default for new chats in a folder, create or open a chat folder named **sandbox**, choose **… → Edit**, select **sandbox** as its machine and set its working directory to `/sandbox`.
+
+Use an Ollama model with tool support. Open WebUI 0.14 uses native tool calling by default. Ask the model to run `gcc --version` to check the connection. A working chat shows a `run_command` tool call and the installed compiler version. The sandbox can also run Python 3.12 and render PNGs with Matplotlib or Pillow. [Open Terminal in Open WebUI](https://docs.openwebui.com/ecosystem/open-terminal/)
+
+Ask the model to save both the editable `.py` and the rendered `.png` in `/sandbox`. Download either file from the machine's file browser, or open it directly in `workspace/sandbox/` on the host. This folder persists across rebuilds and is shared by chats using this machine.
+
+For C debugging, ask the model to compile with `gcc -g -Og` and launch the binary under GDB. It can set a breakpoint, inspect variables, and return a backtrace in one tool call using `gdb --batch`. [GDB batch mode](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Mode-Options.html)
+
+The runner has two CPUs, 1 GiB of RAM and a private network with no internet route. Its only host folder is `workspace/sandbox/`. A gateway blocks the terminal's reverse connection to WebUI. To add Python libraries or system packages, edit [.devcontainer/sandbox/Dockerfile](.devcontainer/sandbox/Dockerfile) and rebuild. On Linux systems where your user ID or group ID differs from 1000, set `SANDBOX_UID` and `SANDBOX_GID` to the folder owner's IDs in the environment used to launch VS Code.
+
+## Files and Git history
+
+The container mounts the host's `workspace/` at `/workspace`. Edits appear immediately on the host. On first setup, the container creates a separate local Git baseline with no remote. Local commits survive closing an agent or restarting the same container. Rebuilding the container starts a new baseline from the files currently on the host.
+
+The parent checkout's Git history stays on the host. VS Code Dev Containers can forward a running host SSH agent independently of the workspace mount. For work that requires host credentials to be inaccessible, use a host account or VM without those credentials. [VS Code credential sharing](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials)

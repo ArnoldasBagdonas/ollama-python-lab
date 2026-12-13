@@ -284,6 +284,12 @@ async function openBrowser() {
 
 async function main() {
     await startWebUI();
+    if (process.env.LAB_SANDBOX_KEY) {
+        execFileSync('flock', [STATE + '/install.lock', VENV + '/bin/python',
+            path.join(__dirname, 'register-sandbox.py')], {
+            stdio: 'inherit', cwd: data, env: { ...process.env, DATA_DIR: data },
+        });
+    }
     await preload();
     await openBrowser();
 }

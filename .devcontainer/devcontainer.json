@@ -5,11 +5,17 @@
   "workspaceFolder": "/workspace",
   "forwardPorts": [5173],
   "remoteUser": "vscode",
-  "postCreateCommand": "node .devcontainer/setup.cjs",
+  "postCreateCommand": "node /opt/ollama-lab/.devcontainer/setup.cjs",
   "waitFor": "postCreateCommand",
   "shutdownAction": "stopCompose",
   "customizations": {
     "vscode": {
+      "settings": {
+        "dev.containers.copyGitConfig": false,
+        "dev.containers.gitCredentialHelperConfigLocation": "none",
+        "git.terminalAuthentication": false,
+        "git.useIntegratedAskPass": false
+      },
       "extensions": [
         "ms-python.python",
         "ms-python.vscode-pylance",

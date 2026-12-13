@@ -2,4 +2,7 @@ benchmark/results/
 benchmark/results-local/
 __pycache__/
 *.pyc
-/.qwen/browser-output/
+**/.qwen/browser-output/
+node_modules/
+/workspace/sandbox/*
+!/workspace/sandbox/.gitkeep

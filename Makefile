@@ -1,5 +1,7 @@
 .PHONY: benchmark check run help devcontainer devcontainer-undo devcontainer-clean docker-clean-all
 
+lab_root := $(dir $(lastword $(MAKEFILE_LIST)))
+
 # Execute host.cjs with VS Code's bundled runtime.
 host_targets := devcontainer devcontainer-undo devcontainer-clean docker-clean-all
 $(host_targets): export ELECTRON_RUN_AS_NODE := 1
@@ -35,15 +37,15 @@ endef
 endif
 
 benchmark:
-	python app/benchmark.py --mode $(or $(MODE),cpu) $(ARGS)
+	python "$(lab_root)app/benchmark.py" --mode $(or $(MODE),cpu) $(ARGS)
 
 check:
-	python -m unittest discover -s tests
-	node --test tests/*.test.cjs
+	cd "$(lab_root)" && python -m unittest discover -s tests
+	node --test "$(lab_root)tests/"*.test.cjs
 
 run: export WEBUI_MODEL := $(MODEL)
 run:
-	@node .devcontainer/run.cjs
+	@node "$(lab_root).devcontainer/run.cjs"
 
 devcontainer:
 	@$(call launch_host,open $(or $(MODE),auto))

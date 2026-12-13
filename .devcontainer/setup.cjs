@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
-const { execFileSync } = require('node:child_process');
+const path = require('node:path');
+const { execFileSync, spawnSync } = require('node:child_process');
 const { STATE, VENV, VERSION, OLLAMA, inventory, api, cappedContext } = require('./models.cjs');
 
 const run = (file, ...args) => execFileSync(file, args, { stdio: 'inherit' });
@@ -48,7 +49,25 @@ function install() {
 
 async function setup() {
     run('mountpoint', '-q', STATE);
-    if (process.argv[2] === '--locked') return install();
+    if (process.argv[2] === '--locked') {
+        if (!process.env.GIT_DIR || !process.env.GIT_WORK_TREE) throw Error('Missing container Git workspace.');
+        if (spawnSync('git', ['rev-parse', '--verify', 'HEAD'], { stdio: 'ignore' }).status !== 0) {
+            run('git', 'init', '--quiet', '--initial-branch=agent');
+            run('git', 'config', '--local', 'user.name', 'Lab Agent');
+            run('git', 'config', '--local', 'user.email', 'agent@localhost');
+            run('git', 'config', '--local', 'credential.helper', '');
+            run('git', 'config', '--local', 'core.excludesFile', '/opt/ollama-lab/.gitignore');
+            run('git', 'add', '-A');
+            run('git', '-c', 'commit.gpgSign=false', 'commit', '--quiet', '--allow-empty', '-m', 'Workspace baseline');
+        }
+        install();
+        if (process.env.LAB_SANDBOX_KEY) {
+            const directory = path.dirname(process.env.LAB_SANDBOX_KEY);
+            run('mountpoint', '-q', directory);
+            run('sudo', '-n', 'chown', process.getuid() + ':' + process.getgid(), directory);
+        }
+        return;
+    }
     await configureCline();
     if (fs.statSync(STATE).uid !== process.getuid()) {
         run('sudo', '-n', 'chown', '-hR', process.getuid() + ':' + process.getgid(), STATE);

@@ -4,20 +4,63 @@ services:
       context: ..
       dockerfile: .devcontainer/Dockerfile
     init: true
-    command: ["node", "/workspace/.devcontainer/ollama-proxy.cjs"]
+    command: ["node", "/opt/ollama-lab/.devcontainer/ollama-proxy.cjs"]
     user: vscode
-    # Keep saved WebUI and Cline URLs. Benchmarks use the engine directly.
+    # Keep saved Open WebUI and Cline URLs pointed at the local proxy.
     extra_hosts:
       - "ollama=127.0.0.1"
     environment:
       OLLAMA_URL: http://ollama-direct:11434
+      GIT_DIR: /home/vscode/.workspace-git
+      GIT_WORK_TREE: /workspace
+      LAB_SANDBOX_KEY: /run/sandbox/key
+    networks: [default, sandbox]
     depends_on:
       - ollama
+      - sandbox
     volumes:
       - type: bind
-        source: ..
+        source: ../workspace
         target: /workspace
+        bind:
+          create_host_path: false
       - webui-data:/var/lib/ollama-lab-webui
+      - sandbox-key:/run/sandbox
+
+  # WebUI opens a reverse /tunnel by default. Filter it outside the execution container.
+  sandbox:
+    image: nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+    networks: [sandbox, execution]
+    depends_on: [sandbox-runner]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    volumes:
+      - ./sandbox/gateway.conf:/etc/nginx/conf.d/default.conf:ro
+
+  sandbox-runner:
+    build: ./sandbox
+    init: true
+    user: "${SANDBOX_UID:-1000}:${SANDBOX_GID:-1000}"
+    networks: [execution]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 2
+    mem_limit: 1g
+    pids_limit: 128
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=256m,mode=1777
+    environment:
+      OPEN_TERMINAL_API_KEY_FILE: /run/sandbox/key
+    volumes:
+      - sandbox-key:/run/sandbox:ro
+      - type: bind
+        source: ../workspace/sandbox
+        target: /sandbox
+        bind:
+          create_host_path: false
 
   ollama:
     image: ollama/ollama:latest
@@ -32,3 +75,10 @@ services:
 volumes:
   ollama-data:
   webui-data:
+  sandbox-key:
+
+networks:
+  sandbox:
+    internal: true
+  execution:
+    internal: true
