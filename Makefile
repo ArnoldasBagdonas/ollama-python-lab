@@ -78,7 +78,8 @@ Experimental features inside the dev container
                            Press Enter on an empty line to skip downloads.
   make run MODEL=tag       Choose an Ollama model for this run, including tags outside models.json.
   Cline                    Open Cline in the VS Code sidebar to use local Ollama independently.
-                           Both tools use context limits from models.json. Set a limit to null for Ollama's default.
+  opencode                 After make run, start OpenCode in this terminal. Choose a tool-capable model for coding.
+                           make run applies the selected model's context from models.json. Null uses Ollama's default.
 
 Anywhere in the checkout
   make help                Show these commands.

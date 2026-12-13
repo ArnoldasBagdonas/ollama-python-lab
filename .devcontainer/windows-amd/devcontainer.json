@@ -3,6 +3,7 @@
   "dockerComposeFile": ["../docker-compose.yml", "docker-compose.yml"],
   "service": "workspace",
   "workspaceFolder": "/workspace",
+  "forwardPorts": [5173],
   "remoteUser": "vscode",
   "postCreateCommand": "node .devcontainer/setup.cjs",
   "waitFor": "postCreateCommand",

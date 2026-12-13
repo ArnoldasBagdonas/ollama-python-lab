@@ -1,10 +1,13 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const { json } = require('node:stream/consumers');
 const { inventory, api } = require('../.devcontainer/models.cjs');
 const { createProxy } = require('../.devcontainer/ollama-proxy.cjs');
-const { downloads } = require('../.devcontainer/run.cjs');
+const { downloads, preload } = require('../.devcontainer/run.cjs');
 
 test('inventory and download shortcuts preserve priority and skip installed models', () => {
     const config = inventory();
@@ -21,6 +24,69 @@ async function listen(t, server) {
     t.after(() => server.close());
     return 'http://127.0.0.1:' + server.address().port;
 }
+
+test('make run configures OpenCode from the successful preload and preserves the last selection on failure', async t => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'opencode-config-'));
+    t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+    t.mock.method(console, 'log', () => {});
+    const file = path.join(directory, 'opencode', 'opencode.json');
+    const settings = () => JSON.parse(fs.readFileSync(file, 'utf8'));
+    const model = inventory().startup[0];
+    const custom = 'example/custom:latest';
+    const requested = process.env.WEBUI_MODEL;
+    const previousExitCode = process.exitCode;
+    t.after(() => {
+        process.exitCode = previousExitCode;
+        if (requested === undefined) delete process.env.WEBUI_MODEL;
+        else process.env.WEBUI_MODEL = requested;
+    });
+    const created = [];
+    let active;
+    let failCreate = false;
+    t.mock.method(global, 'fetch', async (url, options) => {
+        const body = options && JSON.parse(options.body);
+        assert.equal(new URL(url).origin, 'http://ollama:11434');
+        switch (new URL(url).pathname) {
+        case '/api/tags': return Response.json({ models: [model, custom].map(name => ({ name })) });
+        case '/api/ps': return Response.json({ models: active ? [{ name: active, context_length: 8192 }] : [] });
+        case '/api/show':
+            return Response.json({
+                capabilities: body.model === model ? ['completion', 'tools', 'vision'] : ['completion'],
+                model_info: { context_length: 8192 },
+            });
+        case '/api/generate': active = body.model; return Response.json({ done: true });
+        case '/api/create':
+            created.push(body);
+            return failCreate ? Response.json({ error: 'create failed' }, { status: 500 }) : Response.json({ status: 'success' });
+        default: assert.fail(url);
+        }
+    });
+    process.env.WEBUI_MODEL = model;
+    await preload(directory);
+    const provider = settings().providers.ollama;
+    assert.equal(settings().model, 'ollama/' + model);
+    assert.equal(provider.settings.baseURL, 'http://ollama:11434/v1');
+    assert.equal(provider.models[model].limit.context, 8192);
+    assert.deepEqual(provider.models[model].capabilities, { tools: true, input: ['text', 'image'] });
+    assert.match(provider.models[model].modelID, /^ollama-lab-opencode:/);
+    assert.deepEqual(created, [{ model: provider.models[model].modelID, from: model, parameters: { num_ctx: 8192 }, stream: false }]);
+
+    process.env.WEBUI_MODEL = 'example/custom';
+    await preload(directory);
+    assert.equal(created.length, 1);
+    assert.equal(settings().model, 'ollama/' + custom);
+    assert.deepEqual(settings().providers.ollama.models[custom], {
+        limit: { context: 8192 }, capabilities: { tools: false, input: ['text'] },
+    });
+
+    process.env.WEBUI_MODEL = model;
+    failCreate = true;
+    const errors = t.mock.method(console, 'error', () => {});
+    await preload(directory);
+    assert.equal(process.exitCode, 1);
+    assert.deepEqual(errors.mock.calls[0].arguments, ['OpenCode configuration failed:', 'create failed']);
+    assert.equal(settings().model, 'ollama/' + custom);
+});
 
 test('proxy caps context, reloads settings and streams chats without changing other options', async t => {
     const upstream = await listen(t, http.createServer(async (req, res) => {

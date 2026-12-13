@@ -1,10 +1,12 @@
 const fs = require('node:fs');
 const net = require('node:net');
+const path = require('node:path');
+const { createHash, randomUUID } = require('node:crypto');
 const { spawn, execFileSync } = require('node:child_process');
 const readline = require('node:readline');
 const { Readable } = require('node:stream');
 const { setTimeout: sleep } = require('node:timers/promises');
-const { STATE, VENV, OLLAMA, api, inventory, tag } = require('./models.cjs');
+const { STATE, VENV, OLLAMA, api, inventory, tag, cappedContext } = require('./models.cjs');
 
 const url = 'http://127.0.0.1:3000';
 const log = STATE + '/server.log';
@@ -129,7 +131,40 @@ async function pull(model) {
     if (previous !== 'success') throw Error('Incomplete download for ' + model);
 }
 
-async function preload() {
+async function configureOpenCode(directory, { model, capabilities, limit, activeContext }) {
+    const definition = {
+        capabilities: {
+            tools: capabilities.includes('tools'),
+            input: capabilities.includes('vision') ? ['text', 'image'] : ['text'],
+        },
+    };
+    if (limit) {
+        // Ollama's /v1 API reads num_ctx from the model. FROM reuses the installed weights.
+        // Keep one managed tag per source, refreshed even if the source was re-pulled.
+        const sourceId = createHash('sha256').update(model).digest('hex').slice(0, 24);
+        const profile = 'ollama-lab-opencode:' + sourceId;
+        await api('create', { model: profile, from: model, parameters: { num_ctx: limit }, stream: false });
+        definition.modelID = profile;
+    }
+    const context = activeContext || limit;
+    if (context) definition.limit = { context };
+    const settings = {
+        model: 'ollama/' + model,
+        providers: { ollama: { settings: { baseURL: OLLAMA + '/v1' }, models: { [model]: definition } } },
+    };
+    const configDirectory = path.join(directory, 'opencode');
+    fs.mkdirSync(configDirectory, { recursive: true });
+    const file = path.join(configDirectory, 'opencode.json');
+    const temporary = file + '.' + randomUUID();
+    try {
+        fs.writeFileSync(temporary, JSON.stringify(settings, null, 2) + '\n', { flag: 'wx' });
+        fs.renameSync(temporary, file);
+    } finally { fs.rmSync(temporary, { force: true }); }
+    console.log('OpenCode is configured. Run opencode to use', model);
+    if (!definition.capabilities.tools) console.log('For OpenCode coding tasks, select a model with Ollama tool support.');
+}
+
+async function preload(directory = STATE) {
     const config = inventory();
     const requested = process.env.WEBUI_MODEL?.trim() ? tag(process.env.WEBUI_MODEL) : null;
     const installed = new Set((await api('tags')).models.map(m => tag(m.model || m.name)));
@@ -161,6 +196,14 @@ async function preload() {
     }
     const active = (await api('ps')).models.find(m => (m.name || m.model) === model);
     console.log('Ollama: %s is ready. Context: %s', model, active?.context_length ?? 'unknown');
+    const configured = config.context.get(model.toLowerCase());
+    const limit = configured && cappedContext(configured, info.model_info);
+    try {
+        await configureOpenCode(directory, { model, capabilities: info.capabilities, limit, activeContext: active?.context_length });
+    } catch (error) {
+        console.error('OpenCode configuration failed:', error.message);
+        process.exitCode = 1;
+    }
 }
 
 async function openBrowser() {
@@ -197,4 +240,4 @@ if (require.main === module) main().catch(error => {
     console.error('Open WebUI:', error.message, error.cause?.message ?? '');
     process.exitCode = 1;
 });
-module.exports = { downloads };
+module.exports = { downloads, preload };
