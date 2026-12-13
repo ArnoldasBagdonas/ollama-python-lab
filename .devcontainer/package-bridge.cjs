@@ -2,15 +2,20 @@ const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
 
 const manifest = {
-    publisher: 'ollama-python-lab', name: 'webui-browser', version: '0.1.0',
+    publisher: 'ollama-python-lab', name: 'webui-browser', version: '0.2.0',
     displayName: 'Ollama Lab WebUI Browser', engines: { vscode: '^1.109.0' },
     extensionKind: ['workspace'], activationEvents: ['onStartupFinished'],
     main: './webui-browser.cjs',
+    contributes: {
+        commands: [{ command: 'ollamaLab.pasteTerminalImage', title: 'Ollama Lab: Paste Image into Qwen Terminal' }],
+        keybindings: [{ command: 'ollamaLab.pasteTerminalImage', key: 'ctrl+k ctrl+v', when: 'terminalFocus' }],
+    },
 };
 
 process.chdir(__dirname);
 fs.mkdirSync('extension');
 fs.copyFileSync('webui-browser.cjs', 'extension/webui-browser.cjs');
+fs.copyFileSync('terminal-image.cjs', 'extension/terminal-image.cjs');
 fs.writeFileSync('extension/package.json', JSON.stringify(manifest));
 fs.writeFileSync('[Content_Types].xml', `<?xml version="1.0"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">

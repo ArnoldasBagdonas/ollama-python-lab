@@ -1,7 +1,9 @@
 const net = require('node:net');
 const vscode = require('vscode');
+const { registerImagePaste } = require('./terminal-image.cjs');
 
 function activate(context) {
+    registerImagePaste(vscode, context);
     // An abstract Unix socket is local to the container and disappears on exit.
     const endpoint = '\0ollama-lab-webui-' + process.getuid();
     const server = net.createServer(async connection => {

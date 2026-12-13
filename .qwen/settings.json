@@ -1,0 +1,7 @@
+{
+  "ui": {
+    "mouseTracking": false,
+    "useTerminalBuffer": false
+  },
+  "$version": 4
+}

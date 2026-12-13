@@ -25,20 +25,27 @@ async function listen(t, server) {
     return 'http://127.0.0.1:' + server.address().port;
 }
 
-test('make run configures OpenCode from the successful preload and preserves the last selection on failure', async t => {
-    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'opencode-config-'));
+test('make run keeps OpenCode and Qwen Code on the same successful model selection', async t => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'coding-clients-'));
     t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
     t.mock.method(console, 'log', () => {});
+    const warnings = t.mock.method(console, 'warn', () => {});
     const file = path.join(directory, 'opencode', 'opencode.json');
+    fs.mkdirSync(path.dirname(file));
+    fs.writeFileSync(file, '{"model":"previous"}');
     const settings = () => JSON.parse(fs.readFileSync(file, 'utf8'));
+    const qwenSettings = () => JSON.parse(fs.readFileSync(path.join(directory, 'client-profiles', 'selected', 'qwen.json'), 'utf8'));
     const model = inventory().startup[0];
     const custom = 'example/custom:latest';
     const requested = process.env.WEBUI_MODEL;
+    const browser = process.env.QWEN_BROWSER;
     const previousExitCode = process.exitCode;
     t.after(() => {
         process.exitCode = previousExitCode;
         if (requested === undefined) delete process.env.WEBUI_MODEL;
         else process.env.WEBUI_MODEL = requested;
+        if (browser === undefined) delete process.env.QWEN_BROWSER;
+        else process.env.QWEN_BROWSER = browser;
     });
     const created = [];
     let active;
@@ -62,6 +69,7 @@ test('make run configures OpenCode from the successful preload and preserves the
         }
     });
     process.env.WEBUI_MODEL = model;
+    process.env.QWEN_BROWSER = '1';
     await preload(directory);
     const provider = settings().providers.ollama;
     assert.equal(settings().model, 'ollama/' + model);
@@ -70,22 +78,52 @@ test('make run configures OpenCode from the successful preload and preserves the
     assert.deepEqual(provider.models[model].capabilities, { tools: true, input: ['text', 'image'] });
     assert.match(provider.models[model].modelID, /^ollama-lab-opencode:/);
     assert.deepEqual(created, [{ model: provider.models[model].modelID, from: model, parameters: { num_ctx: 8192 }, stream: false }]);
+    const qwen = qwenSettings();
+    assert.equal(qwen.security.auth.selectedType, 'openai');
+    assert.equal(qwen.mcpServers.playwright.command, 'playwright-mcp');
+    assert.ok(qwen.mcpServers.playwright.args.includes('--headless'));
+    assert.equal(qwen.model.name, provider.models[model].modelID);
+    const [local] = qwen.modelProviders.openai;
+    assert.equal(local.id, qwen.model.name);
+    assert.equal(local.name, model);
+    assert.equal(local.baseUrl, provider.settings.baseURL);
+    assert.equal(qwen.env[local.envKey], 'ollama');
+    assert.deepEqual(local.generationConfig, { contextWindowSize: 8192, modalities: { image: true } });
+    assert.match(warnings.mock.calls[0].arguments[0], /Qwen Code.*32768/);
 
     process.env.WEBUI_MODEL = 'example/custom';
+    delete process.env.QWEN_BROWSER;
     await preload(directory);
     assert.equal(created.length, 1);
     assert.equal(settings().model, 'ollama/' + custom);
     assert.deepEqual(settings().providers.ollama.models[custom], {
         limit: { context: 8192 }, capabilities: { tools: false, input: ['text'] },
     });
+    const switched = qwenSettings();
+    assert.equal(switched.mcpServers, undefined);
+    assert.equal(switched.model.name, custom);
+    assert.equal(switched.modelProviders.openai[0].id, custom);
+    assert.deepEqual(switched.modelProviders.openai[0].generationConfig, { contextWindowSize: 8192, modalities: { image: false } });
 
     process.env.WEBUI_MODEL = model;
-    failCreate = true;
     const errors = t.mock.method(console, 'error', () => {});
+    const write = fs.writeFileSync;
+    const failWrite = t.mock.method(fs, 'writeFileSync', (file, ...args) => {
+        if (path.basename(file).startsWith('qwen.json.')) throw Error('disk full');
+        return write(file, ...args);
+    });
+    await preload(directory);
+    failWrite.mock.restore();
+    assert.deepEqual(errors.mock.calls.at(-1).arguments, ['Coding client configuration failed:', 'disk full']);
+    assert.equal(settings().model, 'ollama/' + custom);
+    assert.deepEqual(qwenSettings(), switched);
+
+    failCreate = true;
     await preload(directory);
     assert.equal(process.exitCode, 1);
-    assert.deepEqual(errors.mock.calls[0].arguments, ['OpenCode configuration failed:', 'create failed']);
+    assert.deepEqual(errors.mock.calls.at(-1).arguments, ['Coding client configuration failed:', 'create failed']);
     assert.equal(settings().model, 'ollama/' + custom);
+    assert.deepEqual(qwenSettings(), switched);
 });
 
 test('proxy caps context, reloads settings and streams chats without changing other options', async t => {

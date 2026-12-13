@@ -131,11 +131,44 @@ async function pull(model) {
     if (previous !== 'success') throw Error('Incomplete download for ' + model);
 }
 
-async function configureOpenCode(directory, { model, capabilities, limit, activeContext }) {
+function replaceFile(file, createTemporary) {
+    const temporary = file + '.' + randomUUID();
+    try {
+        createTemporary(temporary);
+        fs.renameSync(temporary, file);
+    } finally { fs.rmSync(temporary, { force: true }); }
+}
+
+function publishClientSettings(directory, openCode, qwen) {
+    const profiles = path.join(directory, 'client-profiles');
+    const files = { 'opencode.json': openCode, 'qwen.json': qwen };
+    const revision = createHash('sha256').update(JSON.stringify(files)).digest('hex');
+    const destination = path.join(profiles, revision);
+    fs.mkdirSync(destination, { recursive: true });
+    for (const [name, settings] of Object.entries(files)) {
+        replaceFile(path.join(destination, name), tmp => {
+            fs.writeFileSync(tmp, JSON.stringify(settings, null, 2) + '\n', { flag: 'wx' });
+        });
+    }
+
+    // Seed the pointer before migrating an existing OpenCode file so readers always see valid JSON.
+    const selected = path.join(profiles, 'selected');
+    const selectRevision = tmp => fs.symlinkSync(revision, tmp);
+    if (!fs.existsSync(selected)) replaceFile(selected, selectRevision);
+    const openCodeDirectory = path.join(directory, 'opencode');
+    fs.mkdirSync(openCodeDirectory, { recursive: true });
+    replaceFile(path.join(openCodeDirectory, 'opencode.json'), tmp => {
+        fs.symlinkSync('../client-profiles/selected/opencode.json', tmp);
+    });
+    replaceFile(selected, selectRevision);
+}
+
+async function configureCodingClients(directory, { model, capabilities, limit, activeContext }) {
+    const vision = capabilities.includes('vision');
     const definition = {
         capabilities: {
             tools: capabilities.includes('tools'),
-            input: capabilities.includes('vision') ? ['text', 'image'] : ['text'],
+            input: vision ? ['text', 'image'] : ['text'],
         },
     };
     if (limit) {
@@ -148,20 +181,39 @@ async function configureOpenCode(directory, { model, capabilities, limit, active
     }
     const context = activeContext || limit;
     if (context) definition.limit = { context };
-    const settings = {
+    const baseURL = OLLAMA + '/v1';
+    const openCode = {
         model: 'ollama/' + model,
-        providers: { ollama: { settings: { baseURL: OLLAMA + '/v1' }, models: { [model]: definition } } },
+        providers: { ollama: { settings: { baseURL }, models: { [model]: definition } } },
     };
-    const configDirectory = path.join(directory, 'opencode');
-    fs.mkdirSync(configDirectory, { recursive: true });
-    const file = path.join(configDirectory, 'opencode.json');
-    const temporary = file + '.' + randomUUID();
-    try {
-        fs.writeFileSync(temporary, JSON.stringify(settings, null, 2) + '\n', { flag: 'wx' });
-        fs.renameSync(temporary, file);
-    } finally { fs.rmSync(temporary, { force: true }); }
-    console.log('OpenCode is configured. Run opencode to use', model);
-    if (!definition.capabilities.tools) console.log('For OpenCode coding tasks, select a model with Ollama tool support.');
+    const provider = {
+        id: definition.modelID ?? model, name: model, baseUrl: baseURL, envKey: 'OLLAMA_LAB_QWEN_KEY',
+        generationConfig: { contextWindowSize: context || undefined, modalities: { image: vision } },
+    };
+    const qwen = {
+        security: { auth: { selectedType: 'openai' } },
+        env: { OLLAMA_LAB_QWEN_KEY: 'ollama' },
+        model: { name: provider.id },
+        modelProviders: { openai: [provider] },
+    };
+    if (process.env.QWEN_BROWSER === '1') {
+        qwen.mcpServers = {
+            playwright: {
+                command: 'playwright-mcp',
+                // Docker's default seccomp profile blocks Chromium's nested namespace sandbox.
+                args: ['--headless', '--isolated', '--no-sandbox', '--executable-path=/usr/bin/chromium-headless-shell',
+                    '--output-dir=/workspace/.qwen/browser-output'],
+            },
+        };
+        console.log('Qwen Code browser tools enabled. Use /mcp in a new Qwen session to check the connection.');
+    }
+    publishClientSettings(directory, openCode, qwen);
+    console.log('Run opencode or qwen to use', model);
+    if (!definition.capabilities.tools) console.log('For coding tasks, select a model with Ollama tool support.');
+    // Qwen Code 0.29.10 pads its first prompt estimate by 20,000 tokens.
+    if (context && context <= 20000) {
+        console.warn('Qwen Code may return an empty first reply at this context. Use a tool-capable model with at least 32768 context tokens.');
+    }
 }
 
 async function preload(directory = STATE) {
@@ -199,9 +251,9 @@ async function preload(directory = STATE) {
     const configured = config.context.get(model.toLowerCase());
     const limit = configured && cappedContext(configured, info.model_info);
     try {
-        await configureOpenCode(directory, { model, capabilities: info.capabilities, limit, activeContext: active?.context_length });
+        await configureCodingClients(directory, { model, capabilities: info.capabilities, limit, activeContext: active?.context_length });
     } catch (error) {
-        console.error('OpenCode configuration failed:', error.message);
+        console.error('Coding client configuration failed:', error.message);
         process.exitCode = 1;
     }
 }

@@ -2,3 +2,4 @@ benchmark/results/
 benchmark/results-local/
 __pycache__/
 *.pyc
+/.qwen/browser-output/
