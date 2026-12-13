@@ -4,6 +4,10 @@ Run Cline, OpenCode, Qwen Code, and Pi against local Ollama models. Open WebUI p
 
 The devcontainer includes Python 3.12, pip, uv, and the VS Code Python and Pylance extensions for developing Python projects in `workspace/`.
 
+## Host memory requirement
+
+The lab requires **at least 64 GiB of system RAM** for interactive coding with `qwen3.6:35b` at the configured 262,144-token context window. On the reference host, the CPU and integrated GPU share that memory.
+
 ## Start the workspace
 
 1. Put the files you want to work on in `workspace/`. On the host, run the following from the checkout with Docker, GNU Make, and desktop VS Code with the Dev Containers extension installed.
@@ -20,7 +24,7 @@ The devcontainer includes Python 3.12, pip, uv, and the VS Code Python and Pylan
    make run MODEL=qwen3.6:35b
    ```
 
-   If the selected model is missing, the terminal offers to download it. Run `make run` without a model to see the inventory. The recommendations and context limits are in [models.json](models.json).
+   If the selected model is missing, the terminal offers to download it. Run `make run` without a model to see the inventory. Model defaults and context limits are in [models.json](models.json).
 
 3. Start `pi`, `qwen`, or `opencode` in the terminal. Each uses the model selected by `make run`. Cline is available in the VS Code sidebar with its own local Ollama settings.
 
