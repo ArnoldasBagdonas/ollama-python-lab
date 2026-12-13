@@ -6,8 +6,7 @@ FROM mcr.microsoft.com/devcontainers/python:3.12
 
 WORKDIR /workspace
 
-COPY app/requirements.txt /tmp/requirements.txt
-RUN pip install --no-cache-dir -r /tmp/requirements.txt uv==0.13.15
+RUN pip install --no-cache-dir uv==0.13.15
 RUN install -d -o vscode -g vscode -m 0750 /var/lib/ollama-lab-webui
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
@@ -33,7 +32,5 @@ COPY --chown=vscode:vscode .qwen/settings.json /home/vscode/.qwen/settings.json
 COPY Makefile models.json .gitignore /opt/ollama-lab/
 COPY .devcontainer/*.cjs /opt/ollama-lab/.devcontainer/
 COPY .devcontainer/register-sandbox.py /opt/ollama-lab/.devcontainer/
-COPY app/ /opt/ollama-lab/app/
-COPY --chown=vscode:vscode benchmark/ /opt/ollama-lab/benchmark/
-COPY tests/ /opt/ollama-lab/tests/
+COPY tests/*.test.cjs /opt/ollama-lab/tests/
 ENV MAKEFILES=/opt/ollama-lab/Makefile

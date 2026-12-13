@@ -10,7 +10,6 @@ services:
     extra_hosts:
       - "ollama=127.0.0.1"
     environment:
-      OLLAMA_URL: http://ollama-direct:11434
       GIT_DIR: /home/vscode/.workspace-git
       GIT_WORK_TREE: /workspace
       LAB_SANDBOX_KEY: /run/sandbox/key

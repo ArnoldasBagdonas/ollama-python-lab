@@ -1,4 +1,4 @@
-.PHONY: benchmark check run help devcontainer devcontainer-undo devcontainer-clean docker-clean-all
+.PHONY: check run help devcontainer devcontainer-undo devcontainer-clean docker-clean-all
 
 lab_root := $(dir $(lastword $(MAKEFILE_LIST)))
 
@@ -36,11 +36,7 @@ exec "$$runtime" .devcontainer/host.cjs $(1)
 endef
 endif
 
-benchmark:
-	python "$(lab_root)app/benchmark.py" --mode $(or $(MODE),cpu) $(ARGS)
-
 check:
-	cd "$(lab_root)" && python -m unittest discover -s tests
 	node --test "$(lab_root)tests/"*.test.cjs
 
 run: export WEBUI_MODEL := $(MODEL)
@@ -69,12 +65,7 @@ On the host
                            Start the selected engines first. Limit cleanup with PURGE_CONTEXT=default or PURGE_CONTEXT=desktop-linux.
 
 Inside the dev container
-  make benchmark           Run the full suite. MODE=cpu (default), MODE=gpu or MODE=both.
-  make check               Run the Python and Node.js tests.
-
-  Example: make benchmark MODE=both ARGS="--model gemma3:270m-it-qat --case reasoning_discount"
-
-Experimental features inside the dev container
+  make check               Run the host launcher and agent integration tests.
   make run                 Start Open WebUI and preload the first installed recommended model.
                            Combine r (recommended), d (all defaults), and model names with commas.
                            Press Enter on an empty line to skip downloads.
@@ -92,8 +83,6 @@ Experimental features inside the dev container
 
 Anywhere in the checkout
   make help                Show these commands.
-
-For all benchmark flags, run make benchmark ARGS=--help inside the container.
 endef
 
 help:

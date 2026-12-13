@@ -1,49 +1,28 @@
-# Ollama Python Lab
+# Local Ollama agents and Open WebUI
 
-Benchmark local Ollama models on reasoning, instruction following, summarization, and generated Python code. Compare CPU and GPU placement, answer quality, memory use, and generation speed. [Latest complete results](benchmark/RESULTS.md)
+Run Cline, OpenCode, Qwen Code, and Pi against local Ollama models. Open WebUI provides a browser chat interface to the same Ollama service.
 
-## Run a benchmark
+The devcontainer includes Python 3.12, pip, uv, and the VS Code Python and Pylance extensions for developing Python projects in `workspace/`.
 
-Run `make help` in the checkout for host commands, benchmark options, and cleanup targets.
+## Start the workspace
 
-1. From the checkout on Ubuntu, Windows, or WSL, run `make devcontainer` to open the workspace in the last active VS Code window. The launcher prefers the AMD GPU profile when it detects the required devices and falls back to **Portable CPU only**. Use `MODE=cpu` to select CPU or `MODE=gpu` to require the GPU profile. The Dev Containers extension builds or starts the workspace and shows progress in VS Code. Use **Dev Containers: Rebuild Container** to force a rebuild. The host uses GNU Make, Docker with Compose, and desktop VS Code with Dev Containers. Python runs inside the workspace.
-2. In the new window's terminal, try a single model and case on CPU and GPU.
+1. Put the files you want to work on in `workspace/`. On the host, run the following from the checkout with Docker, GNU Make, and desktop VS Code with the Dev Containers extension installed.
 
    ```sh
-   make benchmark MODE=both ARGS="--model gemma3:270m-it-qat --case reasoning_discount"
+   make devcontainer
    ```
 
-3. Run the full suite with `make benchmark MODE=gpu`, `make benchmark MODE=both`, or `make benchmark` for CPU. Ollama downloads missing models on first use and reuses them on later runs.
+   The launcher selects an AMD GPU when available on Ubuntu or Windows with WSL2. Use `MODE=cpu` to force CPU execution or `MODE=gpu` to require the GPU. After pulling changes to the container image or mount, use **Dev Containers: Rebuild Container** in VS Code.
 
-After closing the window, use `make devcontainer-undo` on the host to undo any backend startup performed by the launcher.
+2. In the container terminal, choose a model and open Open WebUI.
 
-Run cleanup commands from a host terminal while Docker is running.
+   ```sh
+   make run MODEL=qwen3.6:35b
+   ```
 
-| Target | Scope |
-|---|---|
-| `make devcontainer-clean` | Removes this checkout's Compose containers, networks, and local workspace images. Keeps downloaded Ollama models for the next run. |
-| `make docker-clean-all` | Shows disk usage on each selected engine and asks once before removing **every project's containers, images, local volumes (including models), unused networks, and build cache**. |
+   If the selected model is missing, the terminal offers to download it. Run `make run` without a model to see the inventory. The recommendations and context limits are in [models.json](models.json).
 
-On Ubuntu, `make docker-clean-all` targets native Docker (`default`) and also Docker Desktop when its `desktop-linux` context exists. Each selected engine must be running. Windows and WSL target Docker Desktop. To purge just one engine, use `make docker-clean-all PURGE_CONTEXT=default` or `make docker-clean-all PURGE_CONTEXT=desktop-linux`.
-
-## Choose what to measure
-
-| Setting | Usage | Default |
-|---|---|---|
-| Execution mode | `MODE=cpu`, `gpu`, or `both` | CPU |
-| Models | Repeat `--model` in `ARGS` | All models in [benchmark/config.json](benchmark/config.json) |
-| Cases | Repeat `--case` in `ARGS` | All registered [tasks](app/tasks) |
-| Context window | `BENCHMARK_NUM_CTX` | 32,768 tokens |
-| Maximum response length | `BENCHMARK_NUM_PREDICT` | 256 tokens |
-| Thinking | `ARGS="--think"` | Off |
-
-## Read the results
-
-Every run prints its report path and writes Markdown, JSON, and CSV under `benchmark/results/` (or `benchmark/results-local/` if the original directory is read-only). A full run without model or case filters also updates the [tracked results table](benchmark/RESULTS.md).
-
-Compare the same model and case across modes. Zero GPU placement indicates CPU execution. Nonzero placement shows that Ollama offloaded some or all of the model. The answer check is independent of placement. `passed` and `failed` describe the answer, while `NA` marks a manual review or a run error. RAM and swap figures reflect what the workspace can see.
-
-For grading rules, warmup behavior, and measurement details, see the [benchmark reference](benchmark/README.md).
+3. Start `pi`, `qwen`, or `opencode` in the terminal. Each uses the model selected by `make run`. Cline is available in the VS Code sidebar with its own local Ollama settings.
 
 ## Run code in Open WebUI
 
@@ -67,4 +46,4 @@ The parent checkout's Git history stays on the host. VS Code Dev Containers can 
 
 For a visual task, run `make run MODEL=qwen3.6:35b AGENT_BROWSER=1`, then open a fresh Qwen Code or Pi session. Ask it to open the local preview URL, take a screenshot, and compare it with your reference. Use a vision-capable model. In the Qwen terminal, press **Ctrl+K, Ctrl+V**, then paste the reference image into the box. In Pi, pass a reference file with `pi @reference.png`.
 
-Start `pi`, `qwen`, or `opencode` in the terminal. Each uses the model selected by `make run`. Cline is available in the VS Code sidebar with its own local Ollama settings.
+Run `make help` for the available commands. From the host, `make devcontainer-clean` removes this checkout's containers and keeps downloaded models. `make docker-clean-all` is a system-wide purge that also removes model volumes and other projects' Docker data after confirmation.

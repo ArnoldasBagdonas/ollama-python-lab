@@ -342,7 +342,7 @@ async function main(action, mode = 'auto') {
   docker-clean-all    Purge native Docker and registered Docker Desktop on Ubuntu, or Docker Desktop on Windows/WSL.
                       Type the displayed confirmation. Set PURGE_CONTEXT to select one engine.
 
-Run make help for the corresponding Make targets and benchmark examples.`);
+Run make help for the corresponding Make targets.`);
         return;
     }
     // Drop inherited Docker routing and Electron's CLI-only mode for child applications.
