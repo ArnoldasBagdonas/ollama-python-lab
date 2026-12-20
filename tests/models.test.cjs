@@ -25,7 +25,7 @@ async function listen(t, server) {
     return 'http://127.0.0.1:' + server.address().port;
 }
 
-test('make run publishes one successful model selection for OpenCode, Qwen and Pi', async t => {
+test('make run publishes one successful model selection for OpenCode, Qwen, Pi and Goose', async t => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'coding-clients-'));
     t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
     t.mock.method(console, 'log', () => {});
@@ -34,8 +34,8 @@ test('make run publishes one successful model selection for OpenCode, Qwen and P
     fs.mkdirSync(path.dirname(file));
     fs.writeFileSync(file, '{"model":"previous"}');
     const settings = () => JSON.parse(fs.readFileSync(file, 'utf8'));
-    const qwenSettings = () => JSON.parse(fs.readFileSync(path.join(directory, 'client-profiles', 'selected', 'qwen.json'), 'utf8'));
-    const piSettings = file => JSON.parse(fs.readFileSync(path.join(directory, 'client-profiles', 'selected', file), 'utf8'));
+    const profile = file => JSON.parse(fs.readFileSync(path.join(directory, 'client-profiles', 'selected', file), 'utf8'));
+    const qwenSettings = () => profile('qwen.json');
     const model = inventory().startup[0];
     const custom = 'example/custom:latest';
     const requested = process.env.WEBUI_MODEL;
@@ -80,10 +80,16 @@ test('make run publishes one successful model selection for OpenCode, Qwen and P
     assert.match(provider.models[model].modelID, /^ollama-lab-opencode:/);
     assert.deepEqual(created, [{ model: provider.models[model].modelID, from: model, parameters: { num_ctx: 8192 }, stream: false }]);
     const qwen = qwenSettings();
-    const pi = piSettings('pi-models.json').providers.ollama;
+    const pi = profile('pi-models.json').providers.ollama;
     assert.equal(pi.baseUrl, 'http://ollama:11434/v1');
     assert.deepEqual(pi.models, [{ id: qwen.model.name, name: model, input: ['text', 'image'], contextWindow: 8192, maxTokens: 4096 }]);
-    assert.deepEqual(piSettings('pi-mcp.json').mcpServers, qwen.mcpServers);
+    assert.deepEqual(profile('pi-mcp.json').mcpServers, qwen.mcpServers);
+    const goose = profile('goose.yaml');
+    assert.equal(goose.active_provider, 'ollama');
+    assert.equal(goose.OLLAMA_HOST, 'http://ollama:11434');
+    assert.equal(goose.providers.ollama.model, qwen.model.name);
+    assert.equal(goose.GOOSE_INPUT_LIMIT, 8192);
+    assert.equal(goose.extensions.developer.enabled, true);
     assert.equal(qwen.security.auth.selectedType, 'openai');
     assert.equal(qwen.mcpServers.playwright.command, 'playwright-mcp');
     assert.ok(qwen.mcpServers.playwright.args.includes('--headless'));
@@ -105,10 +111,12 @@ test('make run publishes one successful model selection for OpenCode, Qwen and P
         limit: { context: 8192 }, capabilities: { tools: false, input: ['text'] },
     });
     const switched = qwenSettings();
-    const switchedPi = piSettings('pi-models.json');
+    const switchedPi = profile('pi-models.json');
+    const switchedGoose = profile('goose.yaml');
+    assert.equal(switchedGoose.providers.ollama.model, custom);
     assert.deepEqual(switchedPi.providers.ollama.models[0].input, ['text']);
     assert.equal(switchedPi.providers.ollama.models[0].id, custom);
-    assert.deepEqual(piSettings('pi-mcp.json').mcpServers, {});
+    assert.deepEqual(profile('pi-mcp.json').mcpServers, {});
     assert.equal(switched.mcpServers, undefined);
     assert.equal(switched.model.name, custom);
     assert.equal(switched.modelProviders.openai[0].id, custom);
@@ -126,7 +134,8 @@ test('make run publishes one successful model selection for OpenCode, Qwen and P
     assert.deepEqual(errors.mock.calls.at(-1).arguments, ['Coding client configuration failed:', 'disk full']);
     assert.equal(settings().model, 'ollama/' + custom);
     assert.deepEqual(qwenSettings(), switched);
-    assert.deepEqual(piSettings('pi-models.json'), switchedPi);
+    assert.deepEqual(profile('pi-models.json'), switchedPi);
+    assert.deepEqual(profile('goose.yaml'), switchedGoose);
 
     failCreate = true;
     await preload(directory);

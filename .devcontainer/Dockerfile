@@ -28,6 +28,20 @@ RUN install -d -o vscode -g vscode /home/vscode/.pi/agent && \
     chown vscode:vscode /home/vscode/.pi/agent/settings.json
 COPY --chown=vscode:vscode .qwen/settings.json /home/vscode/.qwen/settings.json
 
+# Goose uses the same Ollama instance as the other workspace clients.
+ARG GOOSE_VERSION=1.63.0
+RUN set -eu; arch="$(uname -m)"; \
+    case "$arch" in \
+        x86_64) digest=802eb4904901987f5e1729dcc71af9c40be4f4adc42c26d17b8f2551cb7d80f6 ;; \
+        aarch64) digest=57a07d3ab07b18437fa2f85ad3a92157976564b6492f1e22bafcd494fa33bd77 ;; \
+        *) echo "Unsupported Goose architecture: $arch" >&2; exit 1 ;; \
+    esac; \
+    curl -fsSL --retry 3 "https://github.com/aaif-goose/goose/releases/download/v${GOOSE_VERSION}/goose-${arch}-unknown-linux-musl.tar.gz" -o /tmp/goose.tar.gz; \
+    echo "$digest  /tmp/goose.tar.gz" | sha256sum -c -; \
+    tar -xzf /tmp/goose.tar.gz -C /usr/local/bin ./goose; rm /tmp/goose.tar.gz; \
+    goose --version; install -d /etc/goose; \
+    ln -s /var/lib/ollama-lab-webui/client-profiles/selected/goose.yaml /etc/goose/config.yaml
+
 # Keep lab commands available when the host only mounts workspace/.
 COPY Makefile models.json .gitignore /opt/ollama-lab/
 COPY .devcontainer/*.cjs /opt/ollama-lab/.devcontainer/

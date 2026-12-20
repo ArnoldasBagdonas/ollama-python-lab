@@ -1,6 +1,6 @@
 # Local Ollama agents and Open WebUI
 
-Run Cline, OpenCode, Qwen Code, and Pi against local Ollama models. Open WebUI provides a browser chat interface to the same Ollama service.
+Run Cline, OpenCode, Qwen Code, Pi, and Goose CLI against local Ollama models. Open WebUI provides a browser chat interface to the same Ollama service.
 
 The devcontainer includes Python 3.12, pip, uv, and the VS Code Python and Pylance extensions for developing Python projects in `workspace/`.
 
@@ -26,7 +26,36 @@ The lab requires **at least 64 GiB of system RAM** for interactive coding with `
 
    If the selected model is missing, the terminal offers to download it. Run `make run` without a model to see the inventory. Model defaults and context limits are in [models.json](models.json).
 
-3. Start `pi`, `qwen`, or `opencode` in the terminal. Each uses the model selected by `make run`. Cline is available in the VS Code sidebar with its own local Ollama settings.
+3. Start `pi`, `qwen`, `opencode`, or `goose session` in the terminal. Each uses the model selected by `make run`. Goose's developer extension can read and edit files and run commands in `/workspace`. To switch models, run `make run MODEL=tag` and start a fresh session. Cline is available in the VS Code sidebar with its own local Ollama settings.
+
+## Python examples
+
+These seven terminal examples follow Sabaybiometzger’s tutorial in order and use the Ollama model selected by `make run`. [Build a Local Agent System with Ollama](https://medium.com/@sabaybiometzger/build-a-local-agent-system-with-the-openai-agents-sdk-and-ollama-3901e2550ed9)
+
+| Example | What it demonstrates |
+| --- | --- |
+| [01 · Native Ollama client](workspace/01_ollama_client/main.py) | List installed models and generate a one-sentence answer. |
+| [02 · OpenAI client](workspace/02_openai_client/main.py) | Ask the same question through Ollama’s OpenAI-compatible chat endpoint. |
+| [03 · First agent](workspace/03_first_agent/main.py) | Define a joke-telling agent and run it with the Agents SDK. |
+| [04 · Model settings](workspace/04_model_settings/main.py) | Set a poet agent’s sampling temperature. |
+| [05 · Structured output](workspace/05_structured_output/main.py) | Return a typed letter count with Pydantic and compare it with Python’s count. |
+| [06 · Tool calling](workspace/06_tool_calling/main.py) | Compare a support agent’s baseline answer with a Wikipedia lookup, a reaction to a complaint, and a direct reply. |
+| [07 · Tools and handoffs](workspace/07_tools_and_handoffs/main.py) | Have a moderator consult two debate agents as tools and hand the results to a Markdown editor. |
+
+Use `make run MODEL=tag` to select the Ollama LLM. In the devcontainer terminal, install the examples’ shared helper and dependencies once for the Python environment you use. [Shared Python setup](workspace/example_support/README.md)
+
+```sh
+python -m pip install -e /workspace/example_support
+```
+
+Run `python main.py` from any example folder. To try the native Ollama client, run these commands.
+
+```sh
+cd /workspace/01_ollama_client
+python main.py
+```
+
+Examples 06 and 07 use tool calling. Example 06 sends the lookup term to English Wikipedia and prints the reaction GIF as a link. SDK tracing is disabled for the agent examples.
 
 ## Run code in Open WebUI
 

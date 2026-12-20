@@ -139,10 +139,10 @@ function replaceFile(file, createTemporary) {
     } finally { fs.rmSync(temporary, { force: true }); }
 }
 
-function publishClientSettings(directory, openCode, qwen, piModels) {
+function publishClientSettings(directory, openCode, qwen, piModels, goose) {
     const profiles = path.join(directory, 'client-profiles');
     const files = { 'opencode.json': openCode, 'qwen.json': qwen, 'pi-models.json': piModels,
-        'pi-mcp.json': { mcpServers: qwen.mcpServers || {} } };
+        'pi-mcp.json': { mcpServers: qwen.mcpServers || {} }, 'goose.yaml': goose };
     const revision = createHash('sha256').update(JSON.stringify(files)).digest('hex');
     const destination = path.join(profiles, revision);
     fs.mkdirSync(destination, { recursive: true });
@@ -216,8 +216,18 @@ async function configureCodingClients(directory, { model, capabilities, limit, a
     const piModels = { providers: { ollama: {
         baseUrl: baseURL, api: 'openai-completions', apiKey: 'ollama', models: [piModel],
     } } };
-    publishClientSettings(directory, openCode, qwen, piModels);
-    console.log('Run pi, opencode or qwen to use', model);
+    // Goose's Ollama provider sends completions through /v1, so use the same managed tag.
+    const goose = {
+        active_provider: 'ollama',
+        providers: { ollama: { enabled: true, configured: true, model: provider.id } },
+        OLLAMA_HOST: OLLAMA,
+        extensions: {
+            developer: { enabled: true, type: 'builtin', name: 'developer', description: 'Workspace file and shell tools' },
+        },
+    };
+    if (context) goose.GOOSE_INPUT_LIMIT = context;
+    publishClientSettings(directory, openCode, qwen, piModels, goose);
+    console.log('Run pi, opencode, qwen or goose session to use', model);
     if (!definition.capabilities.tools) console.log('For coding tasks, select a model with Ollama tool support.');
     // Qwen Code 0.29.10 pads its first prompt estimate by 20,000 tokens.
     if (context && context <= 20000) {

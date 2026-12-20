@@ -73,6 +73,7 @@ Inside the dev container
   Cline                    Open Cline in the VS Code sidebar to use local Ollama independently.
   opencode                 After make run, start OpenCode in this terminal. Choose a tool-capable model for coding.
   pi                       Start Pi with the selected local Ollama model.
+  goose session            Start Goose CLI with the selected model and workspace file and shell tools.
   qwen                     After make run, start Qwen Code in this terminal with the same local Ollama model.
                            For example, run make run MODEL=qwen3.6:35b, then qwen.
                            The CLIs use the context from models.json. Null uses Ollama's default.
