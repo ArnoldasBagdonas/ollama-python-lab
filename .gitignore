@@ -4,3 +4,5 @@ __pycache__/
 node_modules/
 /workspace/sandbox/*
 !/workspace/sandbox/.gitkeep
+
+/workspace/.cad-output/

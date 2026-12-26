@@ -1,0 +1,49 @@
+{
+  "id": "OllamaLabStarterWorkflow",
+  "name": "Lab Ollama Starter",
+  "active": false,
+  "nodes": [
+    {
+      "id": "cb540dfd-42b4-4c79-8b5a-e4f4a647049e",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "parameters": {}
+    },
+    {
+      "id": "dfc5c6e7-6cf4-4343-a97f-b36aff1d5bcf",
+      "name": "Basic LLM Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [240, 0],
+      "parameters": {
+        "promptType": "define",
+        "text": "In one sentence, describe what you can help with."
+      }
+    },
+    {
+      "id": "9796eb54-782c-4c40-a479-933e781bd276",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [240, 200],
+      "parameters": {
+        "model": "ollama-lab-n8n:current",
+        "options": {}
+      },
+      "credentials": {
+        "ollamaApi": { "id": "OllamaLabLocalCredential", "name": "Lab Ollama" }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Basic LLM Chain", "type": "main", "index": 0 }]]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [[{ "node": "Basic LLM Chain", "type": "ai_languageModel", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

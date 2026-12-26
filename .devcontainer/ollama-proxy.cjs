@@ -1,4 +1,5 @@
 const http = require('node:http');
+const net = require('node:net');
 const { json } = require('node:stream/consumers');
 const { inventory, api, tag, cappedContext } = require('./models.cjs');
 
@@ -44,5 +45,19 @@ function createProxy(upstream = 'http://ollama-direct:11434', readConfig = inven
     });
 }
 
-if (require.main === module) createProxy().listen(11434, '127.0.0.1');
+if (require.main === module) {
+    createProxy().listen(11434, '127.0.0.1');
+    // VS Code forwards the loopback ports, including WebSocket traffic.
+    for (const [port, host] of [[5678, 'n8n'], [6080, 'sandbox']]) {
+        net.createServer(browser => {
+            const upstream = net.connect(port, host);
+            browser.on('error', () => upstream.destroy());
+            upstream.on('error', () => browser.destroy());
+            browser.on('close', () => upstream.destroy());
+            upstream.on('close', () => browser.destroy());
+            browser.pipe(upstream).pipe(browser);
+        }).listen(port, '127.0.0.1');
+    }
+    if (process.env.LAB_NPU_URL) require('./sandbox-npu.cjs').createSandboxNpu().listen(8766, '0.0.0.0');
+}
 module.exports = { createProxy };

@@ -1,0 +1,4 @@
+{
+  "flm": { "prefer_system": true, "runtime": "xrt" },
+  "max_loaded_models": 1
+}

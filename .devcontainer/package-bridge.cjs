@@ -2,12 +2,16 @@ const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
 
 const manifest = {
-    publisher: 'ollama-python-lab', name: 'webui-browser', version: '0.2.0',
+    publisher: 'ollama-python-lab', name: 'webui-browser', version: '0.4.0',
     displayName: 'Ollama Lab WebUI Browser', engines: { vscode: '^1.109.0' },
     extensionKind: ['workspace'], activationEvents: ['onStartupFinished'],
     main: './webui-browser.cjs',
     contributes: {
-        commands: [{ command: 'ollamaLab.pasteTerminalImage', title: 'Ollama Lab: Paste Image into Qwen Terminal' }],
+        commands: [
+            { command: 'ollamaLab.pasteTerminalImage', title: 'Ollama Lab: Paste Image into Qwen Terminal' },
+            { command: 'ollamaLab.cadDesktop', title: 'Ollama Lab: Start or Open CAD Desktop' },
+            { command: 'ollamaLab.cadExternal', title: 'Ollama Lab: Open CAD Desktop in External Browser' },
+        ],
         keybindings: [{ command: 'ollamaLab.pasteTerminalImage', key: 'ctrl+k ctrl+v', when: 'terminalFocus' }],
     },
 };
