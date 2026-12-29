@@ -24,6 +24,19 @@ USER 1000:1000
 WORKDIR /sandbox
 CMD ["sh", "-ec", "export XAUTHORITY=/tmp/ollama-lab-cad-$(id -u)/Xauthority; until [ -s \"$OPEN_TERMINAL_API_KEY_FILE\" ]; do sleep 1; done; exec open-terminal run --isolated --cors-allowed-origins http://127.0.0.1:3000"]
 
+FROM sandbox-runner AS views3d
+USER root
+COPY .devcontainer/3d_from_views/requirements.lock /tmp/views3d-requirements.lock
+RUN python -m venv /opt/views3d \
+    && /opt/views3d/bin/pip install --no-cache-dir -r /tmp/views3d-requirements.lock \
+    && install -d -o 1000 -g 1000 -m 0700 /state
+COPY packages/views3d /opt/ollama-lab/packages/views3d
+RUN /opt/views3d/bin/pip install --no-cache-dir --no-deps /opt/ollama-lab/packages/views3d
+COPY --chmod=755 .devcontainer/3d_from_views/help /usr/local/bin/views3d-help
+ENV PATH=/opt/views3d/bin:$PATH \
+    OPEN_TERMINAL_INFO="Use views3d-help and the typed views3d tools. Start with one job. Read each image using read_file. Revise and fit the same job until the controller returns a stop reason. Use the best valid attempt and export the evidence ZIP."
+USER 1000:1000
+
 FROM cad AS workspace
 
 RUN apt-get update && apt-get install -y --no-install-recommends xdotool && rm -rf /var/lib/apt/lists/* \
@@ -69,11 +82,17 @@ RUN set -eu; arch="$(uname -m)"; \
     ln -s /var/lib/ollama-lab-webui/client-profiles/selected/goose.yaml /home/vscode/.config/goose/config.yaml
 
 # Keep lab commands available when the host only mounts workspace/.
+COPY --from=views3d /opt/views3d /opt/views3d
 COPY Makefile .gitignore /opt/ollama-lab/
 COPY model-config/ /opt/ollama-lab/model-config/
 COPY .devcontainer/*.cjs /opt/ollama-lab/.devcontainer/
-COPY .devcontainer/register-sandbox.py .devcontainer/register-cad.py /opt/ollama-lab/.devcontainer/
+COPY .devcontainer/register-sandbox.py .devcontainer/register-cad.py .devcontainer/register-views3d.py /opt/ollama-lab/.devcontainer/
 COPY .devcontainer/cad/ /opt/ollama-lab/.devcontainer/cad/
 COPY tests/*.test.cjs /opt/ollama-lab/tests/
+COPY tests/views3d /opt/ollama-lab/tests/views3d
+COPY packages/views3d /opt/ollama-lab/packages/views3d
+COPY benchmarks/views3d /opt/ollama-lab/benchmarks/views3d
+COPY prompts /opt/ollama-lab/prompts
+COPY .devcontainer/3d_from_views/requirements.lock /opt/ollama-lab/.devcontainer/3d_from_views/requirements.lock
 COPY .devcontainer/n8n/workflow.json /opt/ollama-lab/.devcontainer/n8n/workflow.json
 ENV MAKEFILES=/opt/ollama-lab/Makefile

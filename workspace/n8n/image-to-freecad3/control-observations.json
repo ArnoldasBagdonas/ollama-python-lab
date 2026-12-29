@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "image": "input001",
+      "instance": "far_left",
+      "component": "BackrestProxy",
+      "feature": "back_top_left",
+      "kind": "point",
+      "pixels": [
+        [
+          224,
+          177
+        ]
+      ],
+      "source": "vision_model",
+      "note": "Independently inspection-picked from original JPEG pixel grid."
+    },
+    {
+      "image": "input001",
+      "instance": "far_left",
+      "component": "BackrestProxy",
+      "feature": "back_top_right",
+      "kind": "point",
+      "pixels": [
+        [
+          125,
+          213
+        ]
+      ],
+      "source": "vision_model",
+      "note": "Independently inspection-picked from original JPEG pixel grid."
+    },
+    {
+      "image": "input001",
+      "instance": "far_left",
+      "component": "BackrestProxy",
+      "feature": "back_bottom_left",
+      "kind": "point",
+      "pixels": [
+        [
+          231,
+          204
+        ]
+      ],
+      "source": "vision_model",
+      "note": "Independently inspection-picked from original JPEG pixel grid."
+    },
+    {
+      "image": "input001",
+      "instance": "far_left",
+      "component": "BackrestProxy",
+      "feature": "back_bottom_right",
+      "kind": "point",
+      "pixels": [
+        [
+          135,
+          246
+        ]
+      ],
+      "source": "vision_model",
+      "note": "Independently inspection-picked from original JPEG pixel grid."
+    },
+    {
+      "image": "input001",
+      "instance": "far_right",
+      "component": "BackrestProxy",
+      "feature": "back_top_left",
+      "kind": "point",
+      "pixels": [
+        [
+          603,
+          220
+        ]
+      ],
+      "source": "vision_model",
+      "note": "Independently inspection-picked from original JPEG pixel grid."
+    },
+    {
+      "image": "input001",
+      "instance": "far_right",
+      "component": "BackrestProxy",
+      "feature": "back_top_right",
+      "kind": "point",
+      "pixels": [
+        [
+          502,
+          185
+        ]
+      ],
+      "source": "vision_model",
+      "note": "Independently inspection-picked from original JPEG pixel grid."
+    },
+    {
+      "image": "input001",
+      "instance": "far_right",
+      "component": "BackrestProxy",
+      "feature": "back_bottom_left",
+      "kind": "point",
+      "pixels": [
+        [
+          594,
+          249
+        ]
+      ],
+      "source": "vision_model",
+      "note": "Independently inspection-picked from original JPEG pixel grid."
+    },
+    {
+      "image": "input001",
+      "instance": "far_right",
+      "component": "BackrestProxy",
+      "feature": "back_bottom_right",
+      "kind": "point",
+      "pixels": [
+        [
+          494,
+          214
+        ]
+      ],
+      "source": "vision_model",
+      "note": "Independently inspection-picked from original JPEG pixel grid."
+    }
+  ]
+}

@@ -1,0 +1,3317 @@
+{
+  "schemaVersion": 1,
+  "components": [
+    {
+      "id": "component_001",
+      "label": "backrest",
+      "definition": "The upper wooden back support of the armchair, typically featuring vertical slats and a curved or rectangular top edge.",
+      "features": []
+    },
+    {
+      "id": "component_002",
+      "label": "seat",
+      "definition": "The flat or horizontal wooden surface providing the seating area of the armchair.",
+      "features": []
+    },
+    {
+      "id": "component_003",
+      "label": "left_armrest",
+      "definition": "The curved wooden support structure located on the left side of the armchair.",
+      "features": []
+    },
+    {
+      "id": "component_004",
+      "label": "right_armrest",
+      "definition": "The curved wooden support structure located on the right side of the armchair.",
+      "features": []
+    },
+    {
+      "id": "component_005",
+      "label": "front_left_leg",
+      "definition": "The vertical wooden support leg located at the front-left corner of the armchair.",
+      "features": []
+    },
+    {
+      "id": "component_006",
+      "label": "front_right_leg",
+      "definition": "The vertical wooden support leg located at the front-right corner of the armchair.",
+      "features": []
+    }
+  ],
+  "crops": [
+    {
+      "cropId": "input001__jpeg__run-131__geometry-01.png",
+      "sourcePhoto": "input001.jpeg",
+      "imageSize": [
+        800,
+        800
+      ],
+      "cropRectangle": {
+        "x": 119,
+        "y": 173,
+        "width": 242,
+        "height": 246
+      },
+      "observations": [
+        {
+          "id": "c1_p1",
+          "label": "backrest",
+          "description": "The upper wooden backrest of the armchair, featuring horizontal slats and a curved top edge.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c1_p1_f1",
+              "label": "top_edge_of_backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  4,
+                  5
+                ],
+                [
+                  111,
+                  7
+                ]
+              ]
+            },
+            {
+              "id": "c1_p1_f2",
+              "label": "left_side_of_backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  4,
+                  5
+                ],
+                [
+                  43,
+                  115
+                ]
+              ]
+            },
+            {
+              "id": "c1_p1_f3",
+              "label": "right_side_of_backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  111,
+                  7
+                ],
+                [
+                  142,
+                  115
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_001"
+        },
+        {
+          "id": "c1_p2",
+          "label": "seat",
+          "description": "The flat wooden seat of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c1_p2_f1",
+              "label": "front_edge_of_seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  5,
+                  142
+                ],
+                [
+                  176,
+                  157
+                ]
+              ]
+            },
+            {
+              "id": "c1_p2_f2",
+              "label": "left_side_of_seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  5,
+                  142
+                ],
+                [
+                  43,
+                  115
+                ]
+              ]
+            },
+            {
+              "id": "c1_p2_f3",
+              "label": "right_side_of_seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  176,
+                  157
+                ],
+                [
+                  142,
+                  115
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_002"
+        },
+        {
+          "id": "c1_p3",
+          "label": "left_armrest",
+          "description": "The curved wooden armrest on the left side of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c1_p3_f1",
+              "label": "top_edge_of_left_armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  7,
+                  103
+                ],
+                [
+                  142,
+                  69
+                ]
+              ]
+            },
+            {
+              "id": "c1_p3_f2",
+              "label": "front_end_of_left_armrest",
+              "kind": "point",
+              "pixels": [
+                [
+                  7,
+                  103
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_003"
+        },
+        {
+          "id": "c1_p4",
+          "label": "right_armrest",
+          "description": "The curved wooden armrest on the right side of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c1_p4_f1",
+              "label": "top_edge_of_right_armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  142,
+                  69
+                ],
+                [
+                  234,
+                  105
+                ]
+              ]
+            },
+            {
+              "id": "c1_p4_f2",
+              "label": "front_end_of_right_armrest",
+              "kind": "point",
+              "pixels": [
+                [
+                  234,
+                  105
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_004"
+        },
+        {
+          "id": "c1_p5",
+          "label": "left_leg",
+          "description": "The front left leg of the wooden armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c1_p5_f1",
+              "label": "top_of_left_leg",
+              "kind": "point",
+              "pixels": [
+                [
+                  48,
+                  115
+                ]
+              ]
+            },
+            {
+              "id": "c1_p5_f2",
+              "label": "bottom_of_left_leg",
+              "kind": "point",
+              "pixels": [
+                [
+                  60,
+                  228
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_005"
+        },
+        {
+          "id": "c1_p6",
+          "label": "right_leg",
+          "description": "The front right leg of the wooden armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c1_p6_f1",
+              "label": "top_of_right_leg",
+              "kind": "point",
+              "pixels": [
+                [
+                  142,
+                  115
+                ]
+              ]
+            },
+            {
+              "id": "c1_p6_f2",
+              "label": "bottom_of_right_leg",
+              "kind": "point",
+              "pixels": [
+                [
+                  152,
+                  243
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_006"
+        }
+      ]
+    },
+    {
+      "cropId": "input001__jpeg__run-131__geometry-02.png",
+      "sourcePhoto": "input001.jpeg",
+      "imageSize": [
+        800,
+        800
+      ],
+      "cropRectangle": {
+        "x": 385,
+        "y": 180,
+        "width": 223,
+        "height": 266
+      },
+      "observations": [
+        {
+          "id": "c2_p1",
+          "label": "backrest",
+          "description": "The upper wooden backrest of the armchair, featuring a curved top edge and vertical slats.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c2_p1_f1",
+              "label": "top_edge",
+              "kind": "edge",
+              "pixels": [
+                [
+                  97,
+                  7
+                ],
+                [
+                  220,
+                  4
+                ]
+              ]
+            },
+            {
+              "id": "c2_p1_f2",
+              "label": "left_side",
+              "kind": "edge",
+              "pixels": [
+                [
+                  97,
+                  7
+                ],
+                [
+                  102,
+                  119
+                ]
+              ]
+            },
+            {
+              "id": "c2_p1_f3",
+              "label": "right_side",
+              "kind": "edge",
+              "pixels": [
+                [
+                  220,
+                  4
+                ],
+                [
+                  220,
+                  119
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_001"
+        },
+        {
+          "id": "c2_p2",
+          "label": "seat",
+          "description": "The horizontal wooden seat of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c2_p2_f1",
+              "label": "front_edge",
+              "kind": "edge",
+              "pixels": [
+                [
+                  102,
+                  138
+                ],
+                [
+                  220,
+                  154
+                ]
+              ]
+            },
+            {
+              "id": "c2_p2_f2",
+              "label": "left_side",
+              "kind": "edge",
+              "pixels": [
+                [
+                  102,
+                  138
+                ],
+                [
+                  102,
+                  186
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_002"
+        },
+        {
+          "id": "c2_p3",
+          "label": "right armrest",
+          "description": "The right-side wooden armrest of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c2_p3_f1",
+              "label": "top_edge",
+              "kind": "edge",
+              "pixels": [
+                [
+                  144,
+                  114
+                ],
+                [
+                  220,
+                  154
+                ]
+              ]
+            },
+            {
+              "id": "c2_p3_f2",
+              "label": "outer_side",
+              "kind": "edge",
+              "pixels": [
+                [
+                  220,
+                  154
+                ],
+                [
+                  220,
+                  199
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_004"
+        },
+        {
+          "id": "c2_p4",
+          "label": "left armrest",
+          "description": "The left-side wooden armrest of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c2_p4_f1",
+              "label": "top_edge",
+              "kind": "edge",
+              "pixels": [
+                [
+                  102,
+                  66
+                ],
+                [
+                  69,
+                  101
+                ]
+              ]
+            },
+            {
+              "id": "c2_p4_f2",
+              "label": "outer_side",
+              "kind": "edge",
+              "pixels": [
+                [
+                  69,
+                  101
+                ],
+                [
+                  60,
+                  146
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_003"
+        }
+      ]
+    },
+    {
+      "cropId": "input001__jpeg__run-131__geometry-03.png",
+      "sourcePhoto": "input001.jpeg",
+      "imageSize": [
+        800,
+        800
+      ],
+      "cropRectangle": {
+        "x": 12,
+        "y": 351,
+        "width": 373,
+        "height": 337
+      },
+      "observations": [
+        {
+          "id": "c3_p1",
+          "label": "left armrest",
+          "description": "The left armrest of the wooden chair, featuring a curved top rail and vertical supports.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c3_p1_f1",
+              "label": "top edge of left armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  4,
+                  60
+                ],
+                [
+                  128,
+                  90
+                ]
+              ]
+            },
+            {
+              "id": "c3_p1_f2",
+              "label": "front vertical support of left armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  128,
+                  90
+                ],
+                [
+                  142,
+                  240
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_003"
+        },
+        {
+          "id": "c3_p2",
+          "label": "right armrest",
+          "description": "The right armrest of the wooden chair, featuring a curved top rail and vertical supports.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c3_p2_f1",
+              "label": "top edge of right armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  151,
+                  215
+                ],
+                [
+                  369,
+                  125
+                ]
+              ]
+            },
+            {
+              "id": "c3_p2_f2",
+              "label": "front vertical support of right armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  369,
+                  125
+                ],
+                [
+                  363,
+                  248
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_004"
+        },
+        {
+          "id": "c3_p3",
+          "label": "seat",
+          "description": "The flat seating surface of the wooden chair, constructed from multiple planks.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c3_p3_f1",
+              "label": "front edge of seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  142,
+                  215
+                ],
+                [
+                  363,
+                  248
+                ]
+              ]
+            },
+            {
+              "id": "c3_p3_f2",
+              "label": "back edge of seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  4,
+                  60
+                ],
+                [
+                  151,
+                  90
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_002"
+        },
+        {
+          "id": "c3_p4",
+          "label": "front left leg",
+          "description": "The front-left support leg of the wooden chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c3_p4_f1",
+              "label": "top of front left leg",
+              "kind": "point",
+              "pixels": [
+                [
+                  142,
+                  240
+                ]
+              ]
+            },
+            {
+              "id": "c3_p4_f2",
+              "label": "bottom of front left leg",
+              "kind": "point",
+              "pixels": [
+                [
+                  224,
+                  334
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_005"
+        },
+        {
+          "id": "c3_p5",
+          "label": "front right leg",
+          "description": "The front-right support leg of the wooden chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c3_p5_f1",
+              "label": "top of front right leg",
+              "kind": "point",
+              "pixels": [
+                [
+                  363,
+                  248
+                ]
+              ]
+            },
+            {
+              "id": "c3_p5_f2",
+              "label": "bottom of front right leg",
+              "kind": "point",
+              "pixels": [
+                [
+                  357,
+                  249
+                ]
+              ]
+            },
+            {
+              "id": "c3_p5_f3",
+              "label": "back left leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  128,
+                  90
+                ],
+                [
+                  179,
+                  52
+                ]
+              ]
+            },
+            {
+              "id": "c3_p5_f4",
+              "label": "back right leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  151,
+                  90
+                ],
+                [
+                  249,
+                  46
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_006"
+        }
+      ]
+    },
+    {
+      "cropId": "input001__jpeg__run-131__geometry-04.png",
+      "sourcePhoto": "input001.jpeg",
+      "imageSize": [
+        800,
+        800
+      ],
+      "cropRectangle": {
+        "x": 402,
+        "y": 365,
+        "width": 373,
+        "height": 322
+      },
+      "observations": [
+        {
+          "id": "c4_p1",
+          "label": "seat",
+          "description": "The flat, wooden seating surface of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c4_p1_f1",
+              "label": "front edge of seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  11,
+                  169
+                ],
+                [
+                  241,
+                  263
+                ]
+              ]
+            },
+            {
+              "id": "c4_p1_f2",
+              "label": "back edge of seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  112,
+                  48
+                ],
+                [
+                  365,
+                  138
+                ]
+              ]
+            },
+            {
+              "id": "c4_p1_f3",
+              "label": "left edge of seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  11,
+                  169
+                ],
+                [
+                  112,
+                  48
+                ]
+              ]
+            },
+            {
+              "id": "c4_p1_f4",
+              "label": "right edge of seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  241,
+                  263
+                ],
+                [
+                  365,
+                  138
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_002"
+        },
+        {
+          "id": "c4_p2",
+          "label": "backrest",
+          "description": "The wooden back support of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c4_p2_f1",
+              "label": "top edge of backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  112,
+                  48
+                ],
+                [
+                  365,
+                  138
+                ]
+              ]
+            },
+            {
+              "id": "c4_p2_f2",
+              "label": "left side of backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  112,
+                  48
+                ],
+                [
+                  241,
+                  263
+                ]
+              ]
+            },
+            {
+              "id": "c4_p2_f3",
+              "label": "right side of backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  365,
+                  138
+                ],
+                [
+                  241,
+                  263
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_001"
+        },
+        {
+          "id": "c4_p3",
+          "label": "left armrest",
+          "description": "The curved wooden support on the left side of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c4_p3_f1",
+              "label": "top edge of left armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  11,
+                  169
+                ],
+                [
+                  112,
+                  48
+                ]
+              ]
+            },
+            {
+              "id": "c4_p3_f2",
+              "label": "front face of left armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  11,
+                  169
+                ],
+                [
+                  241,
+                  263
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_003"
+        },
+        {
+          "id": "c4_p4",
+          "label": "right armrest",
+          "description": "The curved wooden support on the right side of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c4_p4_f1",
+              "label": "top edge of right armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  112,
+                  48
+                ],
+                [
+                  365,
+                  138
+                ]
+              ]
+            },
+            {
+              "id": "c4_p4_f2",
+              "label": "front face of right armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  241,
+                  263
+                ],
+                [
+                  365,
+                  138
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_004"
+        },
+        {
+          "id": "c4_p5",
+          "label": "front leg",
+          "description": "The wooden support leg at the front of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c4_p5_f1",
+              "label": "top edge of front leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  11,
+                  169
+                ],
+                [
+                  241,
+                  263
+                ]
+              ]
+            },
+            {
+              "id": "c4_p5_f2",
+              "label": "bottom tip of front leg",
+              "kind": "point",
+              "pixels": [
+                [
+                  160,
+                  321
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cropId": "input002__jpeg__run-131__geometry-01.png",
+      "sourcePhoto": "input002.jpeg",
+      "imageSize": [
+        516,
+        387
+      ],
+      "cropRectangle": {
+        "x": 0,
+        "y": 161,
+        "width": 249,
+        "height": 226
+      },
+      "observations": [
+        {
+          "id": "c5_p1",
+          "label": "wooden armchair",
+          "description": "A wooden armchair with a curved backrest, two armrests, and four legs, positioned on a light-colored floor.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c5_p1_f1",
+              "label": "left armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  2,
+                  6
+                ],
+                [
+                  86,
+                  8
+                ]
+              ]
+            },
+            {
+              "id": "c5_p1_f2",
+              "label": "right armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  119,
+                  82
+                ],
+                [
+                  248,
+                  64
+                ]
+              ]
+            },
+            {
+              "id": "c5_p1_f3",
+              "label": "seat surface",
+              "kind": "edge",
+              "pixels": [
+                [
+                  37,
+                  56
+                ],
+                [
+                  199,
+                  101
+                ]
+              ]
+            },
+            {
+              "id": "c5_p1_f4",
+              "label": "backrest top edge",
+              "kind": "edge",
+              "pixels": [
+                [
+                  7,
+                  2
+                ],
+                [
+                  99,
+                  23
+                ]
+              ]
+            },
+            {
+              "id": "c5_p1_f5",
+              "label": "front left leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  62,
+                  135
+                ],
+                [
+                  87,
+                  225
+                ]
+              ]
+            },
+            {
+              "id": "c5_p1_f6",
+              "label": "front right leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  112,
+                  158
+                ],
+                [
+                  144,
+                  225
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cropId": "input002__jpeg__run-131__geometry-02.png",
+      "sourcePhoto": "input002.jpeg",
+      "imageSize": [
+        516,
+        387
+      ],
+      "cropRectangle": {
+        "x": 270,
+        "y": 153,
+        "width": 234,
+        "height": 222
+      },
+      "observations": [
+        {
+          "id": "c6_p1",
+          "label": "wooden armchair",
+          "description": "A wooden armchair with a curved backrest, two armrests, and four legs, positioned on a concrete floor.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c6_p1_f1",
+              "label": "backrest top edge",
+              "kind": "edge",
+              "pixels": [
+                [
+                  86,
+                  3
+                ],
+                [
+                  230,
+                  10
+                ]
+              ]
+            },
+            {
+              "id": "c6_p1_f2",
+              "label": "left armrest outer curve",
+              "kind": "edge",
+              "pixels": [
+                [
+                  2,
+                  75
+                ],
+                [
+                  89,
+                  62
+                ]
+              ]
+            },
+            {
+              "id": "c6_p1_f3",
+              "label": "right armrest outer curve",
+              "kind": "edge",
+              "pixels": [
+                [
+                  131,
+                  22
+                ],
+                [
+                  230,
+                  10
+                ]
+              ]
+            },
+            {
+              "id": "c6_p1_f4",
+              "label": "seat front edge",
+              "kind": "edge",
+              "pixels": [
+                [
+                  5,
+                  117
+                ],
+                [
+                  175,
+                  219
+                ]
+              ]
+            },
+            {
+              "id": "c6_p1_f5",
+              "label": "left leg bottom corner",
+              "kind": "point",
+              "pixels": [
+                [
+                  2,
+                  186
+                ]
+              ]
+            },
+            {
+              "id": "c6_p1_f6",
+              "label": "right leg bottom corner",
+              "kind": "point",
+              "pixels": [
+                [
+                  145,
+                  219
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cropId": "input002__jpeg__run-131__geometry-03.png",
+      "sourcePhoto": "input002.jpeg",
+      "imageSize": [
+        516,
+        387
+      ],
+      "cropRectangle": {
+        "x": 112,
+        "y": 75,
+        "width": 126,
+        "height": 108
+      },
+      "observations": [
+        {
+          "id": "c7_p1",
+          "label": "wooden armchair",
+          "description": "A wooden armchair with a curved backrest, visible armrests, and a rounded seat frame. The chair is positioned next to a round wooden table.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c7_p1_f1",
+              "label": "backrest top edge",
+              "kind": "edge",
+              "pixels": [
+                [
+                  13,
+                  3
+                ],
+                [
+                  47,
+                  5
+                ]
+              ]
+            },
+            {
+              "id": "c7_p1_f2",
+              "label": "left armrest outer curve",
+              "kind": "edge",
+              "pixels": [
+                [
+                  13,
+                  3
+                ],
+                [
+                  13,
+                  31
+                ]
+              ]
+            },
+            {
+              "id": "c7_p1_f3",
+              "label": "right armrest inner curve",
+              "kind": "edge",
+              "pixels": [
+                [
+                  47,
+                  5
+                ],
+                [
+                  47,
+                  31
+                ]
+              ]
+            },
+            {
+              "id": "c7_p1_f4",
+              "label": "seat frame front edge",
+              "kind": "edge",
+              "pixels": [
+                [
+                  13,
+                  31
+                ],
+                [
+                  47,
+                  31
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cropId": "input002__jpeg__run-131__geometry-04.png",
+      "sourcePhoto": "input002.jpeg",
+      "imageSize": [
+        516,
+        387
+      ],
+      "cropRectangle": {
+        "x": 264,
+        "y": 82,
+        "width": 136,
+        "height": 130
+      },
+      "observations": [
+        {
+          "id": "c8_p1",
+          "label": "backrest",
+          "description": "The upper wooden backrest of the armchair, featuring a curved top rail and vertical slats.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c8_p1_f1",
+              "label": "top_edge_of_backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  55,
+                  16
+                ],
+                [
+                  99,
+                  16
+                ]
+              ]
+            },
+            {
+              "id": "c8_p1_f2",
+              "label": "left_side_of_backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  55,
+                  16
+                ],
+                [
+                  55,
+                  50
+                ]
+              ]
+            },
+            {
+              "id": "c8_p1_f3",
+              "label": "right_side_of_backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  99,
+                  16
+                ],
+                [
+                  99,
+                  50
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_001"
+        },
+        {
+          "id": "c8_p2",
+          "label": "seat",
+          "description": "The horizontal wooden seat of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c8_p2_f1",
+              "label": "front_edge_of_seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  55,
+                  50
+                ],
+                [
+                  99,
+                  50
+                ]
+              ]
+            },
+            {
+              "id": "c8_p2_f2",
+              "label": "left_side_of_seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  55,
+                  50
+                ],
+                [
+                  55,
+                  67
+                ]
+              ]
+            },
+            {
+              "id": "c8_p2_f3",
+              "label": "right_side_of_seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  99,
+                  50
+                ],
+                [
+                  99,
+                  67
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_002"
+        },
+        {
+          "id": "c8_p3",
+          "label": "left_armrest",
+          "description": "The curved wooden armrest on the left side of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c8_p3_f1",
+              "label": "top_edge_of_left_armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  38,
+                  41
+                ],
+                [
+                  55,
+                  50
+                ]
+              ]
+            },
+            {
+              "id": "c8_p3_f2",
+              "label": "outer_curve_of_left_armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  38,
+                  41
+                ],
+                [
+                  38,
+                  67
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_003"
+        },
+        {
+          "id": "c8_p4",
+          "label": "right_armrest",
+          "description": "The curved wooden armrest on the right side of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c8_p4_f1",
+              "label": "top_edge_of_right_armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  99,
+                  50
+                ],
+                [
+                  115,
+                  41
+                ]
+              ]
+            },
+            {
+              "id": "c8_p4_f2",
+              "label": "outer_curve_of_right_armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  115,
+                  41
+                ],
+                [
+                  115,
+                  67
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_004"
+        },
+        {
+          "id": "c8_p5",
+          "label": "front_legs",
+          "description": "The front legs of the wooden armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c8_p5_f1",
+              "label": "left_front_leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  55,
+                  67
+                ],
+                [
+                  58,
+                  87
+                ]
+              ]
+            },
+            {
+              "id": "c8_p5_f2",
+              "label": "right_front_leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  96,
+                  67
+                ],
+                [
+                  99,
+                  87
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cropId": "input003__png__run-131__geometry-01.png",
+      "sourcePhoto": "input003.png",
+      "imageSize": [
+        1443,
+        1053
+      ],
+      "cropRectangle": {
+        "x": 101,
+        "y": 415,
+        "width": 649,
+        "height": 614
+      },
+      "observations": [
+        {
+          "id": "c9_p1",
+          "label": "backrest",
+          "description": "The wooden backrest of the armchair, featuring a curved top rail and vertical slats.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c9_p1_f1",
+              "label": "top edge of backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  6,
+                  52
+                ],
+                [
+                  234,
+                  147
+                ]
+              ]
+            },
+            {
+              "id": "c9_p1_f2",
+              "label": "left side edge of backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  6,
+                  52
+                ],
+                [
+                  191,
+                  460
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_001"
+        },
+        {
+          "id": "c9_p2",
+          "label": "seat",
+          "description": "The flat wooden seat surface of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c9_p2_f1",
+              "label": "front edge of seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  279,
+                  298
+                ],
+                [
+                  597,
+                  190
+                ]
+              ]
+            },
+            {
+              "id": "c9_p2_f2",
+              "label": "left side edge of seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  123,
+                  282
+                ],
+                [
+                  279,
+                  298
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_002"
+        },
+        {
+          "id": "c9_p3",
+          "label": "right armrest",
+          "description": "The curved wooden armrest on the right side of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c9_p3_f1",
+              "label": "top edge of right armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  279,
+                  175
+                ],
+                [
+                  629,
+                  110
+                ]
+              ]
+            },
+            {
+              "id": "c9_p3_f2",
+              "label": "front vertical support of right armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  279,
+                  298
+                ],
+                [
+                  402,
+                  607
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_004"
+        },
+        {
+          "id": "c9_p4",
+          "label": "left armrest",
+          "description": "The curved wooden armrest on the left side of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c9_p4_f1",
+              "label": "top edge of left armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  123,
+                  52
+                ],
+                [
+                  370,
+                  147
+                ]
+              ]
+            },
+            {
+              "id": "c9_p4_f2",
+              "label": "back vertical support of left armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  234,
+                  147
+                ],
+                [
+                  279,
+                  298
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_003"
+        },
+        {
+          "id": "c9_p5",
+          "label": "front right leg",
+          "description": "The front right wooden leg of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c9_p5_f1",
+              "label": "top edge of front right leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  279,
+                  298
+                ],
+                [
+                  402,
+                  607
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_006"
+        },
+        {
+          "id": "c9_p6",
+          "label": "front left leg",
+          "description": "The front left wooden leg of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c9_p6_f1",
+              "label": "top edge of front left leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  123,
+                  282
+                ],
+                [
+                  191,
+                  460
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "c9_p7",
+          "label": "back right leg",
+          "description": "The back right wooden leg of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c9_p7_f1",
+              "label": "top edge of back right leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  597,
+                  190
+                ],
+                [
+                  629,
+                  457
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "c9_p8",
+          "label": "back left leg",
+          "description": "The back left wooden leg of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c9_p8_f1",
+              "label": "top edge of back left leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  191,
+                  460
+                ],
+                [
+                  234,
+                  147
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_005"
+        }
+      ]
+    },
+    {
+      "cropId": "input003__png__run-131__geometry-02.png",
+      "sourcePhoto": "input003.png",
+      "imageSize": [
+        1443,
+        1053
+      ],
+      "cropRectangle": {
+        "x": 762,
+        "y": 378,
+        "width": 629,
+        "height": 613
+      },
+      "observations": [
+        {
+          "id": "c10_p1",
+          "label": "front left leg",
+          "description": "The front left wooden leg of the armchair, showing a smooth finish and visible wood grain.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c10_p1_f1",
+              "label": "top edge of leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  6,
+                  219
+                ],
+                [
+                  61,
+                  151
+                ]
+              ]
+            },
+            {
+              "id": "c10_p1_f2",
+              "label": "bottom edge of leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  6,
+                  502
+                ],
+                [
+                  61,
+                  434
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_005"
+        },
+        {
+          "id": "c10_p2",
+          "label": "seat",
+          "description": "The flat wooden seat surface of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c10_p2_f1",
+              "label": "front edge of seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  43,
+                  247
+                ],
+                [
+                  359,
+                  424
+                ]
+              ]
+            },
+            {
+              "id": "c10_p2_f2",
+              "label": "back edge of seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  195,
+                  137
+                ],
+                [
+                  485,
+                  290
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_002"
+        },
+        {
+          "id": "c10_p3",
+          "label": "left armrest",
+          "description": "The curved wooden armrest on the left side of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c10_p3_f1",
+              "label": "top edge of armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  6,
+                  219
+                ],
+                [
+                  424,
+                  314
+                ]
+              ]
+            },
+            {
+              "id": "c10_p3_f2",
+              "label": "bottom edge of armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  6,
+                  366
+                ],
+                [
+                  424,
+                  290
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_003"
+        },
+        {
+          "id": "c10_p4",
+          "label": "right armrest",
+          "description": "The curved wooden armrest on the right side of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c10_p4_f1",
+              "label": "top edge of armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  226,
+                  9
+                ],
+                [
+                  627,
+                  17
+                ]
+              ]
+            },
+            {
+              "id": "c10_p4_f2",
+              "label": "bottom edge of armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  226,
+                  91
+                ],
+                [
+                  627,
+                  105
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_004"
+        },
+        {
+          "id": "c10_p5",
+          "label": "backrest",
+          "description": "The vertical wooden backrest of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c10_p5_f1",
+              "label": "top edge of backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  226,
+                  9
+                ],
+                [
+                  627,
+                  17
+                ]
+              ]
+            },
+            {
+              "id": "c10_p5_f2",
+              "label": "bottom edge of backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  407,
+                  290
+                ],
+                [
+                  485,
+                  290
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_001"
+        },
+        {
+          "id": "c10_p6",
+          "label": "front right leg",
+          "description": "The front right wooden leg of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c10_p6_f1",
+              "label": "top edge of leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  285,
+                  424
+                ],
+                [
+                  359,
+                  424
+                ]
+              ]
+            },
+            {
+              "id": "c10_p6_f2",
+              "label": "bottom edge of leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  285,
+                  611
+                ],
+                [
+                  359,
+                  611
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_006"
+        },
+        {
+          "id": "c10_p7",
+          "label": "rear right leg",
+          "description": "The rear right wooden leg of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c10_p7_f1",
+              "label": "top edge of leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  445,
+                  290
+                ],
+                [
+                  485,
+                  290
+                ]
+              ]
+            },
+            {
+              "id": "c10_p7_f2",
+              "label": "bottom edge of leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  445,
+                  448
+                ],
+                [
+                  485,
+                  448
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cropId": "input003__png__run-131__geometry-03.png",
+      "sourcePhoto": "input003.png",
+      "imageSize": [
+        1443,
+        1053
+      ],
+      "cropRectangle": {
+        "x": 206,
+        "y": 165,
+        "width": 436,
+        "height": 384
+      },
+      "observations": [
+        {
+          "id": "c11_p1",
+          "label": "backrest",
+          "description": "The wooden backrest of the armchair, featuring a curved top edge and visible wood grain.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c11_p1_f1",
+              "label": "top_edge_of_backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  11,
+                  4
+                ],
+                [
+                  209,
+                  1
+                ]
+              ]
+            },
+            {
+              "id": "c11_p1_f2",
+              "label": "left_side_of_backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  11,
+                  4
+                ],
+                [
+                  44,
+                  176
+                ]
+              ]
+            },
+            {
+              "id": "c11_p1_f3",
+              "label": "right_side_of_backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  209,
+                  1
+                ],
+                [
+                  257,
+                  180
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_001"
+        },
+        {
+          "id": "c11_p2",
+          "label": "seat",
+          "description": "The flat wooden seat of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c11_p2_f1",
+              "label": "front_edge_of_seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  44,
+                  249
+                ],
+                [
+                  314,
+                  357
+                ]
+              ]
+            },
+            {
+              "id": "c11_p2_f2",
+              "label": "rear_edge_of_seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  78,
+                  184
+                ],
+                [
+                  261,
+                  261
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_002"
+        },
+        {
+          "id": "c11_p3",
+          "label": "left_armrest",
+          "description": "The curved wooden armrest on the left side of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c11_p3_f1",
+              "label": "outer_curve_of_left_armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  4,
+                  173
+                ],
+                [
+                  270,
+                  380
+                ]
+              ]
+            },
+            {
+              "id": "c11_p3_f2",
+              "label": "top_surface_of_left_armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  4,
+                  173
+                ],
+                [
+                  165,
+                  268
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_003"
+        },
+        {
+          "id": "c11_p4",
+          "label": "right_armrest",
+          "description": "The curved wooden armrest on the right side of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c11_p4_f1",
+              "label": "outer_curve_of_right_armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  226,
+                  81
+                ],
+                [
+                  427,
+                  138
+                ]
+              ]
+            },
+            {
+              "id": "c11_p4_f2",
+              "label": "top_surface_of_right_armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  226,
+                  81
+                ],
+                [
+                  340,
+                  130
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_004"
+        },
+        {
+          "id": "c11_p5",
+          "label": "front_left_leg",
+          "description": "The front left leg of the wooden armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c11_p5_f1",
+              "label": "top_of_front_left_leg",
+              "kind": "point",
+              "pixels": [
+                [
+                  248,
+                  161
+                ]
+              ]
+            },
+            {
+              "id": "c11_p5_f2",
+              "label": "bottom_of_front_left_leg",
+              "kind": "point",
+              "pixels": [
+                [
+                  266,
+                  357
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_005"
+        },
+        {
+          "id": "c11_p6",
+          "label": "front_right_leg",
+          "description": "The front right leg of the wooden armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c11_p6_f1",
+              "label": "top_of_front_right_leg",
+              "kind": "point",
+              "pixels": [
+                [
+                  396,
+                  314
+                ]
+              ]
+            },
+            {
+              "id": "c11_p6_f2",
+              "label": "bottom_of_front_right_leg",
+              "kind": "point",
+              "pixels": [
+                [
+                  409,
+                  380
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_006"
+        }
+      ]
+    },
+    {
+      "cropId": "input003__png__run-131__geometry-04.png",
+      "sourcePhoto": "input003.png",
+      "imageSize": [
+        1443,
+        1053
+      ],
+      "cropRectangle": {
+        "x": 748,
+        "y": 143,
+        "width": 405,
+        "height": 398
+      },
+      "observations": [
+        {
+          "id": "c12_p1",
+          "label": "backrest",
+          "description": "The upper wooden backrest of the armchair, featuring a rectangular top panel and vertical side supports.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c12_p1_f1",
+              "label": "top edge of backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  174,
+                  5
+                ],
+                [
+                  387,
+                  5
+                ]
+              ]
+            },
+            {
+              "id": "c12_p1_f2",
+              "label": "left side support of backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  153,
+                  40
+                ],
+                [
+                  153,
+                  215
+                ]
+              ]
+            },
+            {
+              "id": "c12_p1_f3",
+              "label": "right side support of backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  374,
+                  60
+                ],
+                [
+                  374,
+                  215
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_001"
+        },
+        {
+          "id": "c12_p2",
+          "label": "seat",
+          "description": "The horizontal wooden seat surface of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c12_p2_f1",
+              "label": "front edge of seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  113,
+                  258
+                ],
+                [
+                  295,
+                  362
+                ]
+              ]
+            },
+            {
+              "id": "c12_p2_f2",
+              "label": "left side of seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  113,
+                  215
+                ],
+                [
+                  182,
+                  258
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_002"
+        },
+        {
+          "id": "c12_p3",
+          "label": "right armrest",
+          "description": "The curved wooden armrest on the right side of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c12_p3_f1",
+              "label": "top edge of right armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  243,
+                  135
+                ],
+                [
+                  404,
+                  147
+                ]
+              ]
+            },
+            {
+              "id": "c12_p3_f2",
+              "label": "front curve of right armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  235,
+                  135
+                ],
+                [
+                  315,
+                  362
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_004"
+        },
+        {
+          "id": "c12_p4",
+          "label": "left armrest",
+          "description": "The curved wooden armrest on the left side of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c12_p4_f1",
+              "label": "top edge of left armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  4,
+                  91
+                ],
+                [
+                  162,
+                  111
+                ]
+              ]
+            },
+            {
+              "id": "c12_p4_f2",
+              "label": "front curve of left armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  4,
+                  91
+                ],
+                [
+                  101,
+                  238
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_003"
+        },
+        {
+          "id": "c12_p5",
+          "label": "right leg",
+          "description": "The front right wooden leg of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c12_p5_f1",
+              "label": "top of right leg",
+              "kind": "point",
+              "pixels": [
+                [
+                  315,
+                  362
+                ]
+              ]
+            },
+            {
+              "id": "c12_p5_f2",
+              "label": "bottom of right leg",
+              "kind": "point",
+              "pixels": [
+                [
+                  332,
+                  395
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_006"
+        },
+        {
+          "id": "c12_p6",
+          "label": "left leg",
+          "description": "The front left wooden leg of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c12_p6_f1",
+              "label": "top of left leg",
+              "kind": "point",
+              "pixels": [
+                [
+                  129,
+                  338
+                ]
+              ]
+            },
+            {
+              "id": "c12_p6_f2",
+              "label": "bottom of left leg",
+              "kind": "point",
+              "pixels": [
+                [
+                  137,
+                  362
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_005"
+        }
+      ]
+    },
+    {
+      "cropId": "input004__jpeg__run-131__geometry-01.png",
+      "sourcePhoto": "input004.jpeg",
+      "imageSize": [
+        640,
+        640
+      ],
+      "cropRectangle": {
+        "x": 66,
+        "y": 219,
+        "width": 189,
+        "height": 228
+      },
+      "observations": [
+        {
+          "id": "c13_p1",
+          "label": "backrest",
+          "description": "The wooden backrest of the armchair, featuring a curved top rail and vertical slats.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c13_p1_f1",
+              "label": "top edge of backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  2,
+                  6
+                ],
+                [
+                  65,
+                  4
+                ]
+              ]
+            },
+            {
+              "id": "c13_p1_f2",
+              "label": "left vertical edge of backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  2,
+                  6
+                ],
+                [
+                  2,
+                  86
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_001"
+        },
+        {
+          "id": "c13_p2",
+          "label": "seat",
+          "description": "The flat wooden seat surface of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c13_p2_f1",
+              "label": "front edge of seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  2,
+                  129
+                ],
+                [
+                  90,
+                  121
+                ]
+              ]
+            },
+            {
+              "id": "c13_p2_f2",
+              "label": "left edge of seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  2,
+                  86
+                ],
+                [
+                  2,
+                  129
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_002"
+        },
+        {
+          "id": "c13_p3",
+          "label": "right armrest",
+          "description": "The curved wooden armrest on the right side of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c13_p3_f1",
+              "label": "top edge of right armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  65,
+                  4
+                ],
+                [
+                  148,
+                  47
+                ]
+              ]
+            },
+            {
+              "id": "c13_p3_f2",
+              "label": "front edge of right armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  65,
+                  72
+                ],
+                [
+                  148,
+                  47
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_004"
+        },
+        {
+          "id": "c13_p4",
+          "label": "left leg",
+          "description": "The front-left wooden leg of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c13_p4_f1",
+              "label": "front face of left leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  2,
+                  129
+                ],
+                [
+                  45,
+                  170
+                ]
+              ]
+            },
+            {
+              "id": "c13_p4_f2",
+              "label": "bottom edge of left leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  2,
+                  170
+                ],
+                [
+                  45,
+                  170
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_005"
+        },
+        {
+          "id": "c13_p5",
+          "label": "right leg",
+          "description": "The front-right wooden leg of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c13_p5_f1",
+              "label": "front face of right leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  90,
+                  121
+                ],
+                [
+                  130,
+                  170
+                ]
+              ]
+            },
+            {
+              "id": "c13_p5_f2",
+              "label": "bottom edge of right leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  90,
+                  170
+                ],
+                [
+                  130,
+                  170
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_006"
+        }
+      ]
+    },
+    {
+      "cropId": "input004__jpeg__run-131__geometry-02.png",
+      "sourcePhoto": "input004.jpeg",
+      "imageSize": [
+        640,
+        640
+      ],
+      "cropRectangle": {
+        "x": 208,
+        "y": 329,
+        "width": 210,
+        "height": 238
+      },
+      "observations": [
+        {
+          "id": "c14_p1",
+          "label": "backrest",
+          "description": "The upper wooden frame of the chair, including the top rail and vertical supports.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c14_p1_f1",
+              "label": "top edge of backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  31,
+                  15
+                ],
+                [
+                  165,
+                  13
+                ]
+              ]
+            },
+            {
+              "id": "c14_p1_f2",
+              "label": "left vertical support of backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  31,
+                  15
+                ],
+                [
+                  31,
+                  104
+                ]
+              ]
+            },
+            {
+              "id": "c14_p1_f3",
+              "label": "right vertical support of backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  165,
+                  13
+                ],
+                [
+                  165,
+                  104
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_001"
+        },
+        {
+          "id": "c14_p2",
+          "label": "seat",
+          "description": "The horizontal wooden plank forming the sitting surface.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c14_p2_f1",
+              "label": "front edge of seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  31,
+                  104
+                ],
+                [
+                  165,
+                  104
+                ]
+              ]
+            },
+            {
+              "id": "c14_p2_f2",
+              "label": "left side edge of seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  31,
+                  104
+                ],
+                [
+                  31,
+                  133
+                ]
+              ]
+            },
+            {
+              "id": "c14_p2_f3",
+              "label": "right side edge of seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  165,
+                  104
+                ],
+                [
+                  165,
+                  133
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_002"
+        },
+        {
+          "id": "c14_p3",
+          "label": "left armrest",
+          "description": "The wooden structure on the left side providing support for the arm.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c14_p3_f1",
+              "label": "top edge of left armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  31,
+                  49
+                ],
+                [
+                  75,
+                  49
+                ]
+              ]
+            },
+            {
+              "id": "c14_p3_f2",
+              "label": "front face of left armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  31,
+                  49
+                ],
+                [
+                  31,
+                  133
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_003"
+        },
+        {
+          "id": "c14_p4",
+          "label": "right armrest",
+          "description": "The wooden structure on the right side providing support for the arm.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c14_p4_f1",
+              "label": "top edge of right armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  134,
+                  49
+                ],
+                [
+                  178,
+                  49
+                ]
+              ]
+            },
+            {
+              "id": "c14_p4_f2",
+              "label": "front face of right armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  165,
+                  49
+                ],
+                [
+                  165,
+                  133
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_004"
+        },
+        {
+          "id": "c14_p5",
+          "label": "left front leg",
+          "description": "The vertical wooden support at the front left corner of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c14_p5_f1",
+              "label": "top edge of left front leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  31,
+                  133
+                ],
+                [
+                  44,
+                  133
+                ]
+              ]
+            },
+            {
+              "id": "c14_p5_f2",
+              "label": "front face of left front leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  31,
+                  133
+                ],
+                [
+                  31,
+                  237
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_005"
+        },
+        {
+          "id": "c14_p6",
+          "label": "right front leg",
+          "description": "The vertical wooden support at the front right corner of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c14_p6_f1",
+              "label": "top edge of right front leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  153,
+                  133
+                ],
+                [
+                  165,
+                  133
+                ]
+              ]
+            },
+            {
+              "id": "c14_p6_f2",
+              "label": "front face of right front leg",
+              "kind": "edge",
+              "pixels": [
+                [
+                  165,
+                  133
+                ],
+                [
+                  165,
+                  237
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_006"
+        }
+      ]
+    },
+    {
+      "cropId": "input004__jpeg__run-131__geometry-03.png",
+      "sourcePhoto": "input004.jpeg",
+      "imageSize": [
+        640,
+        640
+      ],
+      "cropRectangle": {
+        "x": 257,
+        "y": 176,
+        "width": 142,
+        "height": 170
+      },
+      "observations": []
+    },
+    {
+      "cropId": "input004__jpeg__run-131__geometry-04.png",
+      "sourcePhoto": "input004.jpeg",
+      "imageSize": [
+        640,
+        640
+      ],
+      "cropRectangle": {
+        "x": 424,
+        "y": 222,
+        "width": 179,
+        "height": 241
+      },
+      "observations": [
+        {
+          "id": "c16_p1",
+          "label": "backrest",
+          "description": "The vertical wooden backrest of the armchair, featuring a flat top edge and visible wood grain.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c16_p1_f1",
+              "label": "top_edge_of_backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  108,
+                  4
+                ],
+                [
+                  166,
+                  6
+                ]
+              ]
+            },
+            {
+              "id": "c16_p1_f2",
+              "label": "left_edge_of_backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  108,
+                  4
+                ],
+                [
+                  108,
+                  115
+                ]
+              ]
+            },
+            {
+              "id": "c16_p1_f3",
+              "label": "right_edge_of_backrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  166,
+                  6
+                ],
+                [
+                  166,
+                  115
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_001"
+        },
+        {
+          "id": "c16_p2",
+          "label": "seat",
+          "description": "The horizontal wooden seat of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c16_p2_f1",
+              "label": "front_edge_of_seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  6,
+                  115
+                ],
+                [
+                  101,
+                  137
+                ]
+              ]
+            },
+            {
+              "id": "c16_p2_f2",
+              "label": "back_edge_of_seat",
+              "kind": "edge",
+              "pixels": [
+                [
+                  6,
+                  115
+                ],
+                [
+                  108,
+                  115
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_002"
+        },
+        {
+          "id": "c16_p3",
+          "label": "left_armrest",
+          "description": "The curved wooden armrest on the left side of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c16_p3_f1",
+              "label": "top_edge_of_left_armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  6,
+                  36
+                ],
+                [
+                  87,
+                  71
+                ]
+              ]
+            },
+            {
+              "id": "c16_p3_f2",
+              "label": "outer_edge_of_left_armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  6,
+                  36
+                ],
+                [
+                  6,
+                  115
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_003"
+        },
+        {
+          "id": "c16_p4",
+          "label": "right_armrest",
+          "description": "The curved wooden armrest on the right side of the chair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c16_p4_f1",
+              "label": "top_edge_of_right_armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  87,
+                  71
+                ],
+                [
+                  108,
+                  4
+                ]
+              ]
+            },
+            {
+              "id": "c16_p4_f2",
+              "label": "inner_edge_of_right_armrest",
+              "kind": "edge",
+              "pixels": [
+                [
+                  87,
+                  71
+                ],
+                [
+                  108,
+                  115
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_004"
+        },
+        {
+          "id": "c16_p5",
+          "label": "front_left_leg",
+          "description": "The front left wooden leg of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c16_p5_f1",
+              "label": "top_of_front_left_leg",
+              "kind": "point",
+              "pixels": [
+                [
+                  28,
+                  115
+                ]
+              ]
+            },
+            {
+              "id": "c16_p5_f2",
+              "label": "bottom_of_front_left_leg",
+              "kind": "point",
+              "pixels": [
+                [
+                  28,
+                  240
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_005"
+        },
+        {
+          "id": "c16_p6",
+          "label": "front_right_leg",
+          "description": "The front right wooden leg of the armchair.",
+          "visibility": "visible",
+          "landmarks": [
+            {
+              "id": "c16_p6_f1",
+              "label": "top_of_front_right_leg",
+              "kind": "point",
+              "pixels": [
+                [
+                  128,
+                  115
+                ]
+              ]
+            },
+            {
+              "id": "c16_p6_f2",
+              "label": "bottom_of_front_right_leg",
+              "kind": "point",
+              "pixels": [
+                [
+                  128,
+                  240
+                ]
+              ]
+            }
+          ],
+          "componentId": "component_006"
+        }
+      ]
+    }
+  ],
+  "review": {
+    "conflicts": [],
+    "groupsWithoutMatches": []
+  }
+}

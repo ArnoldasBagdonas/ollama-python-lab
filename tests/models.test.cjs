@@ -22,6 +22,30 @@ test('inventory and download shortcuts preserve priority and skip installed mode
     assert.equal(config.defaults.includes(second), true);
 });
 
+test('GPU model presets separate context capacity from execution deadlines', t => {
+    const file = path.resolve(__dirname, '../model-config/models.gpu.json');
+    const config = {
+        recommended: [{ model: 'example' }],
+        models: [{ name: 'Examples', default: 'example', models: ['example', 'slow'] }],
+        execution_defaults: { request_timeout_seconds: 240, run_timeout_seconds: 1200 },
+        model_settings: {
+            'example:latest': { context: 4096, max_context: 8192 },
+            'slow:latest': { context: null, max_context: 32768, request_timeout_seconds: 700 },
+        },
+    };
+    const readFile = fs.readFileSync;
+    t.mock.method(fs, 'readFileSync', (name, ...args) =>
+        name === file ? JSON.stringify(config) : readFile(name, ...args));
+    const loaded = inventory();
+    assert.equal(loaded.context.get('example:latest'), 4096);
+    assert.equal(loaded.max_context['example:latest'], 8192);
+    assert.equal(loaded.context.has('slow:latest'), false);
+    assert.equal(loaded.execution.get('slow:latest').request_timeout_seconds, 700);
+    assert.equal(loaded.execution.get('slow:latest').run_timeout_seconds, 1200);
+    config.model_settings['slow:latest'].run_timeout_seconds = 0;
+    assert.throws(inventory, /slow:latest run_timeout_seconds/);
+});
+
 test('preload validates configured context maximums before contacting Ollama', async t => {
     const file = path.resolve(__dirname, '../model-config/models.gpu.json');
     const config = {

@@ -1,0 +1,44 @@
+{
+  "armchair": {
+    "source": "Exact user photo, 1294x944; four matching chairs around table",
+    "fixed_outer_width_mm": 600.0,
+    "landmarks": 26,
+    "trace_samples": 140,
+    "traces": 15,
+    "landmark_rmse_px": 15.640788269308855,
+    "trace_rmse_px": 9.162346093305404,
+    "solid_count": 14,
+    "validation_checks": 15,
+    "validation_total": 15,
+    "bbox_mm": [
+      600.0000000000001,
+      586.3363066493303,
+      748.9320424959269
+    ],
+    "seat_height_mm": 357.8265207127594,
+    "positive_volume_collisions": [],
+    "native_reopen_valid": true,
+    "step_solid_count": 14,
+    "note": "In-sample, manually annotated, model-specific reference reconstruction; not independent true 3D error."
+  },
+  "straight_chair": {
+    "source": "AI-generated reference, 1283x1226; prior simple single-object example",
+    "landmark_rmse_px": 9.921023499434948,
+    "silhouette_iou": 0.924163518066373,
+    "solid_count": 6,
+    "validation_checks": 12,
+    "validation_total": 12,
+    "note": "Supplementary example; not a measured real-world reference."
+  },
+  "environment_observed": {
+    "cpu_logical": 9,
+    "ram_available_total_gib": 9.7,
+    "ollama_installed": false,
+    "docker_installed": false,
+    "accelerators_accessible": false,
+    "freecad_installed": true,
+    "existing_project_node_tests_passed": 32,
+    "existing_project_node_tests_total": 33,
+    "baseline_failure": "Hard-coded /tmp terminal-image paste test failed in restricted current execution environment. Original test log and TMPDIR rerun included."
+  }
+}

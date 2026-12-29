@@ -1,0 +1,12 @@
+#!/bin/sh
+cat <<'HELP'
+Use /3d_from_views in Open WebUI or run views3d --help.
+Inputs are in /sandbox. Attach photos after selecting 3d_from_views.
+Use read_file on the original, crop or comparison image path to see its pixels.
+The typed tools create one shared design and fit cameras and poses independently.
+Record a measured scale or an explicit assumption. Use original image pixel coordinates.
+Call views3d_fit_geometry after setting the scene, geometry and observations.
+Wait for job status, review the comparison, and revise the same job until the stop reason.
+Use views3d_export for a downloadable ZIP and verify valid, best attempt status.
+The terminal CLI starts its own local jobs. Run views3d schema to inspect the contract.
+HELP

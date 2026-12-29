@@ -6,3 +6,11 @@ node_modules/
 !/workspace/sandbox/.gitkeep
 
 /workspace/.cad-output/
+
+/workspace/3d_from_views/*
+!/workspace/3d_from_views/.gitkeep
+/benchmark-artifacts/
+*.egg-info/
+/.venv-views3d/
+/workspace/benchmark-artifacts/
+/workspace/n8n/image-to-freecad/photo-annotation.schema.json

@@ -50,9 +50,31 @@ function install() {
     fs.writeFileSync(VENV + '/.installed', '');
 }
 
+function writePhotoAnnotationSchema() {
+    const directory = '/workspace/n8n/image-to-freecad';
+    if (!fs.existsSync(directory)) return;
+
+    const output = execFileSync('/opt/views3d/bin/python', ['-c', [
+        'import json',
+        'from views3d.schema import PhotoAnnotation',
+        'print(json.dumps(PhotoAnnotation.model_json_schema(), indent=2))',
+    ].join('\n')]);
+    const schemaPath = path.join(directory, 'photo-annotation.schema.json');
+    if (fs.existsSync(schemaPath) && fs.readFileSync(schemaPath).equals(output)) return;
+
+    const temporary = schemaPath + '.' + randomBytes(8).toString('hex');
+    try {
+        fs.writeFileSync(temporary, output, { flag: 'wx' });
+        fs.renameSync(temporary, schemaPath);
+    } finally {
+        fs.rmSync(temporary, { force: true });
+    }
+}
+
 async function setup() {
     run('mountpoint', '-q', STATE);
     if (process.argv[2] === '--locked') {
+        writePhotoAnnotationSchema();
         if (!process.env.GIT_DIR || !process.env.GIT_WORK_TREE) throw Error('Missing container Git workspace.');
         if (spawnSync('git', ['rev-parse', '--verify', 'HEAD'], { stdio: 'ignore' }).status !== 0) {
             run('git', 'init', '--quiet', '--initial-branch=agent');
@@ -65,8 +87,7 @@ async function setup() {
         }
         install();
         seedCadProfiles();
-        if (process.env.LAB_SANDBOX_KEY) {
-            const key = process.env.LAB_SANDBOX_KEY;
+        for (const key of [process.env.LAB_SANDBOX_KEY, process.env.LAB_VIEWS3D_KEY].filter(Boolean)) {
             const directory = path.dirname(key);
             run('mountpoint', '-q', directory);
             run('sudo', '-n', 'chown', process.getuid() + ':' + process.getgid(), directory);

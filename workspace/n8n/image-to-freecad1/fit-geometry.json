@@ -1,0 +1,147 @@
+{
+  "parameters": {
+    "width_scale": {
+      "initial": 472.0,
+      "lower": 472.0,
+      "upper": 472.0
+    }
+  },
+  "scale": {
+    "parameter": "width_scale",
+    "kind": "assumed",
+    "note": "Proxy dimensions are assumptions in mm."
+  },
+  "frame": "Chair-local X across, +Y toward the table, Z up from floor.",
+  "nodes": {
+    "panel": {
+      "op": "box",
+      "size": [
+        472.0,
+        22.0,
+        204.0
+      ],
+      "origin": [
+        -236.0,
+        -256.0,
+        657.0
+      ]
+    }
+  },
+  "components": {
+    "BackrestProxy": "panel"
+  },
+  "features": {
+    "back_top_left": {
+      "component": "BackrestProxy",
+      "point": [
+        -236.0,
+        -234.0,
+        861.0
+      ]
+    },
+    "back_top_right": {
+      "component": "BackrestProxy",
+      "point": [
+        236.0,
+        -234.0,
+        861.0
+      ]
+    },
+    "back_bottom_left": {
+      "component": "BackrestProxy",
+      "point": [
+        -236.0,
+        -234.0,
+        657.0
+      ]
+    },
+    "back_bottom_right": {
+      "component": "BackrestProxy",
+      "point": [
+        236.0,
+        -234.0,
+        657.0
+      ]
+    },
+    "back_top": {
+      "component": "BackrestProxy",
+      "curve": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              -236.0,
+              -234.0,
+              861.0
+            ],
+            [
+              236.0,
+              -234.0,
+              861.0
+            ]
+          ]
+        }
+      ]
+    },
+    "back_bottom": {
+      "component": "BackrestProxy",
+      "curve": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              -236.0,
+              -234.0,
+              657.0
+            ],
+            [
+              236.0,
+              -234.0,
+              657.0
+            ]
+          ]
+        }
+      ]
+    },
+    "back_left": {
+      "component": "BackrestProxy",
+      "curve": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              -236.0,
+              -234.0,
+              861.0
+            ],
+            [
+              -236.0,
+              -234.0,
+              657.0
+            ]
+          ]
+        }
+      ]
+    },
+    "back_right": {
+      "component": "BackrestProxy",
+      "curve": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              236.0,
+              -234.0,
+              861.0
+            ],
+            [
+              236.0,
+              -234.0,
+              657.0
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

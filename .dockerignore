@@ -1,0 +1,12 @@
+.git
+.agents
+.aws
+.codex
+benchmark-artifacts
+workspace
+**/__pycache__
+**/*.pyc
+**/*.egg-info
+.venv-views3d
+packages/views3d/report-assets
+packages/views3d/BENCHMARK_REPORT.md

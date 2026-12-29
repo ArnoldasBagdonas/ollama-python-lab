@@ -14,10 +14,12 @@ services:
       GIT_WORK_TREE: /workspace
       LAB_GPU_CATALOG: /opt/ollama-lab/model-config/models.gpu.json
       LAB_SANDBOX_KEY: /run/sandbox/key
+      LAB_VIEWS3D_KEY: /run/views3d/key
     networks: [default, sandbox]
     depends_on:
       - ollama
       - sandbox
+      - views3d
       - n8n
     volumes:
       - type: bind
@@ -33,6 +35,7 @@ services:
           create_host_path: false
       - webui-data:/var/lib/ollama-lab-webui
       - sandbox-key:/run/sandbox
+      - views3d-key:/run/views3d
 
   # WebUI opens a reverse /tunnel by default. Filter it outside the execution container.
   sandbox:
@@ -72,6 +75,76 @@ services:
         bind:
           create_host_path: false
 
+  views3d:
+    image: nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+    networks:
+      sandbox:
+        aliases: [views3d-front]
+      views3d-execution: {}
+    depends_on: [views3d-runner, views3d-tools]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    entrypoint: ["/bin/sh", "/etc/nginx/views3d.sh"]
+    volumes:
+      - ./3d_from_views/gateway.sh:/etc/nginx/views3d.sh:ro
+      - ./3d_from_views/gateway.conf.template:/etc/nginx/views3d.conf.template:ro
+      - ./3d_from_views/nginx.conf:/etc/nginx/nginx.conf:ro
+
+  views3d-runner:
+    image: ollama-lab-views3d:0.1.0
+    build: &views3d-build
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+      target: views3d
+    init: true
+    user: "${SANDBOX_UID:-1000}:${SANDBOX_GID:-1000}"
+    networks: [views3d-execution]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 2
+    mem_limit: 3g
+    pids_limit: 128
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=512m,mode=1777
+    environment:
+      OPEN_TERMINAL_API_KEY_FILE: /run/views3d/key
+    volumes:
+      - views3d-key:/run/views3d:ro
+      - type: bind
+        source: ../workspace/3d_from_views
+        target: /sandbox
+        bind:
+          create_host_path: false
+
+  views3d-tools:
+    image: ollama-lab-views3d:0.1.0
+    build: *views3d-build
+    init: true
+    user: "1000:1000"
+    command: ["/opt/views3d/bin/python", "-m", "uvicorn", "views3d.server:create_app", "--factory", "--host", "0.0.0.0", "--port", "8001"]
+    networks: [sandbox]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 3
+    mem_limit: 4g
+    pids_limit: 128
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=512m,mode=1777
+    environment:
+      VIEWS3D_TERMINAL: http://views3d:8000
+    volumes:
+      - views3d-key:/run/views3d:ro
+      - views3d-state:/state
+      - type: bind
+        source: ../workspace/3d_from_views
+        target: /sandbox
+        bind:
+          create_host_path: false
+
   ollama:
     image: ollama/ollama:latest
     networks:
@@ -97,18 +170,28 @@ services:
       N8N_DIAGNOSTICS_ENABLED: "false"
       N8N_SSRF_PROTECTION_ENABLED: "true"
       N8N_SSRF_ALLOWED_HOSTNAMES: ollama
+      N8N_RESTRICT_FILE_ACCESS_TO: /workspace/n8n/image-to-freecad
     volumes:
       - n8n-data:/home/node/.n8n
       - ./n8n:/opt/ollama-lab-n8n:ro
+      - type: bind
+        source: ../workspace/n8n/image-to-freecad
+        target: /workspace/n8n/image-to-freecad
+        bind:
+          create_host_path: false
 
 volumes:
   ollama-data:
   webui-data:
   sandbox-key:
+  views3d-key:
+  views3d-state:
   n8n-data:
 
 networks:
   sandbox:
     internal: true
   execution:
+    internal: true
+  views3d-execution:
     internal: true

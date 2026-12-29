@@ -1,0 +1,201 @@
+{
+  "parameters": {
+    "width_scale": {
+      "initial": 472.0,
+      "lower": 472.0,
+      "upper": 472.0
+    }
+  },
+  "scale": {
+    "parameter": "width_scale",
+    "kind": "assumed",
+    "note": "Proxy dimensions are assumptions in mm."
+  },
+  "frame": "Chair-local X across, +Y toward the table, Z up from floor.",
+  "nodes": {
+    "front_left": {
+      "op": "box",
+      "size": [
+        36.0,
+        36.0,
+        300.0
+      ],
+      "origin": [
+        -284.0,
+        264.0,
+        0.0
+      ]
+    },
+    "front_right": {
+      "op": "box",
+      "size": [
+        36.0,
+        36.0,
+        300.0
+      ],
+      "origin": [
+        248.0,
+        264.0,
+        0.0
+      ]
+    },
+    "rear_left": {
+      "op": "box",
+      "size": [
+        36.0,
+        36.0,
+        300.0
+      ],
+      "origin": [
+        -284.0,
+        -300.0,
+        0.0
+      ]
+    },
+    "rear_right": {
+      "op": "box",
+      "size": [
+        36.0,
+        36.0,
+        300.0
+      ],
+      "origin": [
+        248.0,
+        -300.0,
+        0.0
+      ]
+    },
+    "frame_1": {
+      "op": "union",
+      "left": "front_left",
+      "right": "front_right"
+    },
+    "frame_2": {
+      "op": "union",
+      "left": "frame_1",
+      "right": "rear_left"
+    },
+    "frame_3": {
+      "op": "union",
+      "left": "frame_2",
+      "right": "rear_right"
+    }
+  },
+  "components": {
+    "LowerFrameProxy": "frame_3"
+  },
+  "features": {
+    "foot_front_left": {
+      "component": "LowerFrameProxy",
+      "point": [
+        -266.0,
+        282.0,
+        0.0
+      ]
+    },
+    "leg_front_left": {
+      "component": "LowerFrameProxy",
+      "curve": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              -266.0,
+              282.0,
+              0.0
+            ],
+            [
+              -266.0,
+              282.0,
+              300.0
+            ]
+          ]
+        }
+      ]
+    },
+    "foot_front_right": {
+      "component": "LowerFrameProxy",
+      "point": [
+        266.0,
+        282.0,
+        0.0
+      ]
+    },
+    "leg_front_right": {
+      "component": "LowerFrameProxy",
+      "curve": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              266.0,
+              282.0,
+              0.0
+            ],
+            [
+              266.0,
+              282.0,
+              300.0
+            ]
+          ]
+        }
+      ]
+    },
+    "foot_rear_left": {
+      "component": "LowerFrameProxy",
+      "point": [
+        -266.0,
+        -282.0,
+        0.0
+      ]
+    },
+    "leg_rear_left": {
+      "component": "LowerFrameProxy",
+      "curve": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              -266.0,
+              -282.0,
+              0.0
+            ],
+            [
+              -266.0,
+              -282.0,
+              300.0
+            ]
+          ]
+        }
+      ]
+    },
+    "foot_rear_right": {
+      "component": "LowerFrameProxy",
+      "point": [
+        266.0,
+        -282.0,
+        0.0
+      ]
+    },
+    "leg_rear_right": {
+      "component": "LowerFrameProxy",
+      "curve": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              266.0,
+              -282.0,
+              0.0
+            ],
+            [
+              266.0,
+              -282.0,
+              300.0
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

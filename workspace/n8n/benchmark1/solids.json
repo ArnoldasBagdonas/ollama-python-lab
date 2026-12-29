@@ -1,0 +1,69 @@
+{
+  "title": "Seat assembly",
+  "frame": "Origin at the center of the seat top. X is width, +Y is the chair front, and +Z is up.",
+  "scale": {"parameter": "seat_width", "kind": "assumed", "note": "The seat width anchors absolute scale."},
+  "parameters": {
+    "seat_width": {"label": "Seat width", "unit": "mm", "initial": 472, "min": 472, "max": 472},
+    "seat_depth": {"label": "Seat depth", "unit": "mm", "initial": 488, "min": 430, "max": 550},
+    "seat_thickness": {"label": "Seat thickness", "unit": "mm", "initial": 28, "min": 28, "max": 28},
+    "rail_width": {"label": "Shared rail and gusset width", "unit": "mm", "initial": 56, "min": 56, "max": 56},
+    "rail_height": {"label": "Rail height", "unit": "mm", "initial": 60, "min": 60, "max": 60},
+    "rail_end_setback": {"label": "Rail end setback", "unit": "mm", "initial": 20, "min": 20, "max": 20},
+    "support_rake_deg": {"label": "Shared support rake from vertical", "unit": "deg", "initial": 7, "min": 7, "max": 7},
+    "apron_depth": {"label": "Apron depth", "unit": "mm", "initial": 40, "min": 40, "max": 40},
+    "gusset_length": {"label": "Gusset length", "unit": "mm", "initial": 105, "min": 105, "max": 105},
+    "gusset_drop": {"label": "Gusset drop", "unit": "mm", "initial": 65, "min": 65, "max": 65}
+  },
+  "solids": {
+    "SeatPlate": {"label": "Seat plate", "shape": "plate"},
+    "LeftRail": {"label": "Left side rail", "shape": "rail"},
+    "RightRail": {"label": "Right side rail", "shape": "rail"},
+    "FrontApron": {"label": "Front apron", "shape": "apron"},
+    "RearApron": {"label": "Rear apron", "shape": "apron"},
+    "LeftRearGusset": {"label": "Left rear gusset", "shape": "gusset"},
+    "RightRearGusset": {"label": "Right rear gusset", "shape": "gusset"},
+    "LeftFrontGusset": {"label": "Left front gusset", "shape": "gusset"},
+    "RightFrontGusset": {"label": "Right front gusset", "shape": "gusset"}
+  },
+  "features": {
+    "SeatPlate": {
+      "points": {
+        "front_left": [0, "seat_depth", "seat_thickness"], "front_right": ["seat_width", "seat_depth", "seat_thickness"],
+        "rear_left": [0, 0, "seat_thickness"], "rear_right": ["seat_width", 0, "seat_thickness"]
+      },
+      "edges": {
+        "front_edge": ["front_left", "front_right"], "rear_edge": ["rear_left", "rear_right"],
+        "left_edge": ["rear_left", "front_left"], "right_edge": ["rear_right", "front_right"]
+      }
+    }
+  },
+  "drawing": {
+    "range_parameter": "seat_depth",
+    "subtitle": "Lengths in mm  •  Adjustable dimension in green  •  Depth bounds {min:g}–{max:g}",
+    "views": [
+      {"label": "Top view", "yaw_deg": 0, "elevation_deg": 90, "common_scale": true},
+      {"label": "3D underside", "yaw_deg": 37, "elevation_deg": -59, "common_scale": false, "preview": true},
+      {"label": "Front view", "yaw_deg": 180, "elevation_deg": 0, "common_scale": true},
+      {"label": "Right-side view", "yaw_deg": 90, "elevation_deg": 0, "common_scale": true}
+    ],
+    "details": [
+      {"layout": "plate", "label": "Seat plate",
+       "values": {"width": "seat_width", "depth": "seat_depth", "thickness": "seat_thickness"},
+       "captions": {"width": "Width {value:g}", "depth": "Depth {value:g}", "thickness": "Thickness {value:g}"},
+       "notes": {"plan": "Top view", "section": "Side view"}},
+      {"layout": "rail", "label": "Side rail",
+       "values": {"depth": "seat_depth", "width": "rail_width", "height": "rail_height",
+                  "top_setback": "rail_top_setback", "end_setback": "rail_end_setback", "rake": "support_rake_deg"},
+       "captions": {"width": "Width {value:g}", "height": "Height {value:g}",
+                    "end_setback": "End setback {value:g}", "rake": "Support rake {value:g}° from vertical"},
+       "notes": {"rear": "Rear", "front": "Front", "section": "Cross-section"}},
+      {"layout": "apron", "label": "Apron", "values": {"width": "seat_width", "depth": "apron_depth"},
+       "captions": {"depth": "Depth {value:g}"}, "notes": {"plan": "Plan view. Apron spans the seat width."}},
+      {"layout": "gusset", "label": "Triangular gusset",
+       "values": {"length": "gusset_length", "drop": "gusset_drop", "tip_offset": "gusset_tip_offset",
+                  "width": "rail_width", "height": "rail_height", "rake": "support_rake_deg"},
+       "captions": {"length": "Length {value:g}", "drop": "Drop {value:g}", "width": "Shared width {value:g}",
+                    "rake": "Shared rake {value:g}°"}, "notes": {"section": "Rail and gusset section"}}
+    ]
+  }
+}

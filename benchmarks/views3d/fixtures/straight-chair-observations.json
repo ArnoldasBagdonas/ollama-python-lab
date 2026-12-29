@@ -1,0 +1,553 @@
+{
+  "image_size": [
+    1283,
+    1226
+  ],
+  "foreground_pixels": 358248,
+  "foreground_bbox_xyxy": [
+    273,
+    35,
+    1009,
+    1171
+  ],
+  "landmarks": [
+    {
+      "ref": "seat:001",
+      "pixel": [
+        511,
+        630
+      ],
+      "corner_proposal": [
+        513,
+        631
+      ],
+      "used_pixel": [
+        511,
+        630
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "seat:101",
+      "pixel": [
+        1009,
+        558
+      ],
+      "corner_proposal": [
+        1008,
+        560
+      ],
+      "used_pixel": [
+        1009,
+        558
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "seat:000",
+      "pixel": [
+        511,
+        700
+      ],
+      "corner_proposal": [
+        512,
+        701
+      ],
+      "used_pixel": [
+        511,
+        700
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "seat:100",
+      "pixel": [
+        1009,
+        625
+      ],
+      "corner_proposal": [
+        1006,
+        626
+      ],
+      "used_pixel": [
+        1009,
+        625
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "seat:011",
+      "pixel": [
+        300,
+        516
+      ],
+      "weight": 0.45,
+      "corner_proposal": [
+        303,
+        516
+      ],
+      "used_pixel": [
+        300,
+        516
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "seat:010",
+      "pixel": [
+        300,
+        582
+      ],
+      "weight": 0.45,
+      "corner_proposal": [
+        302,
+        584
+      ],
+      "used_pixel": [
+        300,
+        582
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "seat:111",
+      "pixel": [
+        749,
+        459
+      ],
+      "weight": 0.45,
+      "corner_proposal": [
+        749,
+        457
+      ],
+      "used_pixel": [
+        749,
+        459
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "front_left:000",
+      "pixel": [
+        508,
+        1170
+      ],
+      "use_corner_proposal": true,
+      "corner_proposal": [
+        511,
+        1168
+      ],
+      "used_pixel": [
+        511,
+        1168
+      ],
+      "method": "Harris proposal"
+    },
+    {
+      "ref": "front_left:010",
+      "pixel": [
+        479,
+        1152
+      ],
+      "corner_proposal": [
+        481,
+        1153
+      ],
+      "used_pixel": [
+        479,
+        1152
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "front_left:100",
+      "pixel": [
+        554,
+        1162
+      ],
+      "corner_proposal": [
+        553,
+        1161
+      ],
+      "used_pixel": [
+        554,
+        1162
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "front_right:000",
+      "pixel": [
+        955,
+        1077
+      ],
+      "use_corner_proposal": true,
+      "corner_proposal": [
+        959,
+        1074
+      ],
+      "used_pixel": [
+        959,
+        1074
+      ],
+      "method": "Harris proposal"
+    },
+    {
+      "ref": "front_right:010",
+      "pixel": [
+        926,
+        1060
+      ],
+      "corner_proposal": [
+        927,
+        1060
+      ],
+      "used_pixel": [
+        926,
+        1060
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "front_right:100",
+      "pixel": [
+        1002,
+        1068
+      ],
+      "corner_proposal": [
+        1001,
+        1067
+      ],
+      "used_pixel": [
+        1002,
+        1068
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "rear_left:000",
+      "pixel": [
+        300,
+        999
+      ],
+      "use_corner_proposal": true,
+      "corner_proposal": [
+        304,
+        996
+      ],
+      "used_pixel": [
+        304,
+        996
+      ],
+      "method": "Harris proposal"
+    },
+    {
+      "ref": "rear_left:010",
+      "pixel": [
+        274,
+        983
+      ],
+      "corner_proposal": [
+        276,
+        984
+      ],
+      "used_pixel": [
+        274,
+        983
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "rear_left:100",
+      "pixel": [
+        340,
+        992
+      ],
+      "corner_proposal": [
+        339,
+        991
+      ],
+      "used_pixel": [
+        340,
+        992
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "rear_left:001",
+      "pixel": [
+        300,
+        73
+      ],
+      "corner_proposal": [
+        299,
+        71
+      ],
+      "used_pixel": [
+        300,
+        73
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "rear_left:011",
+      "pixel": [
+        277,
+        64
+      ],
+      "corner_proposal": [
+        277,
+        65
+      ],
+      "used_pixel": [
+        277,
+        64
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "rear_left:101",
+      "pixel": [
+        341,
+        69
+      ],
+      "corner_proposal": [
+        340,
+        70
+      ],
+      "used_pixel": [
+        341,
+        69
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "rear_left:111",
+      "pixel": [
+        317,
+        61
+      ],
+      "corner_proposal": [
+        321,
+        73
+      ],
+      "used_pixel": [
+        317,
+        61
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "rear_right:000",
+      "pixel": [
+        703,
+        925
+      ],
+      "use_corner_proposal": true,
+      "corner_proposal": [
+        704,
+        923
+      ],
+      "used_pixel": [
+        704,
+        923
+      ],
+      "method": "Harris proposal"
+    },
+    {
+      "ref": "rear_right:010",
+      "pixel": [
+        677,
+        911
+      ],
+      "corner_proposal": [
+        678,
+        913
+      ],
+      "used_pixel": [
+        677,
+        911
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "rear_right:100",
+      "pixel": [
+        741,
+        919
+      ],
+      "corner_proposal": [
+        740,
+        918
+      ],
+      "used_pixel": [
+        741,
+        919
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "rear_right:001",
+      "pixel": [
+        718,
+        45
+      ],
+      "corner_proposal": [
+        718,
+        45
+      ],
+      "used_pixel": [
+        718,
+        45
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "rear_right:011",
+      "pixel": [
+        692,
+        38
+      ],
+      "corner_proposal": [
+        693,
+        39
+      ],
+      "used_pixel": [
+        692,
+        38
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "rear_right:101",
+      "pixel": [
+        755,
+        42
+      ],
+      "corner_proposal": [
+        754,
+        43
+      ],
+      "used_pixel": [
+        755,
+        42
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "rear_right:111",
+      "pixel": [
+        727,
+        35
+      ],
+      "corner_proposal": [
+        718,
+        45
+      ],
+      "used_pixel": [
+        727,
+        35
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "back:001",
+      "pixel": [
+        342,
+        90
+      ],
+      "corner_proposal": [
+        343,
+        87
+      ],
+      "used_pixel": [
+        342,
+        90
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "back:101",
+      "pixel": [
+        711,
+        65
+      ],
+      "corner_proposal": [
+        713,
+        68
+      ],
+      "used_pixel": [
+        711,
+        65
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "back:000",
+      "pixel": [
+        342,
+        264
+      ],
+      "corner_proposal": [
+        343,
+        266
+      ],
+      "used_pixel": [
+        342,
+        264
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "back:100",
+      "pixel": [
+        712,
+        232
+      ],
+      "corner_proposal": [
+        712,
+        229
+      ],
+      "used_pixel": [
+        712,
+        232
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "front_left:001",
+      "pixel": [
+        509,
+        700
+      ],
+      "weight": 0.35,
+      "corner_proposal": [
+        512,
+        701
+      ],
+      "used_pixel": [
+        509,
+        700
+      ],
+      "method": "human/agent annotated"
+    },
+    {
+      "ref": "front_right:101",
+      "pixel": [
+        1006,
+        626
+      ],
+      "weight": 0.35,
+      "corner_proposal": [
+        1006,
+        626
+      ],
+      "used_pixel": [
+        1006,
+        626
+      ],
+      "method": "human/agent annotated"
+    }
+  ],
+  "note": "Cyan: accepted manual location; yellow: local Harris candidate. The config determines whether a candidate is used."
+}

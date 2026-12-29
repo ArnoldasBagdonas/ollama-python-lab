@@ -1,0 +1,1026 @@
+{
+  "trial": {
+    "mode": "frame",
+    "withSeat": false,
+    "photo": "input001.jpeg",
+    "retryLimit": 1
+  },
+  "cameras": [
+    {
+      "projection": "perspective",
+      "position": [
+        0,
+        0,
+        1369
+      ],
+      "elevation": 0.72,
+      "focal": 704
+    },
+    {
+      "projection": "perspective",
+      "position": [
+        0,
+        0,
+        1550
+      ],
+      "elevation": 0.8,
+      "focal": 820
+    }
+  ],
+  "summary": {
+    "far_left": {
+      "accepted": [],
+      "qualifiedNumerically": false,
+      "reason": "No accepted landmarks."
+    },
+    "far_right": {
+      "accepted": [],
+      "qualifiedNumerically": false,
+      "reason": "No accepted landmarks."
+    },
+    "near_left": {
+      "accepted": [
+        "foot_front_right",
+        "leg_front_right"
+      ],
+      "rank": 2,
+      "unknowns": 3,
+      "rmsePx": 6.267795413233165,
+      "coverage": 1.0,
+      "facesTable": true,
+      "yawSensitivityDeg": 178.0609382296791,
+      "nearBestYawSpreadDeg": 179.69529199648372,
+      "qualifiedNumerically": false
+    },
+    "near_right": {
+      "accepted": [
+        "leg_front_left",
+        "foot_front_left"
+      ],
+      "rank": 2,
+      "unknowns": 3,
+      "rmsePx": 4.421940567197114,
+      "coverage": 1.0,
+      "facesTable": true,
+      "yawSensitivityDeg": 1.0929274899303323,
+      "nearBestYawSpreadDeg": 176.85913721577205,
+      "qualifiedNumerically": false
+    }
+  },
+  "poses": {
+    "near_left": {
+      "scene": {
+        "version": 1,
+        "cameras": {
+          "input001": {
+            "projection": "perspective",
+            "position": [
+              0.0,
+              0.0,
+              1369.0
+            ],
+            "yaw": 0.0,
+            "elevation": 0.72,
+            "roll": 0.0,
+            "focal": 704.0,
+            "center": null
+          }
+        },
+        "instances": [
+          {
+            "id": "near_left",
+            "image": "input001",
+            "pose": {
+              "translation": [
+                "x",
+                "y",
+                0.0
+              ],
+              "angles": [
+                0.0,
+                0.0,
+                "yaw"
+              ]
+            },
+            "roi": null,
+            "description": "",
+            "visibility": "",
+            "visible_mask": null
+          }
+        ],
+        "parameters": {
+          "x": {
+            "initial": -59.80536338900922,
+            "lower": -4000.0,
+            "upper": 4000.0,
+            "prior_sigma": null
+          },
+          "y": {
+            "initial": 926.9665265395756,
+            "lower": -1000.0,
+            "upper": 5000.0,
+            "prior_sigma": null
+          },
+          "yaw": {
+            "initial": -0.25148093358914986,
+            "lower": -3.443073587178943,
+            "upper": 2.940111720000643,
+            "prior_sigma": null
+          }
+        },
+        "starts": [
+          {
+            "x": -59.80536338900922,
+            "y": 926.9665265395756,
+            "yaw": 0.7957166176074477
+          },
+          {
+            "x": -59.80536338900922,
+            "y": 926.9665265395756,
+            "yaw": -1.2986784847857475
+          },
+          {
+            "x": -59.80536338900922,
+            "y": 926.9665265395756,
+            "yaw": 1.8429141688040453
+          },
+          {
+            "x": -59.80536338900922,
+            "y": 926.9665265395756,
+            "yaw": -2.345876035982345
+          },
+          {
+            "x": -59.80536338900922,
+            "y": 926.9665265395756,
+            "yaw": 2.890111720000643
+          }
+        ],
+        "assumptions": [
+          "Fixed heuristic camera and proxy dimensions. Seat center faces the table in the source image."
+        ]
+      },
+      "fit": {
+        "parameters": {
+          "width_scale": 472.0,
+          "x": 289.03224655477425,
+          "y": 748.4319325961094,
+          "yaw": 1.8771985762245416
+        },
+        "bounds": {
+          "width_scale": {
+            "initial": 472.0,
+            "lower": 472.0,
+            "upper": 472.0,
+            "prior_sigma": null
+          },
+          "x": {
+            "initial": -59.80536338900922,
+            "lower": -4000.0,
+            "upper": 4000.0,
+            "prior_sigma": null
+          },
+          "y": {
+            "initial": 926.9665265395756,
+            "lower": -1000.0,
+            "upper": 5000.0,
+            "prior_sigma": null
+          },
+          "yaw": {
+            "initial": -0.25148093358914986,
+            "lower": -3.443073587178943,
+            "upper": 2.940111720000643,
+            "prior_sigma": null
+          }
+        },
+        "starts": [
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": -59.80536338900922,
+              "y": 926.9665265395756,
+              "yaw": -0.25148093358914986
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": -418.39056374024085,
+              "y": 769.0493641971433,
+              "yaw": -0.4230521756100901
+            },
+            "cost": 32.13424799959714,
+            "success": true,
+            "evaluations": 12,
+            "message": "`ftol` termination condition is satisfied."
+          },
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": -59.80536338900922,
+              "y": 926.9665265395756,
+              "yaw": 0.7957166176074477
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": -47.61276413244404,
+              "y": 529.5236887766056,
+              "yaw": 0.7883422346952684
+            },
+            "cost": 32.13424799996212,
+            "success": true,
+            "evaluations": 12,
+            "message": "`ftol` termination condition is satisfied."
+          },
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": -59.80536338900922,
+              "y": 926.9665265395756,
+              "yaw": -1.2986784847857475
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": -405.82221430538425,
+              "y": 1092.2930527591952,
+              "yaw": -1.2838466678398577
+            },
+            "cost": 32.134247999717914,
+            "success": true,
+            "evaluations": 12,
+            "message": "`ftol` termination condition is satisfied."
+          },
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": -59.80536338900922,
+              "y": 926.9665265395756,
+              "yaw": 1.8429141688040453
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": 289.03224655477425,
+              "y": 748.4319325961094,
+              "yaw": 1.8771985762245416
+            },
+            "cost": 32.134247999591345,
+            "success": true,
+            "evaluations": 11,
+            "message": "`ftol` termination condition is satisfied."
+          },
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": -59.80536338900922,
+              "y": 926.9665265395756,
+              "yaw": -2.345876035982345
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": -74.58213162648856,
+              "y": 1304.3710384049152,
+              "yaw": -2.347932260975987
+            },
+            "cost": 32.134247999661596,
+            "success": true,
+            "evaluations": 10,
+            "message": "`ftol` termination condition is satisfied."
+          },
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": -59.80536338900922,
+              "y": 926.9665265395756,
+              "yaw": 2.890111720000643
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": 281.1569147326437,
+              "y": 1100.956251049294,
+              "yaw": 2.821485253336823
+            },
+            "cost": 32.134247999898534,
+            "success": true,
+            "evaluations": 10,
+            "message": "`ftol` termination condition is satisfied."
+          }
+        ],
+        "scale": {
+          "parameter": "width_scale",
+          "kind": "assumed",
+          "note": "Proxy dimensions are assumptions in mm."
+        },
+        "success": true,
+        "rank": 2,
+        "unknowns": 3,
+        "jacobian_singular_values": [
+          4701.125154846028,
+          2199.182703811945,
+          1.3480658984208474e-05
+        ],
+        "near_best_start_spread": {
+          "x": 707.4228102950151,
+          "y": 774.8473496283096,
+          "yaw": 5.16941751431281
+        },
+        "active_limits": [],
+        "warnings": [
+          "Image-space error does not establish physical accuracy or hidden geometry.",
+          "The model frame, scale and pose gauge must be fixed by constraints or measured camera metadata.",
+          "Absolute metric scale is assumed.",
+          "Projection Jacobian is rank deficient. Some free dimensions or cameras are unidentifiable."
+        ],
+        "low_confidence": [],
+        "metrics": {
+          "score": 0.0055400007997338865,
+          "coverage": 1.0,
+          "missing_samples": 0,
+          "samples": 3,
+          "rmse_px": {
+            "point": 3.785710524125028,
+            "image:input001": 6.267795413233165,
+            "instance:input001/near_left": 6.267795413233165,
+            "feature:foot_front_right": 3.785710524125028,
+            "curve": 7.194587335419909,
+            "feature:leg_front_right": 7.194587335419909
+          },
+          "residuals": [
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "component": "LowerFrameProxy",
+              "feature": "foot_front_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  373.679,
+                  583.9639999999999
+                ]
+              ],
+              "confidence": 1.0,
+              "visibility": "visible",
+              "source": "vision_model",
+              "note": "",
+              "projected": [
+                [
+                  373.4391033514781,
+                  587.7421018740233
+                ]
+              ],
+              "curve": [
+                [
+                  373.4391033514781,
+                  587.7421018740233
+                ]
+              ],
+              "errors_px": [
+                3.785710524125028
+              ],
+              "rmse_px": 3.785710524125028
+            },
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "component": "LowerFrameProxy",
+              "feature": "leg_front_right",
+              "kind": "curve",
+              "pixels": [
+                [
+                  367.617,
+                  570.012
+                ],
+                [
+                  378.009,
+                  595.3
+                ]
+              ],
+              "confidence": 1.0,
+              "visibility": "partial",
+              "source": "vision_model",
+              "note": "",
+              "projected": [
+                [
+                  372.66386779993115,
+                  569.7940096259597
+                ],
+                [
+                  373.4391033514781,
+                  587.7421018740233
+                ]
+              ],
+              "curve": [
+                [
+                  373.4391033514781,
+                  587.7421018740233
+                ],
+                [
+                  373.33221817944127,
+                  585.2675186020896
+                ],
+                [
+                  373.22446928660275,
+                  582.7729386457986
+                ],
+                [
+                  373.11584616112,
+                  580.2581186371613
+                ],
+                [
+                  373.00633811987785,
+                  577.7228112429159
+                ],
+                [
+                  372.8959343049857,
+                  575.1667650834379
+                ],
+                [
+                  372.7846236801888,
+                  572.5897246496529
+                ],
+                [
+                  372.67239502719065,
+                  569.991430217892
+                ],
+                [
+                  372.5592369418838,
+                  567.371617762634
+                ],
+                [
+                  372.44513783048717,
+                  564.7300188670691
+                ],
+                [
+                  372.330085905586,
+                  562.0663606314225
+                ],
+                [
+                  372.2140691820724,
+                  559.3803655789715
+                ],
+                [
+                  372.09707547298376,
+                  556.6717515596888
+                ],
+                [
+                  371.9790923852347,
+                  553.9402316514405
+                ],
+                [
+                  371.86010731524095,
+                  551.1855140586674
+                ],
+                [
+                  371.7401074444314,
+                  548.4073020084738
+                ],
+                [
+                  371.619079734644,
+                  545.6052936440462
+                ],
+                [
+                  371.4970109234037,
+                  542.7791819153207
+                ],
+                [
+                  371.3738875190777,
+                  539.9286544668184
+                ],
+                [
+                  371.24969579590424,
+                  537.0533935225599
+                ],
+                [
+                  371.124421788892,
+                  534.1530757679709
+                ],
+                [
+                  370.99805128858526,
+                  531.2273722286875
+                ],
+                [
+                  370.870569835691,
+                  528.275948146165
+                ],
+                [
+                  370.7419627155638,
+                  525.2984628499912
+                ],
+                [
+                  370.6122149525435,
+                  522.2945696268024
+                ],
+                [
+                  370.48131130414276,
+                  519.2639155856964
+                ],
+                [
+                  370.34923625507696,
+                  516.206141520032
+                ],
+                [
+                  370.21597401113416,
+                  513.1208817655021
+                ],
+                [
+                  370.0815084928791,
+                  510.0077640543615
+                ],
+                [
+                  369.94582332918486,
+                  506.8664093656892
+                ],
+                [
+                  369.80890185058905,
+                  503.6964317715566
+                ],
+                [
+                  369.6707270824665,
+                  500.49743827897237
+                ]
+              ],
+              "errors_px": [
+                5.051573457167177,
+                8.832088057804516
+              ],
+              "rmse_px": 7.194587335419909
+            }
+          ]
+        }
+      }
+    },
+    "near_right": {
+      "scene": {
+        "version": 1,
+        "cameras": {
+          "input001": {
+            "projection": "perspective",
+            "position": [
+              0.0,
+              0.0,
+              1369.0
+            ],
+            "yaw": 0.0,
+            "elevation": 0.72,
+            "roll": 0.0,
+            "focal": 704.0,
+            "center": null
+          }
+        },
+        "instances": [
+          {
+            "id": "near_right",
+            "image": "input001",
+            "pose": {
+              "translation": [
+                "x",
+                "y",
+                0.0
+              ],
+              "angles": [
+                0.0,
+                0.0,
+                "yaw"
+              ]
+            },
+            "roi": null,
+            "description": "",
+            "visibility": "",
+            "visible_mask": null
+          }
+        ],
+        "parameters": {
+          "x": {
+            "initial": 330.53304929669554,
+            "lower": -4000.0,
+            "upper": 4000.0,
+            "prior_sigma": null
+          },
+          "y": {
+            "initial": 688.9336430333944,
+            "lower": -1000.0,
+            "upper": 5000.0,
+            "prior_sigma": null
+          },
+          "yaw": {
+            "initial": 0.5900449768072946,
+            "lower": -2.6015476767824985,
+            "upper": 3.7816376303970873,
+            "prior_sigma": null
+          }
+        },
+        "starts": [
+          {
+            "x": 330.53304929669554,
+            "y": 688.9336430333944,
+            "yaw": 1.6372425280038923
+          },
+          {
+            "x": 330.53304929669554,
+            "y": 688.9336430333944,
+            "yaw": -0.457152574389303
+          },
+          {
+            "x": 330.53304929669554,
+            "y": 688.9336430333944,
+            "yaw": 2.68444007920049
+          },
+          {
+            "x": 330.53304929669554,
+            "y": 688.9336430333944,
+            "yaw": -1.5043501255859006
+          },
+          {
+            "x": 330.53304929669554,
+            "y": 688.9336430333944,
+            "yaw": 3.7316376303970875
+          }
+        ],
+        "assumptions": [
+          "Fixed heuristic camera and proxy dimensions. Seat center faces the table in the source image."
+        ]
+      },
+      "fit": {
+        "parameters": {
+          "width_scale": 472.0,
+          "x": 289.49559140920763,
+          "y": 1093.310237754069,
+          "yaw": 2.5034710720139763
+        },
+        "bounds": {
+          "width_scale": {
+            "initial": 472.0,
+            "lower": 472.0,
+            "upper": 472.0,
+            "prior_sigma": null
+          },
+          "x": {
+            "initial": 330.53304929669554,
+            "lower": -4000.0,
+            "upper": 4000.0,
+            "prior_sigma": null
+          },
+          "y": {
+            "initial": 688.9336430333944,
+            "lower": -1000.0,
+            "upper": 5000.0,
+            "prior_sigma": null
+          },
+          "yaw": {
+            "initial": 0.5900449768072946,
+            "lower": -2.6015476767824985,
+            "upper": 3.7816376303970873,
+            "prior_sigma": null
+          }
+        },
+        "starts": [
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": 330.53304929669554,
+              "y": 688.9336430333944,
+              "yaw": 0.5900449768072946
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": 718.7566460798743,
+              "y": 652.3226748804478,
+              "yaw": 0.6695509819268558
+            },
+            "cost": 15.938959128397952,
+            "success": true,
+            "evaluations": 17,
+            "message": "`ftol` termination condition is satisfied."
+          },
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": 330.53304929669554,
+              "y": 688.9336430333944,
+              "yaw": 1.6372425280038923
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": 598.0712510795956,
+              "y": 993.238810689515,
+              "yaw": 1.640096201756063
+            },
+            "cost": 15.938959128380805,
+            "success": true,
+            "evaluations": 14,
+            "message": "`xtol` termination condition is satisfied."
+          },
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": 330.53304929669554,
+              "y": 688.9336430333944,
+              "yaw": -0.457152574389303
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": 470.01137906434764,
+              "y": 344.8987951153701,
+              "yaw": -0.40094119772486575
+            },
+            "cost": 15.938959128393396,
+            "success": true,
+            "evaluations": 12,
+            "message": "`ftol` termination condition is satisfied."
+          },
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": 330.53304929669554,
+              "y": 688.9336430333944,
+              "yaw": 2.68444007920049
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": 289.49559140920763,
+              "y": 1093.310237754069,
+              "yaw": 2.5034710720139763
+            },
+            "cost": 15.938959128380741,
+            "success": true,
+            "evaluations": 18,
+            "message": "`xtol` termination condition is satisfied."
+          },
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": 330.53304929669554,
+              "y": 688.9336430333944,
+              "yaw": -1.5043501255859006
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": 88.26725606920677,
+              "y": 409.485071057258,
+              "yaw": -1.4466780548955964
+            },
+            "cost": 15.938959128430294,
+            "success": true,
+            "evaluations": 14,
+            "message": "`ftol` termination condition is satisfied."
+          },
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": 330.53304929669554,
+              "y": 688.9336430333944,
+              "yaw": 3.7316376303970875
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": -41.038627081211516,
+              "y": 801.8876056380656,
+              "yaw": 3.7124877486310264
+            },
+            "cost": 15.938959128381166,
+            "success": true,
+            "evaluations": 17,
+            "message": "`xtol` termination condition is satisfied."
+          }
+        ],
+        "scale": {
+          "parameter": "width_scale",
+          "kind": "assumed",
+          "note": "Proxy dimensions are assumptions in mm."
+        },
+        "success": true,
+        "rank": 2,
+        "unknowns": 3,
+        "jacobian_singular_values": [
+          5371.916465686693,
+          3445.3625358586773,
+          7.685839802136588e-05
+        ],
+        "near_best_start_spread": {
+          "x": 759.7952731610858,
+          "y": 748.4114426386989,
+          "yaw": 5.159165803526623
+        },
+        "active_limits": [],
+        "warnings": [
+          "Image-space error does not establish physical accuracy or hidden geometry.",
+          "The model frame, scale and pose gauge must be fixed by constraints or measured camera metadata.",
+          "Absolute metric scale is assumed.",
+          "Projection Jacobian is rank deficient. Some free dimensions or cameras are unidentifiable."
+        ],
+        "low_confidence": [],
+        "metrics": {
+          "score": 0.00390848020133621,
+          "coverage": 1.0,
+          "missing_samples": 0,
+          "samples": 3,
+          "rmse_px": {
+            "curve": 5.165255282690066,
+            "image:input001": 4.421940567197114,
+            "instance:input001/near_right": 4.421940567197114,
+            "feature:leg_front_left": 5.165255282690066,
+            "point": 2.302379392879319,
+            "feature:foot_front_left": 2.302379392879319
+          },
+          "residuals": [
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "component": "LowerFrameProxy",
+              "feature": "leg_front_left",
+              "kind": "curve",
+              "pixels": [
+                [
+                  562.196,
+                  675.0830000000001
+                ],
+                [
+                  589.91,
+                  617.261
+                ]
+              ],
+              "confidence": 1.0,
+              "visibility": "partial",
+              "source": "vision_model",
+              "note": "",
+              "projected": [
+                [
+                  564.4029962230104,
+                  675.7388342323891
+                ],
+                [
+                  583.2921768148228,
+                  615.1962506951952
+                ]
+              ],
+              "curve": [
+                [
+                  564.4029962230104,
+                  675.7388342323891
+                ],
+                [
+                  565.1372039741357,
+                  673.3855911210694
+                ],
+                [
+                  565.8779989435919,
+                  671.0112350125956
+                ],
+                [
+                  566.6254701803716,
+                  668.6154804919362
+                ],
+                [
+                  567.3797083458056,
+                  666.1980369762806
+                ],
+                [
+                  568.1408057502201,
+                  663.7586085975461
+                ],
+                [
+                  568.9088563905996,
+                  661.296894081665
+                ],
+                [
+                  569.6839559892851,
+                  658.8125866245479
+                ],
+                [
+                  570.4662020337453,
+                  656.305373764616
+                ],
+                [
+                  571.2556938174495,
+                  653.7749372517925
+                ],
+                [
+                  572.0525324818849,
+                  651.2209529128339
+                ],
+                [
+                  572.8568210597505,
+                  648.6430905128874
+                ],
+                [
+                  573.6686645193681,
+                  646.0410136131443
+                ],
+                [
+                  574.4881698103525,
+                  643.414379424465
+                ],
+                [
+                  575.3154459105783,
+                  640.7628386568389
+                ],
+                [
+                  576.1506038744913,
+                  638.0860353645421
+                ],
+                [
+                  576.9937568828059,
+                  635.3836067868485
+                ],
+                [
+                  577.8450202936382,
+                  632.6551831841427
+                ],
+                [
+                  578.7045116951199,
+                  629.9003876692827
+                ],
+                [
+                  579.5723509595466,
+                  627.1188360340475
+                ],
+                [
+                  580.4486602991112,
+                  624.3101365705032
+                ],
+                [
+                  581.3335643232771,
+                  621.4738898871144
+                ],
+                [
+                  582.2271900978477,
+                  618.6096887194162
+                ],
+                [
+                  583.1296672057915,
+                  615.7171177350623
+                ],
+                [
+                  584.0411278098837,
+                  612.7957533330496
+                ],
+                [
+                  584.9617067172268,
+                  609.8451634369186
+                ],
+                [
+                  585.8915414457185,
+                  606.8649072817154
+                ],
+                [
+                  586.8307722925343,
+                  603.854535194495
+                ],
+                [
+                  587.7795424046965,
+                  600.8135883681372
+                ],
+                [
+                  588.7379978518043,
+                  597.7415986282356
+                ],
+                [
+                  589.7062877010028,
+                  594.6380881928105
+                ],
+                [
+                  590.684564094272,
+                  591.5025694245882
+                ]
+              ],
+              "errors_px": [
+                2.302379392879319,
+                6.932443537596243
+              ],
+              "rmse_px": 5.165255282690066
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "component": "LowerFrameProxy",
+              "feature": "foot_front_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  562.196,
+                  675.0830000000001
+                ]
+              ],
+              "confidence": 1.0,
+              "visibility": "visible",
+              "source": "vision_model",
+              "note": "",
+              "projected": [
+                [
+                  564.4029962230104,
+                  675.7388342323891
+                ]
+              ],
+              "curve": [
+                [
+                  564.4029962230104,
+                  675.7388342323891
+                ]
+              ],
+              "errors_px": [
+                2.302379392879319
+              ],
+              "rmse_px": 2.302379392879319
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -53,6 +53,52 @@ function contextLengths(values, field, filename, modelKey, allowNullMax) {
     return lengths;
 }
 
+function executionSeconds(value, field, minimum) {
+    if (!Number.isSafeInteger(value) || value < minimum || value > 7200) {
+        throw Error(`${field} must be an integer between ${minimum} and 7200 seconds.`);
+    }
+    return value;
+}
+
+function modelSettings(config, filename, modelKey) {
+    const defaults = Object.hasOwn(config, 'execution_defaults') ? config.execution_defaults : {};
+    if (!defaults || typeof defaults !== 'object' || Array.isArray(defaults)) {
+        throw Error(`${filename} execution_defaults must be an object.`);
+    }
+    const base = { request_timeout_seconds: 300, run_timeout_seconds: 3600, ...defaults };
+    const executionDefaults = {
+        request_timeout_seconds: executionSeconds(base.request_timeout_seconds, 'request_timeout_seconds', 1),
+        run_timeout_seconds: executionSeconds(base.run_timeout_seconds, 'run_timeout_seconds', 10),
+    };
+    if (!Object.hasOwn(config, 'model_settings')) {
+        return { contextTable: config.context ?? {}, maximumTable: config.max_context, executionDefaults, execution: new Map() };
+    }
+    if (!config.model_settings || typeof config.model_settings !== 'object' || Array.isArray(config.model_settings)) {
+        throw Error(`${filename} model_settings must be an object.`);
+    }
+    if (Object.hasOwn(config, 'context') || Object.hasOwn(config, 'max_context')) {
+        throw Error(`${filename} cannot mix model_settings and legacy context tables.`);
+    }
+    const contextTable = Object.create(null);
+    const maximumTable = Object.create(null);
+    const execution = new Map();
+    for (const [name, settings] of Object.entries(config.model_settings)) {
+        if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {
+            throw Error(`${filename} model_settings for ${name} must be an object.`);
+        }
+        const key = modelKey(name);
+        if (execution.has(key)) throw Error(`${filename} model_settings lists ${name} more than once.`);
+        contextTable[name] = settings.context ?? null;
+        maximumTable[name] = settings.max_context;
+        const budgets = { ...executionDefaults, ...settings };
+        execution.set(key, {
+            request_timeout_seconds: executionSeconds(budgets.request_timeout_seconds, `${name} request_timeout_seconds`, 1),
+            run_timeout_seconds: executionSeconds(budgets.run_timeout_seconds, `${name} run_timeout_seconds`, 10),
+        });
+    }
+    return { contextTable, maximumTable, executionDefaults, execution };
+}
+
 function readCatalog(file, normalizeTag, modelKey, allowNullMax = false) {
     const filename = path.basename(file);
     const config = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
@@ -70,10 +116,10 @@ function readCatalog(file, normalizeTag, modelKey, allowNullMax = false) {
         group.default = normalizeTag(group.default);
         defaults.add(group.default);
     }
-    const context = contextLengths(config.context ?? {}, 'context', filename, modelKey, allowNullMax);
-    const maxContext = contextLengths(config.max_context, 'max_context', filename, modelKey, allowNullMax);
-    const listed = new Set([...recommended, ...config.models.flatMap(group => group.models),
-        ...Object.keys(config.context ?? {})]);
+    const { contextTable, maximumTable, executionDefaults, execution } = modelSettings(config, filename, modelKey);
+    const context = contextLengths(contextTable, 'context', filename, modelKey, allowNullMax);
+    const maxContext = contextLengths(maximumTable, 'max_context', filename, modelKey, allowNullMax);
+    const listed = new Set([...recommended, ...config.models.flatMap(group => group.models), ...Object.keys(contextTable)]);
     for (const model of listed) {
         const key = modelKey(model);
         const maximum = maxContext.get(key);
@@ -86,7 +132,8 @@ function readCatalog(file, normalizeTag, modelKey, allowNullMax = false) {
             throw Error(`${filename} context for ${model} (${requested}) exceeds max_context (${maximum}).`);
         }
     }
-    return { ...config, context, defaults: [...defaults], startup: recommended };
+    return { ...config, context, max_context: maximumTable, executionDefaults, execution,
+        defaults: [...defaults], startup: recommended };
 }
 
 function inventory() {

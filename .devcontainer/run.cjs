@@ -256,7 +256,7 @@ async function preload(directory = STATE, config = inventory()) {
             ...(limit ? { options: { num_ctx: limit } } : {}) });
     } catch (error) {
         console.error('Ollama: could not preload', model, error.message);
-        console.error('If memory is insufficient, lower the context in models.gpu.json or choose another model in WebUI.');
+        console.error('If memory is insufficient, lower the model\'s context in model_settings in models.gpu.json or choose another model in WebUI.');
         process.exitCode = 1;
         return;
     }
@@ -357,6 +357,11 @@ async function openCadDesktop(target = 'sandbox', app = '') {
     return openBrowser(screen);
 }
 
+function registerMachines() {
+    if (process.env.LAB_SANDBOX_KEY) register('register-sandbox.py');
+    if (process.env.LAB_VIEWS3D_KEY) register('register-views3d.py');
+}
+
 async function main(action) {
     if (action === 'n8n') return openN8n();
     if (action === 'screen') return openCadDesktop(process.env.CAD_SCREEN_TARGET, process.env.CAD_SCREEN_APP);
@@ -365,16 +370,19 @@ async function main(action) {
         await runNpu();
         await startCad();
         await startWebUI();
-        if (process.env.LAB_SANDBOX_KEY) register('register-sandbox.py');
+        registerMachines();
         register('register-cad.py', { LAB_REGISTER_NPU: '1' });
         return openBrowser(webUI);
     }
     const reopenWebUI = action === 'webui';
-    if (reopenWebUI && await ready(webUI.url + '/ready')) return openBrowser(webUI);
+    if (reopenWebUI && await ready(webUI.url + '/ready')) {
+        registerMachines();
+        return openBrowser(webUI);
+    }
     const config = reopenWebUI ? undefined : inventory();
     await startCad();
     await startWebUI();
-    if (process.env.LAB_SANDBOX_KEY) register('register-sandbox.py');
+    registerMachines();
     register('register-cad.py');
     if (reopenWebUI) return openBrowser(webUI);
     await preload(STATE, config);

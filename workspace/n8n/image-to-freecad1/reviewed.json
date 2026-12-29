@@ -1,0 +1,676 @@
+{
+  "status": "success",
+  "final": [
+    {
+      "instanceId": "far_left",
+      "imageId": "input001",
+      "roi": [
+        89,
+        142,
+        392,
+        448
+      ],
+      "observations": [
+        {
+          "image": "input001",
+          "instance": "far_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_top_left",
+          "kind": "point",
+          "pixels": [
+            [
+              128.39,
+              217.582
+            ]
+          ]
+        },
+        {
+          "image": "input001",
+          "instance": "far_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_top_right",
+          "kind": "point",
+          "pixels": [
+            [
+              227.168,
+              199.834
+            ]
+          ]
+        },
+        {
+          "image": "input001",
+          "instance": "far_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_bottom_left",
+          "kind": "point",
+          "pixels": [
+            [
+              128.39,
+              285.82
+            ]
+          ]
+        },
+        {
+          "image": "input001",
+          "instance": "far_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_bottom_right",
+          "kind": "point",
+          "pixels": [
+            [
+              227.168,
+              270.214
+            ]
+          ]
+        },
+        {
+          "image": "input001",
+          "instance": "far_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_top",
+          "kind": "curve",
+          "pixels": [
+            [
+              128.39,
+              217.582
+            ],
+            [
+              227.168,
+              199.834
+            ]
+          ],
+          "visibility": "partial"
+        },
+        {
+          "image": "input001",
+          "instance": "far_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_bottom",
+          "kind": "curve",
+          "pixels": [
+            [
+              128.39,
+              285.82
+            ],
+            [
+              227.168,
+              270.214
+            ]
+          ],
+          "visibility": "partial"
+        },
+        {
+          "image": "input001",
+          "instance": "far_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_left",
+          "kind": "curve",
+          "pixels": [
+            [
+              128.39,
+              217.582
+            ],
+            [
+              128.39,
+              285.82
+            ]
+          ],
+          "visibility": "partial"
+        },
+        {
+          "image": "input001",
+          "instance": "far_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_right",
+          "kind": "curve",
+          "pixels": [
+            [
+              227.168,
+              199.834
+            ],
+            [
+              227.168,
+              270.214
+            ]
+          ],
+          "visibility": "partial"
+        }
+      ],
+      "rejected": [],
+      "outcome": "Accepted"
+    },
+    {
+      "instanceId": "far_right",
+      "imageId": "input001",
+      "roi": [
+        351,
+        146,
+        643,
+        479
+      ],
+      "observations": [],
+      "rejected": [],
+      "outcome": "Fallback"
+    },
+    {
+      "instanceId": "near_left",
+      "imageId": "input001",
+      "roi": [
+        0,
+        301,
+        436,
+        737
+      ],
+      "observations": [],
+      "rejected": [],
+      "outcome": "Fallback"
+    },
+    {
+      "instanceId": "near_right",
+      "imageId": "input001",
+      "roi": [
+        353,
+        313,
+        800,
+        736
+      ],
+      "observations": [
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_top_left",
+          "kind": "point",
+          "pixels": [
+            [
+              580.97,
+              373.489
+            ]
+          ]
+        },
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_top_right",
+          "kind": "point",
+          "pixels": [
+            [
+              766.922,
+              430.594
+            ]
+          ]
+        },
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_bottom_left",
+          "kind": "point",
+          "pixels": [
+            [
+              580.97,
+              458.089
+            ]
+          ]
+        },
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_bottom_right",
+          "kind": "point",
+          "pixels": [
+            [
+              696.296,
+              562.9929999999999
+            ]
+          ]
+        },
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_top",
+          "kind": "curve",
+          "pixels": [
+            [
+              580.97,
+              373.489
+            ],
+            [
+              766.922,
+              430.594
+            ]
+          ],
+          "visibility": "partial"
+        },
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_right",
+          "kind": "curve",
+          "pixels": [
+            [
+              766.922,
+              430.594
+            ],
+            [
+              696.296,
+              562.9929999999999
+            ]
+          ],
+          "visibility": "partial"
+        },
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_bottom",
+          "kind": "curve",
+          "pixels": [
+            [
+              696.296,
+              562.9929999999999
+            ],
+            [
+              580.97,
+              458.089
+            ]
+          ],
+          "visibility": "partial"
+        },
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_left",
+          "kind": "curve",
+          "pixels": [
+            [
+              580.97,
+              458.089
+            ],
+            [
+              580.97,
+              373.489
+            ]
+          ],
+          "visibility": "partial"
+        }
+      ],
+      "rejected": [],
+      "outcome": "Accepted"
+    }
+  ],
+  "rounds": [
+    [
+      [
+        {
+          "instanceId": "near_right",
+          "imageId": "input001",
+          "roi": [
+            353,
+            313,
+            800,
+            736
+          ],
+          "observations": [
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  580.97,
+                  373.489
+                ]
+              ]
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  766.922,
+                  430.594
+                ]
+              ]
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  580.97,
+                  458.089
+                ]
+              ]
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  696.296,
+                  562.9929999999999
+                ]
+              ]
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top",
+              "kind": "curve",
+              "pixels": [
+                [
+                  580.97,
+                  373.489
+                ],
+                [
+                  766.922,
+                  430.594
+                ]
+              ],
+              "visibility": "partial"
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_right",
+              "kind": "curve",
+              "pixels": [
+                [
+                  766.922,
+                  430.594
+                ],
+                [
+                  696.296,
+                  562.9929999999999
+                ]
+              ],
+              "visibility": "partial"
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom",
+              "kind": "curve",
+              "pixels": [
+                [
+                  696.296,
+                  562.9929999999999
+                ],
+                [
+                  580.97,
+                  458.089
+                ]
+              ],
+              "visibility": "partial"
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_left",
+              "kind": "curve",
+              "pixels": [
+                [
+                  580.97,
+                  458.089
+                ],
+                [
+                  580.97,
+                  373.489
+                ]
+              ],
+              "visibility": "partial"
+            }
+          ],
+          "rejected": []
+        },
+        {
+          "instanceId": "far_left",
+          "imageId": "input001",
+          "roi": [
+            89,
+            142,
+            392,
+            448
+          ],
+          "observations": [
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  128.39,
+                  217.582
+                ]
+              ]
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  227.168,
+                  199.834
+                ]
+              ]
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  128.39,
+                  285.82
+                ]
+              ]
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  227.168,
+                  270.214
+                ]
+              ]
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top",
+              "kind": "curve",
+              "pixels": [
+                [
+                  128.39,
+                  217.582
+                ],
+                [
+                  227.168,
+                  199.834
+                ]
+              ],
+              "visibility": "partial"
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom",
+              "kind": "curve",
+              "pixels": [
+                [
+                  128.39,
+                  285.82
+                ],
+                [
+                  227.168,
+                  270.214
+                ]
+              ],
+              "visibility": "partial"
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_left",
+              "kind": "curve",
+              "pixels": [
+                [
+                  128.39,
+                  217.582
+                ],
+                [
+                  128.39,
+                  285.82
+                ]
+              ],
+              "visibility": "partial"
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_right",
+              "kind": "curve",
+              "pixels": [
+                [
+                  227.168,
+                  199.834
+                ],
+                [
+                  227.168,
+                  270.214
+                ]
+              ],
+              "visibility": "partial"
+            }
+          ],
+          "rejected": []
+        }
+      ],
+      [
+        {
+          "instanceId": "near_left",
+          "imageId": "input001",
+          "roi": [
+            0,
+            301,
+            436,
+            737
+          ],
+          "observations": [],
+          "rejected": []
+        },
+        {
+          "instanceId": "far_right",
+          "imageId": "input001",
+          "roi": [
+            351,
+            146,
+            643,
+            479
+          ],
+          "observations": [],
+          "rejected": []
+        }
+      ],
+      []
+    ],
+    [
+      [],
+      [],
+      [
+        {
+          "instanceId": "near_left",
+          "imageId": "input001",
+          "roi": [
+            0,
+            301,
+            436,
+            737
+          ],
+          "observations": [],
+          "rejected": []
+        },
+        {
+          "instanceId": "far_right",
+          "imageId": "input001",
+          "roi": [
+            351,
+            146,
+            643,
+            479
+          ],
+          "observations": [],
+          "rejected": []
+        }
+      ]
+    ]
+  ]
+}

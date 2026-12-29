@@ -162,7 +162,7 @@ function windowsCodeCli(runtime) {
 }
 
 function code(args, options) {
-    if (!windows) return run('code', args, options);
+    if (!windows) return run(process.env.LAB_VSCODE_CLI || 'code', args, options);
     // Launch the Windows CLI directly, including when the checkout is a WSL UNC path.
     const cli = windowsCodeCli(process.execPath);
     return run(process.execPath, [cli, ...args], { ...options, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } });

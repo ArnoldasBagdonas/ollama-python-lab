@@ -1,0 +1,916 @@
+{
+  "summary": {
+    "far_left": {
+      "focalAssumptionsPx": [
+        704,
+        820
+      ],
+      "rmsePx": [
+        1.077761460727781,
+        1.1253249543932307
+      ],
+      "rank": 6,
+      "unknowns": 6,
+      "rotationSensitivityDeg": 4.637028507929153,
+      "cameraRelativeTranslationYChangeMm": 407.11356924845586
+    },
+    "far_right": {
+      "focalAssumptionsPx": [
+        704,
+        820
+      ],
+      "rmsePx": [
+        0.34600418690146767,
+        0.3463072480713794
+      ],
+      "rank": 6,
+      "unknowns": 6,
+      "rotationSensitivityDeg": 1.1929686030568722,
+      "cameraRelativeTranslationYChangeMm": 483.69133429195335
+    }
+  },
+  "fits": {
+    "far_left": {
+      "scene": {
+        "version": 1,
+        "cameras": {
+          "input001": {
+            "projection": "perspective",
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "yaw": 0.0,
+            "elevation": 0.0,
+            "roll": 0.0,
+            "focal": 704.0,
+            "center": null
+          }
+        },
+        "instances": [
+          {
+            "id": "far_left",
+            "image": "input001",
+            "pose": {
+              "translation": [
+                "x",
+                "y",
+                "z"
+              ],
+              "angles": [
+                "roll",
+                "pitch",
+                "yaw"
+              ]
+            },
+            "roi": null,
+            "description": "",
+            "visibility": "",
+            "visible_mask": null
+          }
+        ],
+        "parameters": {
+          "x": {
+            "initial": -322.8647616245367,
+            "lower": -922.8647616245366,
+            "upper": 277.1352383754633,
+            "prior_sigma": null
+          },
+          "y": {
+            "initial": 2527.7004208676804,
+            "lower": 1427.7004208676804,
+            "upper": 3627.7004208676804,
+            "prior_sigma": null
+          },
+          "z": {
+            "initial": -69.56730117480151,
+            "lower": -669.5673011748015,
+            "upper": 530.4326988251985,
+            "prior_sigma": null
+          },
+          "roll": {
+            "initial": 0.09381443826552305,
+            "lower": -0.706185561734477,
+            "upper": 0.8938144382655231,
+            "prior_sigma": null
+          },
+          "pitch": {
+            "initial": 0.41924256429346163,
+            "lower": -0.3807574357065384,
+            "upper": 1.2192425642934617,
+            "prior_sigma": null
+          },
+          "yaw": {
+            "initial": -1.8925843143454113,
+            "lower": -2.692584314345411,
+            "upper": -1.0925843143454113,
+            "prior_sigma": null
+          }
+        },
+        "starts": [],
+        "assumptions": [
+          "Camera-relative panel pose with fixed assumed focal length, plate dimensions and principal point at image center."
+        ]
+      },
+      "fit": {
+        "parameters": {
+          "width_scale": 472.0,
+          "x": -657.4576142093425,
+          "y": 3215.6129162937295,
+          "z": 60.03105837412529,
+          "roll": -0.41825729562265324,
+          "pitch": 0.5111726424690912,
+          "yaw": -2.4362950889790724
+        },
+        "bounds": {
+          "width_scale": {
+            "initial": 472.0,
+            "lower": 472.0,
+            "upper": 472.0,
+            "prior_sigma": null
+          },
+          "x": {
+            "initial": -322.8647616245367,
+            "lower": -922.8647616245366,
+            "upper": 277.1352383754633,
+            "prior_sigma": null
+          },
+          "y": {
+            "initial": 2527.7004208676804,
+            "lower": 1427.7004208676804,
+            "upper": 3627.7004208676804,
+            "prior_sigma": null
+          },
+          "z": {
+            "initial": -69.56730117480151,
+            "lower": -669.5673011748015,
+            "upper": 530.4326988251985,
+            "prior_sigma": null
+          },
+          "roll": {
+            "initial": 0.09381443826552305,
+            "lower": -0.706185561734477,
+            "upper": 0.8938144382655231,
+            "prior_sigma": null
+          },
+          "pitch": {
+            "initial": 0.41924256429346163,
+            "lower": -0.3807574357065384,
+            "upper": 1.2192425642934617,
+            "prior_sigma": null
+          },
+          "yaw": {
+            "initial": -1.8925843143454113,
+            "lower": -2.692584314345411,
+            "upper": -1.0925843143454113,
+            "prior_sigma": null
+          }
+        },
+        "starts": [
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": -322.8647616245367,
+              "y": 2527.7004208676804,
+              "z": -69.56730117480151,
+              "roll": 0.09381443826552305,
+              "pitch": 0.41924256429346163,
+              "yaw": -1.8925843143454113
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": -657.4569755759009,
+              "y": 3215.6121254938207,
+              "z": 60.030902613434975,
+              "roll": -0.4182561475217519,
+              "pitch": 0.5111726251353065,
+              "yaw": -2.436294919711114
+            },
+            "cost": 2.3030393719887288,
+            "success": true,
+            "evaluations": 18,
+            "message": "`ftol` termination condition is satisfied."
+          },
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": -295.4402244466379,
+              "y": 2356.1030433379988,
+              "z": -2.0266935522203653,
+              "roll": 0.2066822042324687,
+              "pitch": 0.18511834165500124,
+              "yaw": -2.0488458551688895
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": -657.4575025220701,
+              "y": 3215.612793481454,
+              "z": 60.03103653572748,
+              "roll": -0.4182570926389278,
+              "pitch": 0.5111726394453223,
+              "yaw": -2.436295074649504
+            },
+            "cost": 2.3030393717676416,
+            "success": true,
+            "evaluations": 20,
+            "message": "`ftol` termination condition is satisfied."
+          },
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": -311.359125339481,
+              "y": 2475.5203931309893,
+              "z": -71.0794053501875,
+              "roll": -0.00855083304330656,
+              "pitch": 0.5247703212770011,
+              "yaw": -1.7992492820939374
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": -657.4576142093425,
+              "y": 3215.6129162937295,
+              "z": 60.03105837412529,
+              "roll": -0.41825729562265324,
+              "pitch": 0.5111726424690912,
+              "yaw": -2.4362950889790724
+            },
+            "cost": 2.3030393717542283,
+            "success": true,
+            "evaluations": 16,
+            "message": "Both `ftol` and `xtol` termination conditions are satisfied."
+          },
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": -316.92199884402726,
+              "y": 2713.695220017406,
+              "z": -27.49146037211741,
+              "roll": -0.009300657280465544,
+              "pitch": 0.4634926583833615,
+              "yaw": -2.007650226444891
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": -657.4574855428848,
+              "y": 3215.6127761112516,
+              "z": 60.03103357537105,
+              "roll": -0.41825706150771985,
+              "pitch": 0.51117263843775,
+              "yaw": -2.436295075073707
+            },
+            "cost": 2.303039371770919,
+            "success": true,
+            "evaluations": 16,
+            "message": "`ftol` termination condition is satisfied."
+          },
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": -243.80423450688215,
+              "y": 2519.4626455549487,
+              "z": -86.20491389387496,
+              "roll": 0.01210289293705008,
+              "pitch": 0.5659475249343453,
+              "yaw": -1.9111278521936677
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": -657.4560727513251,
+              "y": 3215.610934378387,
+              "z": 60.03065728283669,
+              "roll": -0.4182545350418968,
+              "pitch": 0.5111726120125967,
+              "yaw": -2.436294577616492
+            },
+            "cost": 2.303039372949544,
+            "success": true,
+            "evaluations": 16,
+            "message": "`ftol` termination condition is satisfied."
+          }
+        ],
+        "scale": {
+          "parameter": "width_scale",
+          "kind": "assumed",
+          "note": "Proxy dimensions are assumptions in mm."
+        },
+        "success": true,
+        "rank": 6,
+        "unknowns": 6,
+        "jacobian_singular_values": [
+          957.048549866865,
+          685.0674130638167,
+          147.424939575186,
+          94.97602742282253,
+          31.534624935855504,
+          15.53206986950536
+        ],
+        "near_best_start_spread": {
+          "x": 0.0015414580174137882,
+          "y": 0.001981915342639695,
+          "z": 0.0004010912885945572,
+          "roll": 2.760580756433484e-06,
+          "pitch": 3.045649454858079e-08,
+          "yaw": 5.113625802799504e-07
+        },
+        "active_limits": [],
+        "warnings": [
+          "Image-space error does not establish physical accuracy or hidden geometry.",
+          "The model frame, scale and pose gauge must be fixed by constraints or measured camera metadata.",
+          "Absolute metric scale is assumed."
+        ],
+        "low_confidence": [],
+        "metrics": {
+          "score": 0.000952615546727666,
+          "coverage": 1.0,
+          "missing_samples": 0,
+          "samples": 4,
+          "rmse_px": {
+            "point": 1.077761460727781,
+            "image:input001": 1.077761460727781,
+            "instance:input001/far_left": 1.077761460727781,
+            "feature:back_top_left": 1.211726435365591,
+            "feature:back_top_right": 0.8520401173715486,
+            "feature:back_bottom_left": 1.277092046141871,
+            "feature:back_bottom_right": 0.9061245250114167
+          },
+          "residuals": [
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "component": "BackrestProxy",
+              "feature": "back_top_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  224.0,
+                  177.0
+                ]
+              ],
+              "confidence": 1.0,
+              "visibility": "visible",
+              "source": "vision_model",
+              "note": "Independently inspection-picked from original JPEG pixel grid.",
+              "projected": [
+                [
+                  224.08774447738162,
+                  175.79145465089107
+                ]
+              ],
+              "curve": [
+                [
+                  224.08774447738162,
+                  175.79145465089107
+                ]
+              ],
+              "errors_px": [
+                1.211726435365591
+              ],
+              "rmse_px": 1.211726435365591
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "component": "BackrestProxy",
+              "feature": "back_top_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  125.0,
+                  213.0
+                ]
+              ],
+              "confidence": 1.0,
+              "visibility": "visible",
+              "source": "vision_model",
+              "note": "Independently inspection-picked from original JPEG pixel grid.",
+              "projected": [
+                [
+                  124.93732634109818,
+                  213.8497319424915
+                ]
+              ],
+              "curve": [
+                [
+                  124.93732634109818,
+                  213.8497319424915
+                ]
+              ],
+              "errors_px": [
+                0.8520401173715486
+              ],
+              "rmse_px": 0.8520401173715486
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "component": "BackrestProxy",
+              "feature": "back_bottom_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  231.0,
+                  204.0
+                ]
+              ],
+              "confidence": 1.0,
+              "visibility": "visible",
+              "source": "vision_model",
+              "note": "Independently inspection-picked from original JPEG pixel grid.",
+              "projected": [
+                [
+                  230.854868496653,
+                  205.26881871875185
+                ]
+              ],
+              "curve": [
+                [
+                  230.854868496653,
+                  205.26881871875185
+                ]
+              ],
+              "errors_px": [
+                1.277092046141871
+              ],
+              "rmse_px": 1.277092046141871
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "component": "BackrestProxy",
+              "feature": "back_bottom_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  135.0,
+                  246.0
+                ]
+              ],
+              "confidence": 1.0,
+              "visibility": "visible",
+              "source": "vision_model",
+              "note": "Independently inspection-picked from original JPEG pixel grid.",
+              "projected": [
+                [
+                  135.11472450813812,
+                  245.10116745605222
+                ]
+              ],
+              "curve": [
+                [
+                  135.11472450813812,
+                  245.10116745605222
+                ]
+              ],
+              "errors_px": [
+                0.9061245250114167
+              ],
+              "rmse_px": 0.9061245250114167
+            }
+          ]
+        }
+      }
+    },
+    "far_right": {
+      "scene": {
+        "version": 1,
+        "cameras": {
+          "input001": {
+            "projection": "perspective",
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "yaw": 0.0,
+            "elevation": 0.0,
+            "roll": 0.0,
+            "focal": 704.0,
+            "center": null
+          }
+        },
+        "instances": [
+          {
+            "id": "far_right",
+            "image": "input001",
+            "pose": {
+              "translation": [
+                "x",
+                "y",
+                "z"
+              ],
+              "angles": [
+                "roll",
+                "pitch",
+                "yaw"
+              ]
+            },
+            "roi": null,
+            "description": "",
+            "visibility": "",
+            "visible_mask": null
+          }
+        ],
+        "parameters": {
+          "x": {
+            "initial": 396.8141946081898,
+            "lower": -203.18580539181022,
+            "upper": 996.8141946081898,
+            "prior_sigma": null
+          },
+          "y": {
+            "initial": 3086.9838975865964,
+            "lower": 1986.9838975865964,
+            "upper": 4186.983897586597,
+            "prior_sigma": null
+          },
+          "z": {
+            "initial": 29.471246864901673,
+            "lower": -570.5287531350983,
+            "upper": 629.4712468649017,
+            "prior_sigma": null
+          },
+          "roll": {
+            "initial": -0.19875850292896047,
+            "lower": -0.9987585029289605,
+            "upper": 0.6012414970710396,
+            "prior_sigma": null
+          },
+          "pitch": {
+            "initial": -0.31618817090261175,
+            "lower": -1.1161881709026118,
+            "upper": 0.4838118290973883,
+            "prior_sigma": null
+          },
+          "yaw": {
+            "initial": 3.055391013546107,
+            "lower": 2.255391013546107,
+            "upper": 3.8553910135461074,
+            "prior_sigma": null
+          }
+        },
+        "starts": [],
+        "assumptions": [
+          "Camera-relative panel pose with fixed assumed focal length, plate dimensions and principal point at image center."
+        ]
+      },
+      "fit": {
+        "parameters": {
+          "width_scale": 472.0,
+          "x": 448.32246582681137,
+          "y": 2805.013146399223,
+          "z": 6.7543650060037,
+          "roll": -0.06319161476050275,
+          "pitch": -0.28054319458324,
+          "yaw": 3.30736014180209
+        },
+        "bounds": {
+          "width_scale": {
+            "initial": 472.0,
+            "lower": 472.0,
+            "upper": 472.0,
+            "prior_sigma": null
+          },
+          "x": {
+            "initial": 396.8141946081898,
+            "lower": -203.18580539181022,
+            "upper": 996.8141946081898,
+            "prior_sigma": null
+          },
+          "y": {
+            "initial": 3086.9838975865964,
+            "lower": 1986.9838975865964,
+            "upper": 4186.983897586597,
+            "prior_sigma": null
+          },
+          "z": {
+            "initial": 29.471246864901673,
+            "lower": -570.5287531350983,
+            "upper": 629.4712468649017,
+            "prior_sigma": null
+          },
+          "roll": {
+            "initial": -0.19875850292896047,
+            "lower": -0.9987585029289605,
+            "upper": 0.6012414970710396,
+            "prior_sigma": null
+          },
+          "pitch": {
+            "initial": -0.31618817090261175,
+            "lower": -1.1161881709026118,
+            "upper": 0.4838118290973883,
+            "prior_sigma": null
+          },
+          "yaw": {
+            "initial": 3.055391013546107,
+            "lower": 2.255391013546107,
+            "upper": 3.8553910135461074,
+            "prior_sigma": null
+          }
+        },
+        "starts": [
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": 396.8141946081898,
+              "y": 3086.9838975865964,
+              "z": 29.471246864901673,
+              "roll": -0.19875850292896047,
+              "pitch": -0.31618817090261175,
+              "yaw": 3.055391013546107
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": 448.32245376543875,
+              "y": 2805.013179920758,
+              "z": 6.754367279864234,
+              "roll": -0.06319163376149932,
+              "pitch": -0.28054320232897295,
+              "yaw": 3.3073601174591194
+            },
+            "cost": 0.23930653786110945,
+            "success": true,
+            "evaluations": 12,
+            "message": "`ftol` termination condition is satisfied."
+          },
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": 424.2387317860886,
+              "y": 2915.3865200569144,
+              "z": 97.01185448748282,
+              "roll": -0.08589073696201481,
+              "pitch": -0.5503123935410721,
+              "yaw": 2.899129472722629
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": 373.4446665722023,
+              "y": 3279.6455173279546,
+              "z": 40.64092924747043,
+              "roll": -0.4488467675722248,
+              "pitch": -0.42314363883751543,
+              "yaw": 2.741289484885109
+            },
+            "cost": 0.49940447006312993,
+            "success": true,
+            "evaluations": 31,
+            "message": "`ftol` termination condition is satisfied."
+          },
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": 408.31983089324547,
+              "y": 3034.8038698499054,
+              "z": 27.95914268951568,
+              "roll": -0.3011237742377901,
+              "pitch": -0.2106604139190723,
+              "yaw": 3.1487260457975808
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": 448.3224608808643,
+              "y": 2805.013199044766,
+              "z": 6.754319736458922,
+              "roll": -0.06319175910468607,
+              "pitch": -0.28054317060585976,
+              "yaw": 3.3073602031324443
+            },
+            "cost": 0.23930653786246037,
+            "success": true,
+            "evaluations": 15,
+            "message": "`ftol` termination condition is satisfied."
+          },
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": 402.7569573886992,
+              "y": 3272.978696736322,
+              "z": 71.54708766758577,
+              "roll": -0.30187359847494905,
+              "pitch": -0.27193807681271187,
+              "yaw": 2.940325101446627
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": 448.32242190962404,
+              "y": 2805.0133019378336,
+              "z": 6.754379325003884,
+              "roll": -0.06319169235541719,
+              "pitch": -0.28054322533757625,
+              "yaw": 3.307360044627018
+            },
+            "cost": 0.23930653786432288,
+            "success": true,
+            "evaluations": 23,
+            "message": "`ftol` termination condition is satisfied."
+          },
+          {
+            "start": {
+              "width_scale": 472.0,
+              "x": 475.8747217258443,
+              "y": 3078.746122273865,
+              "z": 12.833634145828224,
+              "roll": -0.28047004825743344,
+              "pitch": -0.1694832102617281,
+              "yaw": 3.0368474756978507
+            },
+            "finish": {
+              "width_scale": 472.0,
+              "x": 448.32246582681137,
+              "y": 2805.013146399223,
+              "z": 6.7543650060037,
+              "roll": -0.06319161476050275,
+              "pitch": -0.28054319458324,
+              "yaw": 3.30736014180209
+            },
+            "cost": 0.23930653786039002,
+            "success": true,
+            "evaluations": 12,
+            "message": "`ftol` termination condition is satisfied."
+          }
+        ],
+        "scale": {
+          "parameter": "width_scale",
+          "kind": "assumed",
+          "note": "Proxy dimensions are assumptions in mm."
+        },
+        "success": true,
+        "rank": 6,
+        "unknowns": 6,
+        "jacobian_singular_values": [
+          887.2874209862262,
+          709.5882909127569,
+          153.6891692975604,
+          76.20765416342194,
+          15.879546220348317,
+          14.404603449113637
+        ],
+        "near_best_start_spread": {
+          "x": 4.3917187326769636e-05,
+          "y": 0.0001555386106701917,
+          "z": 5.958854496235233e-05,
+          "roll": 1.4434418331432664e-07,
+          "pitch": 5.473171649228448e-08,
+          "yaw": 1.5850542611772767e-07
+        },
+        "active_limits": [],
+        "warnings": [
+          "Image-space error does not establish physical accuracy or hidden geometry.",
+          "The model frame, scale and pose gauge must be fixed by constraints or measured camera metadata.",
+          "Absolute metric scale is assumed."
+        ],
+        "low_confidence": [],
+        "metrics": {
+          "score": 0.0003058273835962067,
+          "coverage": 1.0,
+          "missing_samples": 0,
+          "samples": 4,
+          "rmse_px": {
+            "point": 0.34600418690146767,
+            "image:input001": 0.34600418690146767,
+            "instance:input001/far_right": 0.34600418690146767,
+            "feature:back_top_left": 0.29794994701316607,
+            "feature:back_top_right": 0.3620426656807283,
+            "feature:back_bottom_left": 0.3298508347546516,
+            "feature:back_bottom_right": 0.3875886395738225
+          },
+          "residuals": [
+            {
+              "image": "input001",
+              "instance": "far_right",
+              "component": "BackrestProxy",
+              "feature": "back_top_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  603.0,
+                  220.0
+                ]
+              ],
+              "confidence": 1.0,
+              "visibility": "visible",
+              "source": "vision_model",
+              "note": "Independently inspection-picked from original JPEG pixel grid.",
+              "projected": [
+                [
+                  602.775338700601,
+                  220.19570761732106
+                ]
+              ],
+              "curve": [
+                [
+                  602.775338700601,
+                  220.19570761732106
+                ]
+              ],
+              "errors_px": [
+                0.29794994701316607
+              ],
+              "rmse_px": 0.29794994701316607
+            },
+            {
+              "image": "input001",
+              "instance": "far_right",
+              "component": "BackrestProxy",
+              "feature": "back_top_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  502.0,
+                  185.0
+                ]
+              ],
+              "confidence": 1.0,
+              "visibility": "visible",
+              "source": "vision_model",
+              "note": "Independently inspection-picked from original JPEG pixel grid.",
+              "projected": [
+                [
+                  502.33250596667904,
+                  184.8567705550662
+                ]
+              ],
+              "curve": [
+                [
+                  502.33250596667904,
+                  184.8567705550662
+                ]
+              ],
+              "errors_px": [
+                0.3620426656807283
+              ],
+              "rmse_px": 0.3620426656807283
+            },
+            {
+              "image": "input001",
+              "instance": "far_right",
+              "component": "BackrestProxy",
+              "feature": "back_bottom_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  594.0,
+                  249.0
+                ]
+              ],
+              "confidence": 1.0,
+              "visibility": "visible",
+              "source": "vision_model",
+              "note": "Independently inspection-picked from original JPEG pixel grid.",
+              "projected": [
+                [
+                  594.2383691257497,
+                  248.77200497137514
+                ]
+              ],
+              "curve": [
+                [
+                  594.2383691257497,
+                  248.77200497137514
+                ]
+              ],
+              "errors_px": [
+                0.3298508347546516
+              ],
+              "rmse_px": 0.3298508347546516
+            },
+            {
+              "image": "input001",
+              "instance": "far_right",
+              "component": "BackrestProxy",
+              "feature": "back_bottom_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  494.0,
+                  214.0
+                ]
+              ],
+              "confidence": 1.0,
+              "visibility": "visible",
+              "source": "vision_model",
+              "note": "Independently inspection-picked from original JPEG pixel grid.",
+              "projected": [
+                [
+                  493.6540013202263,
+                  214.17467073916816
+                ]
+              ],
+              "curve": [
+                [
+                  493.6540013202263,
+                  214.17467073916816
+                ]
+              ],
+              "errors_px": [
+                0.3875886395738225
+              ],
+              "rmse_px": 0.3875886395738225
+            }
+          ]
+        }
+      }
+    }
+  }
+}

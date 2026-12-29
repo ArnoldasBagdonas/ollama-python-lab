@@ -5,67 +5,129 @@
     "backend": "ROCm",
     "baseline_version": "0.40.26"
   },
-  "context": {
-    "qwen4:35b-a3b-q4_K_M": 262144,
-    "muse-glimmer-1.5:30b": 32768,
-    "qwen3.6:35b": 262144,
-    "qwen3.8:27b-q4_K_M": 262144,
-    "gemma4:31b-it-q4_K_M": 262144,
-    "gpt-oss:20b": 131072,
-    "qwen3.6:35b-a3b-q8_0": 262144,
-    "qwen3.6:35b-a3b-mtp-q8_0": 262144,
-    "qwen3-next:80b-a3b-instruct-q4_K_M": 262144,
-    "inkling-2-mini:26b-a5b-iq4_NL": 1048576,
-    "molmoweb2:9b": 262144,
-    "qwen3.6:35b-a3b-coding": 262144,
-    "flint-1.1:40b-a2b-q4_K_M": 262144,
-    "glm-4.7-flash:q4_K_M": 202752,
-    "qwen3.8:27b-q8_0": 262144,
-    "deepseek-r1:32b": 131072,
-    "deepseek-r1:32b-qwen-distill-q8_0": 131072,
-    "qwq:32b": 40960,
-    "ornith-1.5:35b": 262144,
-    "gemma4:31b-it-q8_0": 262144,
-    "gemma4:26b-a4b-it-qat": 262144,
-    "nemotron-3.5-lightning:30b": 1048576,
-    "gemma4:26b-a4b-it-q8_0": 262144,
-    "translategemma:27b-it-q4_K_M": 131072,
-    "translategemma:27b-it-q8_0": 131072,
-    "translategemma:12b-it-bf16": 131072,
-    "translategemma:12b-it-q8_0": 131072,
-    "translategemma:12b-it-q4_K_M": 131072,
-    "qwen3-vl:8b-instruct-q4_K_M": 8192
+  "execution_defaults": {
+    "request_timeout_seconds": 300,
+    "run_timeout_seconds": 3600
   },
-  "max_context": {
-    "qwen4:35b-a3b-q4_K_M": 1048576,
-    "muse-glimmer-1.5:30b": 1048576,
-    "qwen3.6:35b": 262144,
-    "qwen3.8:27b-q4_K_M": 262144,
-    "gemma4:31b-it-q4_K_M": 262144,
-    "gpt-oss:20b": 131072,
-    "qwen3.6:35b-a3b-q8_0": 262144,
-    "qwen3.6:35b-a3b-mtp-q8_0": 262144,
-    "qwen3-next:80b-a3b-instruct-q4_K_M": 262144,
-    "inkling-2-mini:26b-a5b-iq4_NL": 1048576,
-    "molmoweb2:9b": 262144,
-    "qwen3.6:35b-a3b-coding": 262144,
-    "flint-1.1:40b-a2b-q4_K_M": 262144,
-    "glm-4.7-flash:q4_K_M": 202752,
-    "qwen3.8:27b-q8_0": 262144,
-    "deepseek-r1:32b": 131072,
-    "deepseek-r1:32b-qwen-distill-q8_0": 131072,
-    "qwq:32b": 40960,
-    "ornith-1.5:35b": 262144,
-    "gemma4:31b-it-q8_0": 262144,
-    "gemma4:26b-a4b-it-qat": 262144,
-    "nemotron-3.5-lightning:30b": 1048576,
-    "gemma4:26b-a4b-it-q8_0": 262144,
-    "translategemma:27b-it-q4_K_M": 131072,
-    "translategemma:27b-it-q8_0": 131072,
-    "translategemma:12b-it-bf16": 131072,
-    "translategemma:12b-it-q8_0": 131072,
-    "translategemma:12b-it-q4_K_M": 131072,
-    "qwen3-vl:8b-instruct-q4_K_M": 262144
+  "model_settings": {
+    "qwen4:35b-a3b-q4_K_M": {
+      "context": 262144,
+      "max_context": 1048576,
+      "request_timeout_seconds": 420
+    },
+    "muse-glimmer-1.5:30b": {
+      "context": 32768,
+      "max_context": 1048576,
+      "request_timeout_seconds": 420
+    },
+    "qwen3.6:35b": {
+      "context": 262144,
+      "max_context": 262144
+    },
+    "qwen3.8:27b-q4_K_M": {
+      "context": 262144,
+      "max_context": 262144
+    },
+    "gemma4:31b-it-q4_K_M": {
+      "context": 262144,
+      "max_context": 262144
+    },
+    "gpt-oss:20b": {
+      "context": 131072,
+      "max_context": 131072
+    },
+    "qwen3.6:35b-a3b-q8_0": {
+      "context": 262144,
+      "max_context": 262144
+    },
+    "qwen3.6:35b-a3b-mtp-q8_0": {
+      "context": 262144,
+      "max_context": 262144
+    },
+    "qwen3-next:80b-a3b-instruct-q4_K_M": {
+      "context": 262144,
+      "max_context": 262144
+    },
+    "inkling-2-mini:26b-a5b-iq4_NL": {
+      "context": 1048576,
+      "max_context": 1048576
+    },
+    "molmoweb2:9b": {
+      "context": 262144,
+      "max_context": 262144
+    },
+    "qwen3.6:35b-a3b-coding": {
+      "context": 262144,
+      "max_context": 262144
+    },
+    "flint-1.1:40b-a2b-q4_K_M": {
+      "context": 262144,
+      "max_context": 262144
+    },
+    "glm-4.7-flash:q4_K_M": {
+      "context": 202752,
+      "max_context": 202752
+    },
+    "qwen3.8:27b-q8_0": {
+      "context": 262144,
+      "max_context": 262144
+    },
+    "deepseek-r1:32b": {
+      "context": 131072,
+      "max_context": 131072
+    },
+    "deepseek-r1:32b-qwen-distill-q8_0": {
+      "context": 131072,
+      "max_context": 131072
+    },
+    "qwq:32b": {
+      "context": 40960,
+      "max_context": 40960
+    },
+    "ornith-1.5:35b": {
+      "context": 262144,
+      "max_context": 262144
+    },
+    "gemma4:31b-it-q8_0": {
+      "context": 262144,
+      "max_context": 262144
+    },
+    "gemma4:26b-a4b-it-qat": {
+      "context": 262144,
+      "max_context": 262144
+    },
+    "nemotron-3.5-lightning:30b": {
+      "context": 1048576,
+      "max_context": 1048576
+    },
+    "gemma4:26b-a4b-it-q8_0": {
+      "context": 262144,
+      "max_context": 262144
+    },
+    "translategemma:27b-it-q4_K_M": {
+      "context": 131072,
+      "max_context": 131072
+    },
+    "translategemma:27b-it-q8_0": {
+      "context": 131072,
+      "max_context": 131072
+    },
+    "translategemma:12b-it-bf16": {
+      "context": 131072,
+      "max_context": 131072
+    },
+    "translategemma:12b-it-q8_0": {
+      "context": 131072,
+      "max_context": 131072
+    },
+    "translategemma:12b-it-q4_K_M": {
+      "context": 131072,
+      "max_context": 131072
+    },
+    "qwen3-vl:8b-instruct-q4_K_M": {
+      "context": 8192,
+      "max_context": 262144
+    }
   },
   "model_descriptions": {
     "qwen4:35b-a3b-q4_K_M": "Primary. Advanced general intelligence, programming, and agents. 37 GB download.",

@@ -2,13 +2,13 @@
 
 Chat with an AI model running on your computer, ask an agent to help with project files, or work on a design in KiCad or FreeCAD. You can also build automations with n8n. The lab sets up the apps and command-line tools in a VS Code devcontainer, a workspace with its own tools and settings.
 
-**Use VS Code’s integrated terminal for every command in this Quick Start.** Put your project files in the repository’s `workspace/` folder. Changes you save in that folder also appear on your computer.
+Put your project files in the repository’s `workspace/` folder. Changes you save in that folder also appear on your computer.
 
 ## Quick Start
 
 **Before you begin**, install Git, GNU Make, desktop VS Code with the **Dev Containers** extension, and Docker. On Windows, use Docker Desktop with WSL2 in Linux-container mode. On Linux, use Docker Engine with Docker Compose. Start Docker before opening the lab.
 
-**Memory.** Plan for at least 64 GiB of RAM to use the default GPU model with its current settings. If you have less memory, try a smaller model or lower its `context` in [models.gpu.json](model-config/models.gpu.json).
+**Memory.** Plan for at least 64 GiB of RAM to use the default GPU model with its current settings. If you have less memory, try a smaller model or lower its `model_settings.<tag>.context` in [models.gpu.json](model-config/models.gpu.json).
 
 ### 1. Open the devcontainer
 
@@ -18,7 +18,7 @@ In VS Code, open the Command Palette, choose **Git: Clone**, and paste this addr
 https://github.com/ArnoldasBagdonas/ollama-python-lab.git
 ```
 
-Open the cloned folder when prompted. Choose **Terminal → New Terminal** and run the launcher.
+Open the cloned folder when prompted. Run the launcher from the checkout in a host terminal, including VS Code’s integrated terminal before the container opens. The launcher uses the Node.js runtime bundled with desktop VS Code and finds standard installations even when `code` is absent from `PATH`.
 
 ```sh
 make devcontainer
@@ -52,6 +52,8 @@ make gpu MODEL=qwen3.6:35b
 make npu MODEL=qwen3.5:9b
 ```
 
+In the GPU catalog, each `model_settings` entry keeps the configured `context` and `max_context` together. The catalog also sets per-request and per-run deadlines for the 3D benchmark. See the [benchmark timeout settings](docs/views3d.md#benchmark-deadlines).
+
 To change your regular startup choice, install the model, move it to the top of the matching list in the JSON file, and run the command again. Rerun `make gpu` before starting a new terminal agent session so it picks up the model you selected.
 
 ## Choose a tool
@@ -79,6 +81,17 @@ Run `make screen` to see the sandbox desktop. Use `make screen APP=kicad` or `ma
 To work from photos, provide several views and a measured dimension for scale. On the supported NPU profile, select **sandbox** and ask which installed NPU model fits the task. The agent can use `npu_models` to check the available tasks and `npu_inspect_reference` to inspect a local drawing or image. Manage model installation and loading with `make npu` in the VS Code devcontainer terminal.
 
 Try the [kitchen CAD benchmark](workspace/ikea_kitchen_cad_benchmark/README.md) to turn dimensioned drawings into an editable kitchen model and check the result against the drawings.
+
+## Reconstruct 3D designs from photos
+
+In Open WebUI, select **Machine → 3d_from_views**, attach the images, and use **/3d_from_views**. Provide one photo showing matching objects from different angles or several photos of the same design. Supply a known measurement, or specify an assumed scale. The tools fit one shared design and export an editable FreeCAD file, STEP, STL, renders and a replay ZIP.
+
+See the [3D reconstruction guide](docs/views3d.md) for Native tool calling, CLI commands, validation and local benchmarks.
+See the [views3d benchmark report](packages/views3d/BENCHMARK_REPORT.md) for visual comparisons, CAD downloads, execution times and the accelerator comparison. The [package guide](packages/views3d/README.md) describes the implementation and the proposed n8n example.
+
+## Repository layout
+
+See the [repository map](docs/repository-structure.md) for the purpose of each top-level directory, the devcontainer services, and the workspace examples.
 
 ## More help
 

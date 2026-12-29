@@ -1,0 +1,1102 @@
+{
+  "status": "success",
+  "final": [
+    {
+      "instanceId": "far_left",
+      "imageId": "input001",
+      "roi": [
+        90,
+        143,
+        391,
+        442
+      ],
+      "observations": [],
+      "rejected": [
+        {
+          "image": "input001",
+          "instance": "far_left",
+          "source": "vision_model",
+          "component": "LowerFrameProxy",
+          "feature": "foot_front_left",
+          "kind": "point",
+          "pixels": [
+            [
+              181.805,
+              400.439
+            ]
+          ],
+          "decision": "reject",
+          "reason": "The cyan dot in Image 1 is placed on a colorful object (a small toy or marker) lying on the floor, not on the physical contact point of the chair leg with the floor. The actual foot is further back and to the right."
+        },
+        {
+          "image": "input001",
+          "instance": "far_left",
+          "source": "vision_model",
+          "component": "LowerFrameProxy",
+          "feature": "foot_rear_right",
+          "kind": "point",
+          "pixels": [
+            [
+              182.40699999999998,
+              396.851
+            ]
+          ],
+          "decision": "reject",
+          "reason": "The lime dot in Image 1 is placed on the floor, but it does not correspond to the contact point of any chair leg. The rear right foot is occluded by the table and cannot be identified."
+        },
+        {
+          "image": "input001",
+          "instance": "far_left",
+          "source": "vision_model",
+          "component": "LowerFrameProxy",
+          "feature": "leg_front_left",
+          "kind": "curve",
+          "pixels": [
+            [
+              169.765,
+              385.19
+            ],
+            [
+              181.805,
+              400.439
+            ]
+          ],
+          "visibility": "partial",
+          "decision": "reject",
+          "reason": "The orange line in Image 1 traces a colorful object on the floor, not the chair leg. The actual front left leg is visible but was not marked."
+        },
+        {
+          "image": "input001",
+          "instance": "far_left",
+          "source": "vision_model",
+          "component": "LowerFrameProxy",
+          "feature": "leg_rear_right",
+          "kind": "curve",
+          "pixels": [
+            [
+              179.397,
+              383.39599999999996
+            ],
+            [
+              182.40699999999998,
+              396.851
+            ]
+          ],
+          "visibility": "partial",
+          "decision": "reject",
+          "reason": "The red line in Image 1 is placed on the floor and does not trace any part of the chair. The rear right leg is occluded by the table."
+        }
+      ],
+      "outcome": "Fallback"
+    },
+    {
+      "instanceId": "far_right",
+      "imageId": "input001",
+      "roi": [
+        350,
+        146,
+        643,
+        481
+      ],
+      "observations": [],
+      "rejected": [],
+      "outcome": "Fallback"
+    },
+    {
+      "instanceId": "near_left",
+      "imageId": "input001",
+      "roi": [
+        0,
+        301,
+        433,
+        737
+      ],
+      "observations": [
+        {
+          "image": "input001",
+          "instance": "near_left",
+          "source": "vision_model",
+          "component": "LowerFrameProxy",
+          "feature": "foot_front_right",
+          "kind": "point",
+          "pixels": [
+            [
+              373.679,
+              583.9639999999999
+            ]
+          ]
+        },
+        {
+          "image": "input001",
+          "instance": "near_left",
+          "source": "vision_model",
+          "component": "LowerFrameProxy",
+          "feature": "leg_front_right",
+          "kind": "curve",
+          "pixels": [
+            [
+              367.617,
+              570.012
+            ],
+            [
+              378.009,
+              595.3
+            ]
+          ],
+          "visibility": "partial"
+        }
+      ],
+      "rejected": [
+        {
+          "image": "input001",
+          "instance": "near_left",
+          "source": "vision_model",
+          "component": "LowerFrameProxy",
+          "feature": "foot_front_left",
+          "kind": "point",
+          "pixels": [
+            [
+              224.294,
+              680.3199999999999
+            ]
+          ],
+          "decision": "reject",
+          "reason": "The cyan dot is placed on the floor near the front right leg, not at the contact point of the front left foot."
+        },
+        {
+          "image": "input001",
+          "instance": "near_left",
+          "source": "vision_model",
+          "component": "LowerFrameProxy",
+          "feature": "foot_rear_left",
+          "kind": "point",
+          "pixels": [
+            [
+              119.075,
+              693.836
+            ]
+          ],
+          "decision": "reject",
+          "reason": "The magenta dot is placed on the floor far to the left, not at the contact point of the rear left foot."
+        },
+        {
+          "image": "input001",
+          "instance": "near_left",
+          "source": "vision_model",
+          "component": "LowerFrameProxy",
+          "feature": "foot_rear_right",
+          "kind": "point",
+          "pixels": [
+            [
+              295.739,
+              699.504
+            ]
+          ],
+          "decision": "reject",
+          "reason": "The lime dot is placed on the floor near the front right leg, not at the contact point of the rear right foot."
+        },
+        {
+          "image": "input001",
+          "instance": "near_left",
+          "source": "vision_model",
+          "component": "LowerFrameProxy",
+          "feature": "leg_front_left",
+          "kind": "curve",
+          "pixels": [
+            [
+              219.531,
+              666.3679999999999
+            ],
+            [
+              229.057,
+              687.296
+            ]
+          ],
+          "visibility": "partial",
+          "decision": "reject",
+          "reason": "The orange line traces a part of the chair's side frame/bracing, not the vertical centerline of the front left leg leading to its foot."
+        },
+        {
+          "image": "input001",
+          "instance": "near_left",
+          "source": "vision_model",
+          "component": "LowerFrameProxy",
+          "feature": "leg_rear_left",
+          "kind": "curve",
+          "pixels": [
+            [
+              112.58,
+              677.704
+            ],
+            [
+              126.003,
+              706.48
+            ]
+          ],
+          "visibility": "partial",
+          "decision": "reject",
+          "reason": "The white line is placed on the floor, not tracing a chair leg."
+        },
+        {
+          "image": "input001",
+          "instance": "near_left",
+          "source": "vision_model",
+          "component": "LowerFrameProxy",
+          "feature": "leg_rear_right",
+          "kind": "curve",
+          "pixels": [
+            [
+              292.275,
+              682.5
+            ],
+            [
+              300.502,
+              705.608
+            ]
+          ],
+          "visibility": "partial",
+          "decision": "reject",
+          "reason": "The red line is placed on the floor, not tracing a chair leg."
+        }
+      ],
+      "outcome": "Accepted"
+    },
+    {
+      "instanceId": "near_right",
+      "imageId": "input001",
+      "roi": [
+        353,
+        316,
+        800,
+        735
+      ],
+      "observations": [
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "LowerFrameProxy",
+          "feature": "leg_front_left",
+          "kind": "curve",
+          "pixels": [
+            [
+              562.196,
+              675.0830000000001
+            ],
+            [
+              589.91,
+              617.261
+            ]
+          ],
+          "visibility": "partial"
+        },
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "LowerFrameProxy",
+          "feature": "foot_front_left",
+          "kind": "point",
+          "pixels": [
+            [
+              562.196,
+              675.0830000000001
+            ]
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "LowerFrameProxy",
+          "feature": "leg_rear_left",
+          "kind": "curve",
+          "pixels": [
+            [
+              417.815,
+              578.713
+            ],
+            [
+              434.801,
+              529.271
+            ]
+          ],
+          "visibility": "partial",
+          "decision": "reject",
+          "reason": "The white line is placed on the floor, not on a leg."
+        },
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "LowerFrameProxy",
+          "feature": "foot_rear_left",
+          "kind": "point",
+          "pixels": [
+            [
+              417.815,
+              578.713
+            ]
+          ],
+          "decision": "reject",
+          "reason": "The magenta dot is placed on the floor, not on a foot. The rear left leg of the chair is occluded by the front left leg and is not visible."
+        },
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "LowerFrameProxy",
+          "feature": "foot_front_right",
+          "kind": "point",
+          "pixels": [
+            [
+              661.4300000000001,
+              664.1890000000001
+            ]
+          ],
+          "decision": "reject",
+          "reason": "The blue dot is placed on the floor, not on a foot. The rear right leg of the chair is occluded by the front right leg and is not visible."
+        },
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "LowerFrameProxy",
+          "feature": "leg_front_right",
+          "kind": "curve",
+          "pixels": [
+            [
+              661.4300000000001,
+              664.1890000000001
+            ],
+            [
+              686.015,
+              611.8140000000001
+            ]
+          ],
+          "visibility": "partial",
+          "decision": "reject",
+          "reason": "The blue line is placed on the floor, not on a leg."
+        },
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "LowerFrameProxy",
+          "feature": "foot_rear_right",
+          "kind": "point",
+          "pixels": [
+            [
+              756.6410000000001,
+              658.742
+            ]
+          ],
+          "decision": "reject",
+          "reason": "The red dot is placed on the floor, not on a foot. The rear right leg of the chair is occluded by the front right leg and is not visible."
+        },
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "LowerFrameProxy",
+          "feature": "leg_rear_right",
+          "kind": "curve",
+          "pixels": [
+            [
+              756.6410000000001,
+              658.742
+            ],
+            [
+              739.2080000000001,
+              611.395
+            ]
+          ],
+          "visibility": "partial",
+          "decision": "reject",
+          "reason": "The red line is placed on the floor, not on a leg."
+        }
+      ],
+      "outcome": "Accepted"
+    }
+  ],
+  "rounds": [
+    [
+      [
+        {
+          "instanceId": "near_left",
+          "imageId": "input001",
+          "roi": [
+            0,
+            301,
+            433,
+            737
+          ],
+          "observations": [
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "foot_front_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  373.679,
+                  583.9639999999999
+                ]
+              ]
+            },
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "leg_front_right",
+              "kind": "curve",
+              "pixels": [
+                [
+                  367.617,
+                  570.012
+                ],
+                [
+                  378.009,
+                  595.3
+                ]
+              ],
+              "visibility": "partial"
+            }
+          ],
+          "rejected": [
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "foot_front_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  224.294,
+                  680.3199999999999
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The cyan dot is placed on the floor near the front right leg, not at the contact point of the front left foot."
+            },
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "foot_rear_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  119.075,
+                  693.836
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The magenta dot is placed on the floor far to the left, not at the contact point of the rear left foot."
+            },
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "foot_rear_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  295.739,
+                  699.504
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The lime dot is placed on the floor near the front right leg, not at the contact point of the rear right foot."
+            },
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "leg_front_left",
+              "kind": "curve",
+              "pixels": [
+                [
+                  219.531,
+                  666.3679999999999
+                ],
+                [
+                  229.057,
+                  687.296
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The orange line traces a part of the chair's side frame/bracing, not the vertical centerline of the front left leg leading to its foot."
+            },
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "leg_rear_left",
+              "kind": "curve",
+              "pixels": [
+                [
+                  112.58,
+                  677.704
+                ],
+                [
+                  126.003,
+                  706.48
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The white line is placed on the floor, not tracing a chair leg."
+            },
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "leg_rear_right",
+              "kind": "curve",
+              "pixels": [
+                [
+                  292.275,
+                  682.5
+                ],
+                [
+                  300.502,
+                  705.608
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The red line is placed on the floor, not tracing a chair leg."
+            }
+          ]
+        },
+        {
+          "instanceId": "near_right",
+          "imageId": "input001",
+          "roi": [
+            353,
+            316,
+            800,
+            735
+          ],
+          "observations": [
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "leg_front_left",
+              "kind": "curve",
+              "pixels": [
+                [
+                  562.196,
+                  675.0830000000001
+                ],
+                [
+                  589.91,
+                  617.261
+                ]
+              ],
+              "visibility": "partial"
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "foot_front_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  562.196,
+                  675.0830000000001
+                ]
+              ]
+            }
+          ],
+          "rejected": [
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "leg_rear_left",
+              "kind": "curve",
+              "pixels": [
+                [
+                  417.815,
+                  578.713
+                ],
+                [
+                  434.801,
+                  529.271
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The white line is placed on the floor, not on a leg."
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "foot_rear_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  417.815,
+                  578.713
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The magenta dot is placed on the floor, not on a foot. The rear left leg of the chair is occluded by the front left leg and is not visible."
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "foot_front_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  661.4300000000001,
+                  664.1890000000001
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The blue dot is placed on the floor, not on a foot. The rear right leg of the chair is occluded by the front right leg and is not visible."
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "leg_front_right",
+              "kind": "curve",
+              "pixels": [
+                [
+                  661.4300000000001,
+                  664.1890000000001
+                ],
+                [
+                  686.015,
+                  611.8140000000001
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The blue line is placed on the floor, not on a leg."
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "foot_rear_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  756.6410000000001,
+                  658.742
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The red dot is placed on the floor, not on a foot. The rear right leg of the chair is occluded by the front right leg and is not visible."
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "leg_rear_right",
+              "kind": "curve",
+              "pixels": [
+                [
+                  756.6410000000001,
+                  658.742
+                ],
+                [
+                  739.2080000000001,
+                  611.395
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The red line is placed on the floor, not on a leg."
+            }
+          ]
+        }
+      ],
+      [
+        {
+          "instanceId": "far_left",
+          "imageId": "input001",
+          "roi": [
+            90,
+            143,
+            391,
+            442
+          ],
+          "observations": [],
+          "rejected": [
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "foot_front_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  181.805,
+                  400.439
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The cyan dot in Image 1 is placed on a colorful object (a small toy or marker) lying on the floor, not on the physical contact point of the chair leg with the floor. The actual foot is further back and to the right."
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "foot_rear_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  182.40699999999998,
+                  396.851
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The lime dot in Image 1 is placed on the floor, but it does not correspond to the contact point of any chair leg. The rear right foot is occluded by the table and cannot be identified."
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "leg_front_left",
+              "kind": "curve",
+              "pixels": [
+                [
+                  169.765,
+                  385.19
+                ],
+                [
+                  181.805,
+                  400.439
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The orange line in Image 1 traces a colorful object on the floor, not the chair leg. The actual front left leg is visible but was not marked."
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "leg_rear_right",
+              "kind": "curve",
+              "pixels": [
+                [
+                  179.397,
+                  383.39599999999996
+                ],
+                [
+                  182.40699999999998,
+                  396.851
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The red line in Image 1 is placed on the floor and does not trace any part of the chair. The rear right leg is occluded by the table."
+            }
+          ]
+        },
+        {
+          "instanceId": "far_right",
+          "imageId": "input001",
+          "roi": [
+            350,
+            146,
+            643,
+            481
+          ],
+          "observations": [],
+          "rejected": [
+            {
+              "image": "input001",
+              "instance": "far_right",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "foot_front_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  526.679,
+                  346.33000000000004
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The cyan dot is placed on the armrest of the chair, not on a foot contacting the floor."
+            },
+            {
+              "image": "input001",
+              "instance": "far_right",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "foot_front_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  559.202,
+                  347.33500000000004
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The yellow dot is placed on the armrest of the chair, not on a foot contacting the floor."
+            },
+            {
+              "image": "input001",
+              "instance": "far_right",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "foot_rear_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  523.749,
+                  340.3
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The magenta dot is placed on the backrest of the chair, not on a foot contacting the floor."
+            },
+            {
+              "image": "input001",
+              "instance": "far_right",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "foot_rear_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  559.202,
+                  342.31
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The lime dot is placed on the backrest of the chair, not on a foot contacting the floor."
+            },
+            {
+              "image": "input001",
+              "instance": "far_right",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "leg_front_left",
+              "kind": "curve",
+              "pixels": [
+                [
+                  526.679,
+                  346.33000000000004
+                ],
+                [
+                  529.902,
+                  336.95
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The orange line traces the armrest and side frame of the chair, not a leg contacting the floor."
+            },
+            {
+              "image": "input001",
+              "instance": "far_right",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "leg_front_right",
+              "kind": "curve",
+              "pixels": [
+                [
+                  559.202,
+                  347.33500000000004
+                ],
+                [
+                  561.8389999999999,
+                  340.3
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The blue line traces the armrest and side frame of the chair, not a leg contacting the floor."
+            },
+            {
+              "image": "input001",
+              "instance": "far_right",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "leg_rear_left",
+              "kind": "curve",
+              "pixels": [
+                [
+                  523.749,
+                  340.3
+                ],
+                [
+                  526.093,
+                  334.94
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The white line is placed on the backrest of the chair, not tracing a leg."
+            },
+            {
+              "image": "input001",
+              "instance": "far_right",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "leg_rear_right",
+              "kind": "curve",
+              "pixels": [
+                [
+                  559.202,
+                  342.31
+                ],
+                [
+                  561.8389999999999,
+                  335.945
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The red line is placed on the backrest of the chair, not tracing a leg."
+            }
+          ]
+        }
+      ],
+      []
+    ],
+    [
+      [],
+      [],
+      [
+        {
+          "instanceId": "far_left",
+          "imageId": "input001",
+          "roi": [
+            90,
+            143,
+            391,
+            442
+          ],
+          "observations": [],
+          "rejected": [
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "foot_front_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  181.805,
+                  400.439
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The cyan dot in Image 1 is placed on a colorful object (a small toy or marker) lying on the floor, not on the physical contact point of the chair leg with the floor. The actual foot is further back and to the right."
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "foot_rear_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  182.40699999999998,
+                  396.851
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The lime dot in Image 1 is placed on the floor, but it does not correspond to the contact point of any chair leg. The rear right foot is occluded by the table and cannot be identified."
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "leg_front_left",
+              "kind": "curve",
+              "pixels": [
+                [
+                  169.765,
+                  385.19
+                ],
+                [
+                  181.805,
+                  400.439
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The orange line in Image 1 traces a colorful object on the floor, not the chair leg. The actual front left leg is visible but was not marked."
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "LowerFrameProxy",
+              "feature": "leg_rear_right",
+              "kind": "curve",
+              "pixels": [
+                [
+                  179.397,
+                  383.39599999999996
+                ],
+                [
+                  182.40699999999998,
+                  396.851
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The red line in Image 1 is placed on the floor and does not trace any part of the chair. The rear right leg is occluded by the table."
+            }
+          ]
+        },
+        {
+          "instanceId": "far_right",
+          "imageId": "input001",
+          "roi": [
+            350,
+            146,
+            643,
+            481
+          ],
+          "observations": [],
+          "rejected": []
+        }
+      ]
+    ]
+  ]
+}

@@ -1,0 +1,1539 @@
+{
+  "status": "success",
+  "final": [
+    {
+      "instanceId": "far_left",
+      "imageId": "input001",
+      "roi": [
+        90,
+        143,
+        391,
+        442
+      ],
+      "observations": [
+        {
+          "image": "input001",
+          "instance": "far_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_top_left",
+          "kind": "point",
+          "pixels": [
+            [
+              129.13,
+              223.132
+            ]
+          ]
+        },
+        {
+          "image": "input001",
+          "instance": "far_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_top_right",
+          "kind": "point",
+          "pixels": [
+            [
+              227.557,
+              200.40800000000002
+            ]
+          ]
+        },
+        {
+          "image": "input001",
+          "instance": "far_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_bottom_left",
+          "kind": "point",
+          "pixels": [
+            [
+              132.742,
+              272.168
+            ]
+          ]
+        },
+        {
+          "image": "input001",
+          "instance": "far_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_bottom_right",
+          "kind": "point",
+          "pixels": [
+            [
+              234.48,
+              251.238
+            ]
+          ]
+        },
+        {
+          "image": "input001",
+          "instance": "far_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_top",
+          "kind": "curve",
+          "pixels": [
+            [
+              129.13,
+              223.132
+            ],
+            [
+              227.557,
+              200.40800000000002
+            ]
+          ],
+          "visibility": "partial"
+        },
+        {
+          "image": "input001",
+          "instance": "far_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_bottom",
+          "kind": "curve",
+          "pixels": [
+            [
+              132.742,
+              272.168
+            ],
+            [
+              234.48,
+              251.238
+            ]
+          ],
+          "visibility": "partial"
+        },
+        {
+          "image": "input001",
+          "instance": "far_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_left",
+          "kind": "curve",
+          "pixels": [
+            [
+              129.13,
+              223.132
+            ],
+            [
+              132.742,
+              272.168
+            ]
+          ],
+          "visibility": "partial"
+        },
+        {
+          "image": "input001",
+          "instance": "far_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_right",
+          "kind": "curve",
+          "pixels": [
+            [
+              227.557,
+              200.40800000000002
+            ],
+            [
+              234.48,
+              251.238
+            ]
+          ],
+          "visibility": "partial"
+        }
+      ],
+      "rejected": [],
+      "outcome": "Accepted"
+    },
+    {
+      "instanceId": "far_right",
+      "imageId": "input001",
+      "roi": [
+        351,
+        147,
+        642,
+        477
+      ],
+      "observations": [
+        {
+          "image": "input001",
+          "instance": "far_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_top_left",
+          "kind": "point",
+          "pixels": [
+            [
+              478.45799999999997,
+              207.72
+            ]
+          ]
+        },
+        {
+          "image": "input001",
+          "instance": "far_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_top_right",
+          "kind": "point",
+          "pixels": [
+            [
+              582.636,
+              229.5
+            ]
+          ]
+        },
+        {
+          "image": "input001",
+          "instance": "far_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_bottom_left",
+          "kind": "point",
+          "pixels": [
+            [
+              478.45799999999997,
+              249.95999999999998
+            ]
+          ]
+        },
+        {
+          "image": "input001",
+          "instance": "far_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_bottom_right",
+          "kind": "point",
+          "pixels": [
+            [
+              582.636,
+              270.75
+            ]
+          ]
+        },
+        {
+          "image": "input001",
+          "instance": "far_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_top",
+          "kind": "curve",
+          "pixels": [
+            [
+              478.45799999999997,
+              207.72
+            ],
+            [
+              582.636,
+              229.5
+            ]
+          ],
+          "visibility": "partial"
+        },
+        {
+          "image": "input001",
+          "instance": "far_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_bottom",
+          "kind": "curve",
+          "pixels": [
+            [
+              478.45799999999997,
+              249.95999999999998
+            ],
+            [
+              582.636,
+              270.75
+            ]
+          ],
+          "visibility": "partial"
+        },
+        {
+          "image": "input001",
+          "instance": "far_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_left",
+          "kind": "curve",
+          "pixels": [
+            [
+              478.45799999999997,
+              207.72
+            ],
+            [
+              478.45799999999997,
+              249.95999999999998
+            ]
+          ],
+          "visibility": "partial"
+        },
+        {
+          "image": "input001",
+          "instance": "far_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_right",
+          "kind": "curve",
+          "pixels": [
+            [
+              582.636,
+              229.5
+            ],
+            [
+              582.636,
+              270.75
+            ]
+          ],
+          "visibility": "partial"
+        }
+      ],
+      "rejected": [],
+      "outcome": "Accepted"
+    },
+    {
+      "instanceId": "near_left",
+      "imageId": "input001",
+      "roi": [
+        0,
+        301,
+        433,
+        737
+      ],
+      "observations": [],
+      "rejected": [
+        {
+          "image": "input001",
+          "instance": "near_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_top_left",
+          "kind": "point",
+          "pixels": [
+            [
+              56.29,
+              477.58000000000004
+            ]
+          ],
+          "decision": "reject",
+          "reason": "The cyan dot marks the top-left corner of the backrest panel, which is clearly visible in Image 2. This point is correctly identified."
+        },
+        {
+          "image": "input001",
+          "instance": "near_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_top_right",
+          "kind": "point",
+          "pixels": [
+            [
+              116.044,
+              482.812
+            ]
+          ],
+          "decision": "reject",
+          "reason": "The yellow dot marks the top-right corner of the backrest panel. In Image 2, this corner is clearly visible where the top edge meets the right armrest support. This point is correctly identified."
+        },
+        {
+          "image": "input001",
+          "instance": "near_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_bottom_left",
+          "kind": "point",
+          "pixels": [
+            [
+              82.27,
+              523.36
+            ]
+          ],
+          "decision": "reject",
+          "reason": "The magenta dot marks the bottom-left corner of the backrest panel, which is visible in Image 2 where it meets the seat frame. This point is correctly identified."
+        },
+        {
+          "image": "input001",
+          "instance": "near_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_bottom_right",
+          "kind": "point",
+          "pixels": [
+            [
+              142.89,
+              529.9
+            ]
+          ],
+          "decision": "reject",
+          "reason": "The lime dot marks the bottom-right corner of the backrest panel. In Image 2, this corner is visible where the panel meets the seat frame and the right arm support. This point is correctly identified."
+        },
+        {
+          "image": "input001",
+          "instance": "near_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_top",
+          "kind": "curve",
+          "pixels": [
+            [
+              56.29,
+              477.58000000000004
+            ],
+            [
+              116.044,
+              482.812
+            ]
+          ],
+          "visibility": "partial",
+          "decision": "reject",
+          "reason": "The orange line traces the top edge of the backrest panel. In Image 2, this entire visible stretch of the edge is clearly defined and follows the boundary of the panel as described."
+        },
+        {
+          "image": "input001",
+          "instance": "near_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_bottom",
+          "kind": "curve",
+          "pixels": [
+            [
+              82.27,
+              523.36
+            ],
+            [
+              142.89,
+              529.9
+            ]
+          ],
+          "visibility": "partial",
+          "decision": "reject",
+          "reason": "The blue line traces the bottom edge of the backrest panel. In Image 2, this visible stretch of the edge is clearly defined and follows the boundary between the backrest panel and the seat frame."
+        },
+        {
+          "image": "input001",
+          "instance": "near_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_left",
+          "kind": "curve",
+          "pixels": [
+            [
+              56.29,
+              477.58000000000004
+            ],
+            [
+              82.27,
+              523.36
+            ]
+          ],
+          "visibility": "partial",
+          "decision": "reject",
+          "reason": "The white line traces the left edge of the backrest panel. In Image 2, this visible stretch of the edge is clearly defined and follows the boundary between the backrest panel and the left arm support."
+        },
+        {
+          "image": "input001",
+          "instance": "near_left",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_right",
+          "kind": "curve",
+          "pixels": [
+            [
+              116.044,
+              482.812
+            ],
+            [
+              142.89,
+              529.9
+            ]
+          ],
+          "visibility": "partial",
+          "decision": "reject",
+          "reason": "The red line traces the right edge of the backrest panel. In Image 2, this visible stretch of the edge is clearly defined and follows the boundary between the backrest panel and the right arm support."
+        }
+      ],
+      "outcome": "Fallback"
+    },
+    {
+      "instanceId": "near_right",
+      "imageId": "input001",
+      "roi": [
+        353,
+        316,
+        800,
+        735
+      ],
+      "observations": [
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_top_left",
+          "kind": "point",
+          "pixels": [
+            [
+              580.076,
+              375.91700000000003
+            ]
+          ]
+        },
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_top_right",
+          "kind": "point",
+          "pixels": [
+            [
+              696.7429999999999,
+              432.48199999999997
+            ]
+          ]
+        },
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_bottom_left",
+          "kind": "point",
+          "pixels": [
+            [
+              578.288,
+              479.829
+            ]
+          ]
+        },
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_bottom_right",
+          "kind": "point",
+          "pixels": [
+            [
+              694.9549999999999,
+              562.3720000000001
+            ]
+          ]
+        },
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_top",
+          "kind": "curve",
+          "pixels": [
+            [
+              580.076,
+              375.91700000000003
+            ],
+            [
+              696.7429999999999,
+              432.48199999999997
+            ]
+          ],
+          "visibility": "partial"
+        },
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_right",
+          "kind": "curve",
+          "pixels": [
+            [
+              696.7429999999999,
+              432.48199999999997
+            ],
+            [
+              694.9549999999999,
+              562.3720000000001
+            ]
+          ],
+          "visibility": "partial"
+        },
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_bottom",
+          "kind": "curve",
+          "pixels": [
+            [
+              694.9549999999999,
+              562.3720000000001
+            ],
+            [
+              578.288,
+              479.829
+            ]
+          ],
+          "visibility": "partial"
+        },
+        {
+          "image": "input001",
+          "instance": "near_right",
+          "source": "vision_model",
+          "component": "BackrestProxy",
+          "feature": "back_left",
+          "kind": "curve",
+          "pixels": [
+            [
+              578.288,
+              479.829
+            ],
+            [
+              580.076,
+              375.91700000000003
+            ]
+          ],
+          "visibility": "partial"
+        }
+      ],
+      "rejected": [],
+      "outcome": "Accepted"
+    }
+  ],
+  "rounds": [
+    [
+      [
+        {
+          "instanceId": "far_left",
+          "imageId": "input001",
+          "roi": [
+            90,
+            143,
+            391,
+            442
+          ],
+          "observations": [
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  129.13,
+                  223.132
+                ]
+              ]
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  227.557,
+                  200.40800000000002
+                ]
+              ]
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  132.742,
+                  272.168
+                ]
+              ]
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  234.48,
+                  251.238
+                ]
+              ]
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top",
+              "kind": "curve",
+              "pixels": [
+                [
+                  129.13,
+                  223.132
+                ],
+                [
+                  227.557,
+                  200.40800000000002
+                ]
+              ],
+              "visibility": "partial"
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom",
+              "kind": "curve",
+              "pixels": [
+                [
+                  132.742,
+                  272.168
+                ],
+                [
+                  234.48,
+                  251.238
+                ]
+              ],
+              "visibility": "partial"
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_left",
+              "kind": "curve",
+              "pixels": [
+                [
+                  129.13,
+                  223.132
+                ],
+                [
+                  132.742,
+                  272.168
+                ]
+              ],
+              "visibility": "partial"
+            },
+            {
+              "image": "input001",
+              "instance": "far_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_right",
+              "kind": "curve",
+              "pixels": [
+                [
+                  227.557,
+                  200.40800000000002
+                ],
+                [
+                  234.48,
+                  251.238
+                ]
+              ],
+              "visibility": "partial"
+            }
+          ],
+          "rejected": []
+        },
+        {
+          "instanceId": "far_right",
+          "imageId": "input001",
+          "roi": [
+            351,
+            147,
+            642,
+            477
+          ],
+          "observations": [
+            {
+              "image": "input001",
+              "instance": "far_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  478.45799999999997,
+                  207.72
+                ]
+              ]
+            },
+            {
+              "image": "input001",
+              "instance": "far_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  582.636,
+                  229.5
+                ]
+              ]
+            },
+            {
+              "image": "input001",
+              "instance": "far_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  478.45799999999997,
+                  249.95999999999998
+                ]
+              ]
+            },
+            {
+              "image": "input001",
+              "instance": "far_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  582.636,
+                  270.75
+                ]
+              ]
+            },
+            {
+              "image": "input001",
+              "instance": "far_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top",
+              "kind": "curve",
+              "pixels": [
+                [
+                  478.45799999999997,
+                  207.72
+                ],
+                [
+                  582.636,
+                  229.5
+                ]
+              ],
+              "visibility": "partial"
+            },
+            {
+              "image": "input001",
+              "instance": "far_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom",
+              "kind": "curve",
+              "pixels": [
+                [
+                  478.45799999999997,
+                  249.95999999999998
+                ],
+                [
+                  582.636,
+                  270.75
+                ]
+              ],
+              "visibility": "partial"
+            },
+            {
+              "image": "input001",
+              "instance": "far_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_left",
+              "kind": "curve",
+              "pixels": [
+                [
+                  478.45799999999997,
+                  207.72
+                ],
+                [
+                  478.45799999999997,
+                  249.95999999999998
+                ]
+              ],
+              "visibility": "partial"
+            },
+            {
+              "image": "input001",
+              "instance": "far_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_right",
+              "kind": "curve",
+              "pixels": [
+                [
+                  582.636,
+                  229.5
+                ],
+                [
+                  582.636,
+                  270.75
+                ]
+              ],
+              "visibility": "partial"
+            }
+          ],
+          "rejected": []
+        }
+      ],
+      [
+        {
+          "instanceId": "near_left",
+          "imageId": "input001",
+          "roi": [
+            0,
+            301,
+            433,
+            737
+          ],
+          "observations": [],
+          "rejected": [
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  45.465,
+                  452.29200000000003
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The cyan dot is placed on the top corner of the backrest support post, not the broad wooden backrest panel itself."
+            },
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  125.137,
+                  457.96000000000004
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The yellow dot is placed on the top corner of the backrest support post, not the broad wooden backrest panel itself."
+            },
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  75.775,
+                  539.492
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The magenta dot is placed on the bottom corner of the backrest support post, not the broad wooden backrest panel itself."
+            },
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  155.88,
+                  557.804
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The lime dot is placed on the bottom corner of the backrest support post, not the broad wooden backrest panel itself."
+            },
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top",
+              "kind": "curve",
+              "pixels": [
+                [
+                  45.465,
+                  452.29200000000003
+                ],
+                [
+                  125.137,
+                  457.96000000000004
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The orange line traces the top edge of the backrest support posts, not the top edge of the broad backrest panel."
+            },
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom",
+              "kind": "curve",
+              "pixels": [
+                [
+                  75.775,
+                  539.492
+                ],
+                [
+                  155.88,
+                  557.804
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The blue line traces the bottom edge of the backrest support posts, not the bottom edge of the broad backrest panel."
+            },
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_left",
+              "kind": "curve",
+              "pixels": [
+                [
+                  45.465,
+                  452.29200000000003
+                ],
+                [
+                  75.775,
+                  539.492
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The white line traces the left side of the backrest support post, not the left edge of the broad backrest panel."
+            },
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_right",
+              "kind": "curve",
+              "pixels": [
+                [
+                  125.137,
+                  457.96000000000004
+                ],
+                [
+                  155.88,
+                  557.804
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The red line traces the right side of the backrest support post, not the right edge of the broad backrest panel."
+            }
+          ]
+        },
+        {
+          "instanceId": "near_right",
+          "imageId": "input001",
+          "roi": [
+            353,
+            316,
+            800,
+            735
+          ],
+          "observations": [],
+          "rejected": [
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  536.27,
+                  373.822
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The cyan dot is placed on the top edge of the left armrest, not on the backrest panel. The actual top-left corner of the backrest is further to the right and higher up."
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  766.475,
+                  427.873
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The yellow dot is placed on the top edge of the right armrest, not on the backrest panel. The actual top-right corner of the backrest is further to the left and higher up."
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  536.27,
+                  478.572
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The magenta dot is placed on the junction between the seat and the left armrest. It does not mark a corner of the backrest panel."
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  690.932,
+                  565.3050000000001
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The lime dot is placed on the junction between the seat and the right armrest. It does not mark a corner of the backrest panel."
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top",
+              "kind": "curve",
+              "pixels": [
+                [
+                  536.27,
+                  373.822
+                ],
+                [
+                  766.475,
+                  427.873
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The orange line traces the top edge of the left armrest, which is an unrelated structure to the backrest panel."
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_right",
+              "kind": "curve",
+              "pixels": [
+                [
+                  766.475,
+                  427.873
+                ],
+                [
+                  690.932,
+                  565.3050000000001
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The red line traces the outer edge of the right armrest, not the boundary of the backrest panel."
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom",
+              "kind": "curve",
+              "pixels": [
+                [
+                  690.932,
+                  565.3050000000001
+                ],
+                [
+                  536.27,
+                  478.572
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The blue line traces the front edge of the seat, which is an unrelated structure to the backrest panel."
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_left",
+              "kind": "curve",
+              "pixels": [
+                [
+                  536.27,
+                  478.572
+                ],
+                [
+                  536.27,
+                  373.822
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The white line traces the inner edge of the left armrest, not the boundary of the backrest panel."
+            }
+          ]
+        }
+      ],
+      []
+    ],
+    [
+      [
+        {
+          "instanceId": "near_right",
+          "imageId": "input001",
+          "roi": [
+            353,
+            316,
+            800,
+            735
+          ],
+          "observations": [
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  580.076,
+                  375.91700000000003
+                ]
+              ]
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  696.7429999999999,
+                  432.48199999999997
+                ]
+              ]
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  578.288,
+                  479.829
+                ]
+              ]
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  694.9549999999999,
+                  562.3720000000001
+                ]
+              ]
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top",
+              "kind": "curve",
+              "pixels": [
+                [
+                  580.076,
+                  375.91700000000003
+                ],
+                [
+                  696.7429999999999,
+                  432.48199999999997
+                ]
+              ],
+              "visibility": "partial"
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_right",
+              "kind": "curve",
+              "pixels": [
+                [
+                  696.7429999999999,
+                  432.48199999999997
+                ],
+                [
+                  694.9549999999999,
+                  562.3720000000001
+                ]
+              ],
+              "visibility": "partial"
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom",
+              "kind": "curve",
+              "pixels": [
+                [
+                  694.9549999999999,
+                  562.3720000000001
+                ],
+                [
+                  578.288,
+                  479.829
+                ]
+              ],
+              "visibility": "partial"
+            },
+            {
+              "image": "input001",
+              "instance": "near_right",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_left",
+              "kind": "curve",
+              "pixels": [
+                [
+                  578.288,
+                  479.829
+                ],
+                [
+                  580.076,
+                  375.91700000000003
+                ]
+              ],
+              "visibility": "partial"
+            }
+          ],
+          "rejected": []
+        }
+      ],
+      [],
+      [
+        {
+          "instanceId": "near_left",
+          "imageId": "input001",
+          "roi": [
+            0,
+            301,
+            433,
+            737
+          ],
+          "observations": [],
+          "rejected": [
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  56.29,
+                  477.58000000000004
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The cyan dot marks the top-left corner of the backrest panel, which is clearly visible in Image 2. This point is correctly identified."
+            },
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  116.044,
+                  482.812
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The yellow dot marks the top-right corner of the backrest panel. In Image 2, this corner is clearly visible where the top edge meets the right armrest support. This point is correctly identified."
+            },
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom_left",
+              "kind": "point",
+              "pixels": [
+                [
+                  82.27,
+                  523.36
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The magenta dot marks the bottom-left corner of the backrest panel, which is visible in Image 2 where it meets the seat frame. This point is correctly identified."
+            },
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom_right",
+              "kind": "point",
+              "pixels": [
+                [
+                  142.89,
+                  529.9
+                ]
+              ],
+              "decision": "reject",
+              "reason": "The lime dot marks the bottom-right corner of the backrest panel. In Image 2, this corner is visible where the panel meets the seat frame and the right arm support. This point is correctly identified."
+            },
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_top",
+              "kind": "curve",
+              "pixels": [
+                [
+                  56.29,
+                  477.58000000000004
+                ],
+                [
+                  116.044,
+                  482.812
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The orange line traces the top edge of the backrest panel. In Image 2, this entire visible stretch of the edge is clearly defined and follows the boundary of the panel as described."
+            },
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_bottom",
+              "kind": "curve",
+              "pixels": [
+                [
+                  82.27,
+                  523.36
+                ],
+                [
+                  142.89,
+                  529.9
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The blue line traces the bottom edge of the backrest panel. In Image 2, this visible stretch of the edge is clearly defined and follows the boundary between the backrest panel and the seat frame."
+            },
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_left",
+              "kind": "curve",
+              "pixels": [
+                [
+                  56.29,
+                  477.58000000000004
+                ],
+                [
+                  82.27,
+                  523.36
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The white line traces the left edge of the backrest panel. In Image 2, this visible stretch of the edge is clearly defined and follows the boundary between the backrest panel and the left arm support."
+            },
+            {
+              "image": "input001",
+              "instance": "near_left",
+              "source": "vision_model",
+              "component": "BackrestProxy",
+              "feature": "back_right",
+              "kind": "curve",
+              "pixels": [
+                [
+                  116.044,
+                  482.812
+                ],
+                [
+                  142.89,
+                  529.9
+                ]
+              ],
+              "visibility": "partial",
+              "decision": "reject",
+              "reason": "The red line traces the right edge of the backrest panel. In Image 2, this visible stretch of the edge is clearly defined and follows the boundary between the backrest panel and the right arm support."
+            }
+          ]
+        }
+      ]
+    ]
+  ]
+}

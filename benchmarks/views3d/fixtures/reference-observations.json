@@ -1,0 +1,1186 @@
+{
+  "size": [
+    1294,
+    944
+  ],
+  "landmarks": [
+    {
+      "instance": "NW",
+      "feature": "back_top+",
+      "pixel": [
+        198,
+        157
+      ],
+      "weight": 1.0,
+      "local_harris_proposal": [
+        200,
+        157
+      ],
+      "used_pixel": [
+        198,
+        157
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "NW",
+      "feature": "back_top-",
+      "pixel": [
+        363,
+        102
+      ],
+      "weight": 1.0,
+      "local_harris_proposal": [
+        359,
+        102
+      ],
+      "used_pixel": [
+        363,
+        102
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "NW",
+      "feature": "back_bottom+",
+      "pixel": [
+        220,
+        274
+      ],
+      "weight": 0.7,
+      "local_harris_proposal": [
+        215,
+        266
+      ],
+      "used_pixel": [
+        220,
+        274
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "NW",
+      "feature": "back_bottom-",
+      "pixel": [
+        392,
+        211
+      ],
+      "weight": 0.9,
+      "local_harris_proposal": [
+        401,
+        207
+      ],
+      "used_pixel": [
+        392,
+        211
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "NW",
+      "feature": "seat_rear+",
+      "pixel": [
+        269,
+        347
+      ],
+      "weight": 0.65,
+      "local_harris_proposal": [
+        268,
+        340
+      ],
+      "used_pixel": [
+        269,
+        347
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "NW",
+      "feature": "seat_rear-",
+      "pixel": [
+        415,
+        271
+      ],
+      "weight": 1,
+      "local_harris_proposal": [
+        417,
+        266
+      ],
+      "used_pixel": [
+        415,
+        271
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "NW",
+      "feature": "rear_foot+",
+      "pixel": [
+        296,
+        469
+      ],
+      "weight": 0.7,
+      "local_harris_proposal": [
+        299,
+        472
+      ],
+      "used_pixel": [
+        296,
+        469
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "NE",
+      "feature": "back_top+",
+      "pixel": [
+        803,
+        116
+      ],
+      "weight": 1,
+      "local_harris_proposal": [
+        801,
+        111
+      ],
+      "used_pixel": [
+        803,
+        116
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "NE",
+      "feature": "back_top-",
+      "pixel": [
+        982,
+        170
+      ],
+      "weight": 1,
+      "local_harris_proposal": [
+        982,
+        173
+      ],
+      "used_pixel": [
+        982,
+        170
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "NE",
+      "feature": "back_bottom+",
+      "pixel": [
+        779,
+        218
+      ],
+      "weight": 0.9,
+      "local_harris_proposal": [
+        781,
+        220
+      ],
+      "used_pixel": [
+        779,
+        218
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "NE",
+      "feature": "back_bottom-",
+      "pixel": [
+        953,
+        271
+      ],
+      "weight": 0.8,
+      "local_harris_proposal": [
+        960,
+        266
+      ],
+      "used_pixel": [
+        953,
+        271
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "NE",
+      "feature": "seat_rear+",
+      "pixel": [
+        765,
+        277
+      ],
+      "weight": 0.85,
+      "local_harris_proposal": [
+        774,
+        275
+      ],
+      "used_pixel": [
+        765,
+        277
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "SW",
+      "feature": "seat_rear-",
+      "pixel": [
+        175,
+        613
+      ],
+      "weight": 0.85,
+      "local_harris_proposal": [
+        174,
+        620
+      ],
+      "used_pixel": [
+        175,
+        613
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "SW",
+      "feature": "frame_front-",
+      "pixel": [
+        383,
+        470
+      ],
+      "weight": 0.9,
+      "local_harris_proposal": [
+        384,
+        466
+      ],
+      "used_pixel": [
+        383,
+        470
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "SW",
+      "feature": "rear_foot+",
+      "pixel": [
+        358,
+        929
+      ],
+      "weight": 1,
+      "local_harris_proposal": [
+        356,
+        934
+      ],
+      "used_pixel": [
+        358,
+        929
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "SW",
+      "feature": "front_foot+",
+      "pixel": [
+        605,
+        785
+      ],
+      "weight": 0.4,
+      "local_harris_proposal": [
+        606,
+        786
+      ],
+      "used_pixel": [
+        605,
+        785
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "SW",
+      "feature": "back_top-",
+      "pixel": [
+        24,
+        489
+      ],
+      "weight": 0.55,
+      "local_harris_proposal": [
+        33,
+        481
+      ],
+      "used_pixel": [
+        24,
+        489
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "SE",
+      "feature": "seat_rear+",
+      "pixel": [
+        1082,
+        636
+      ],
+      "weight": 0.85,
+      "local_harris_proposal": [
+        1083,
+        637
+      ],
+      "used_pixel": [
+        1082,
+        636
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "SE",
+      "feature": "frame_front+",
+      "pixel": [
+        883,
+        477
+      ],
+      "weight": 0.9,
+      "local_harris_proposal": [
+        879,
+        476
+      ],
+      "used_pixel": [
+        883,
+        477
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "SE",
+      "feature": "rear_foot-",
+      "pixel": [
+        898,
+        926
+      ],
+      "weight": 1,
+      "local_harris_proposal": [
+        892,
+        919
+      ],
+      "used_pixel": [
+        898,
+        926
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "SE",
+      "feature": "front_foot-",
+      "pixel": [
+        660,
+        788
+      ],
+      "weight": 0.4,
+      "local_harris_proposal": [
+        662,
+        790
+      ],
+      "used_pixel": [
+        660,
+        788
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "SE",
+      "feature": "back_top+",
+      "pixel": [
+        1247,
+        511
+      ],
+      "weight": 0.55,
+      "local_harris_proposal": [
+        1238,
+        507
+      ],
+      "used_pixel": [
+        1247,
+        511
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "SW",
+      "feature": "front_foot_outer+",
+      "pixel": [
+        609,
+        781
+      ],
+      "weight": 0.65,
+      "local_harris_proposal": [
+        606,
+        786
+      ],
+      "used_pixel": [
+        609,
+        781
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "SW",
+      "feature": "front_foot_inner+",
+      "pixel": [
+        585,
+        776
+      ],
+      "weight": 0.65,
+      "local_harris_proposal": [
+        586,
+        778
+      ],
+      "used_pixel": [
+        585,
+        776
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "SE",
+      "feature": "front_foot_outer-",
+      "pixel": [
+        657,
+        785
+      ],
+      "weight": 0.65,
+      "local_harris_proposal": [
+        654,
+        782
+      ],
+      "used_pixel": [
+        657,
+        785
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    },
+    {
+      "instance": "SE",
+      "feature": "front_foot_inner-",
+      "pixel": [
+        683,
+        775
+      ],
+      "weight": 0.65,
+      "local_harris_proposal": [
+        676,
+        773
+      ],
+      "used_pixel": [
+        683,
+        775
+      ],
+      "method": "visually annotated; Harris proposal diagnostic only"
+    }
+  ],
+  "traces": [
+    {
+      "instance": "SW",
+      "side": 1,
+      "edge": "outer",
+      "weight": 1.0,
+      "pixels": [
+        [
+          281,
+          814
+        ],
+        [
+          331,
+          786
+        ],
+        [
+          389,
+          749
+        ],
+        [
+          449,
+          704
+        ],
+        [
+          507,
+          662
+        ],
+        [
+          550,
+          636
+        ],
+        [
+          574,
+          628
+        ],
+        [
+          591,
+          638
+        ],
+        [
+          602,
+          662
+        ],
+        [
+          609,
+          703
+        ],
+        [
+          608,
+          745
+        ],
+        [
+          604,
+          783
+        ]
+      ]
+    },
+    {
+      "instance": "SW",
+      "side": 1,
+      "edge": "inner",
+      "weight": 0.9,
+      "pixels": [
+        [
+          271,
+          773
+        ],
+        [
+          326,
+          729
+        ],
+        [
+          385,
+          681
+        ],
+        [
+          441,
+          635
+        ],
+        [
+          487,
+          605
+        ],
+        [
+          528,
+          586
+        ],
+        [
+          550,
+          584
+        ],
+        [
+          579,
+          590
+        ],
+        [
+          601,
+          610
+        ],
+        [
+          613,
+          635
+        ]
+      ]
+    },
+    {
+      "instance": "SW",
+      "side": -1,
+      "edge": "outer",
+      "weight": 0.75,
+      "pixels": [
+        [
+          95,
+          542
+        ],
+        [
+          144,
+          514
+        ],
+        [
+          194,
+          478
+        ],
+        [
+          238,
+          444
+        ],
+        [
+          274,
+          419
+        ],
+        [
+          309,
+          406
+        ],
+        [
+          339,
+          409
+        ],
+        [
+          369,
+          429
+        ],
+        [
+          394,
+          457
+        ]
+      ]
+    },
+    {
+      "instance": "SW",
+      "side": -1,
+      "edge": "inner",
+      "weight": 0.65,
+      "pixels": [
+        [
+          105,
+          562
+        ],
+        [
+          155,
+          539
+        ],
+        [
+          205,
+          503
+        ],
+        [
+          250,
+          466
+        ],
+        [
+          282,
+          439
+        ],
+        [
+          310,
+          424
+        ],
+        [
+          336,
+          425
+        ],
+        [
+          360,
+          438
+        ],
+        [
+          379,
+          456
+        ]
+      ]
+    },
+    {
+      "instance": "SE",
+      "side": -1,
+      "edge": "outer",
+      "weight": 1.0,
+      "pixels": [
+        [
+          1035,
+          815
+        ],
+        [
+          984,
+          794
+        ],
+        [
+          926,
+          755
+        ],
+        [
+          866,
+          711
+        ],
+        [
+          807,
+          669
+        ],
+        [
+          757,
+          639
+        ],
+        [
+          724,
+          629
+        ],
+        [
+          702,
+          639
+        ],
+        [
+          680,
+          668
+        ],
+        [
+          669,
+          709
+        ],
+        [
+          666,
+          750
+        ],
+        [
+          660,
+          787
+        ]
+      ]
+    },
+    {
+      "instance": "SE",
+      "side": -1,
+      "edge": "inner",
+      "weight": 0.9,
+      "pixels": [
+        [
+          1021,
+          779
+        ],
+        [
+          972,
+          741
+        ],
+        [
+          920,
+          699
+        ],
+        [
+          863,
+          652
+        ],
+        [
+          817,
+          618
+        ],
+        [
+          775,
+          595
+        ],
+        [
+          744,
+          587
+        ],
+        [
+          714,
+          593
+        ],
+        [
+          686,
+          611
+        ],
+        [
+          672,
+          635
+        ]
+      ]
+    },
+    {
+      "instance": "SE",
+      "side": 1,
+      "edge": "outer",
+      "weight": 0.75,
+      "pixels": [
+        [
+          1169,
+          547
+        ],
+        [
+          1128,
+          525
+        ],
+        [
+          1081,
+          489
+        ],
+        [
+          1038,
+          446
+        ],
+        [
+          1000,
+          421
+        ],
+        [
+          955,
+          411
+        ],
+        [
+          919,
+          416
+        ],
+        [
+          885,
+          437
+        ],
+        [
+          858,
+          463
+        ]
+      ]
+    },
+    {
+      "instance": "SE",
+      "side": 1,
+      "edge": "inner",
+      "weight": 0.65,
+      "pixels": [
+        [
+          1155,
+          574
+        ],
+        [
+          1108,
+          551
+        ],
+        [
+          1063,
+          516
+        ],
+        [
+          1020,
+          473
+        ],
+        [
+          983,
+          449
+        ],
+        [
+          953,
+          431
+        ],
+        [
+          923,
+          433
+        ],
+        [
+          896,
+          450
+        ],
+        [
+          877,
+          469
+        ]
+      ]
+    },
+    {
+      "instance": "NW",
+      "side": 1,
+      "edge": "outer",
+      "weight": 0.85,
+      "pixels": [
+        [
+          211,
+          280
+        ],
+        [
+          250,
+          290
+        ],
+        [
+          285,
+          301
+        ],
+        [
+          318,
+          320
+        ],
+        [
+          347,
+          347
+        ],
+        [
+          373,
+          386
+        ],
+        [
+          393,
+          430
+        ],
+        [
+          409,
+          477
+        ]
+      ]
+    },
+    {
+      "instance": "NW",
+      "side": 1,
+      "edge": "inner",
+      "weight": 0.7,
+      "pixels": [
+        [
+          223,
+          272
+        ],
+        [
+          261,
+          276
+        ],
+        [
+          293,
+          282
+        ],
+        [
+          324,
+          296
+        ],
+        [
+          353,
+          323
+        ],
+        [
+          376,
+          354
+        ],
+        [
+          397,
+          402
+        ],
+        [
+          415,
+          457
+        ]
+      ]
+    },
+    {
+      "instance": "NW",
+      "side": -1,
+      "edge": "outer",
+      "weight": 0.7,
+      "pixels": [
+        [
+          393,
+          191
+        ],
+        [
+          427,
+          199
+        ],
+        [
+          462,
+          193
+        ],
+        [
+          501,
+          191
+        ],
+        [
+          529,
+          207
+        ],
+        [
+          550,
+          234
+        ],
+        [
+          565,
+          269
+        ],
+        [
+          570,
+          285
+        ]
+      ]
+    },
+    {
+      "instance": "NE",
+      "side": -1,
+      "edge": "outer",
+      "weight": 0.8,
+      "pixels": [
+        [
+          963,
+          273
+        ],
+        [
+          940,
+          285
+        ],
+        [
+          916,
+          307
+        ],
+        [
+          894,
+          336
+        ],
+        [
+          875,
+          372
+        ],
+        [
+          856,
+          415
+        ],
+        [
+          843,
+          454
+        ]
+      ]
+    },
+    {
+      "instance": "NE",
+      "side": 1,
+      "edge": "outer",
+      "weight": 0.75,
+      "pixels": [
+        [
+          777,
+          200
+        ],
+        [
+          750,
+          206
+        ],
+        [
+          715,
+          202
+        ],
+        [
+          685,
+          207
+        ],
+        [
+          660,
+          224
+        ],
+        [
+          643,
+          251
+        ],
+        [
+          633,
+          275
+        ]
+      ]
+    },
+    {
+      "instance": "SW",
+      "side": 1,
+      "edge": "underside",
+      "weight": 0.55,
+      "pixels": [
+        [
+          293,
+          827
+        ],
+        [
+          347,
+          796
+        ],
+        [
+          407,
+          756
+        ],
+        [
+          466,
+          714
+        ],
+        [
+          519,
+          672
+        ],
+        [
+          552,
+          651
+        ],
+        [
+          570,
+          646
+        ],
+        [
+          586,
+          655
+        ],
+        [
+          590,
+          679
+        ],
+        [
+          590,
+          721
+        ],
+        [
+          586,
+          775
+        ]
+      ]
+    },
+    {
+      "instance": "SE",
+      "side": -1,
+      "edge": "underside",
+      "weight": 0.55,
+      "pixels": [
+        [
+          1027,
+          830
+        ],
+        [
+          979,
+          808
+        ],
+        [
+          920,
+          771
+        ],
+        [
+          860,
+          726
+        ],
+        [
+          800,
+          682
+        ],
+        [
+          752,
+          653
+        ],
+        [
+          726,
+          647
+        ],
+        [
+          708,
+          658
+        ],
+        [
+          691,
+          688
+        ],
+        [
+          685,
+          730
+        ],
+        [
+          680,
+          775
+        ]
+      ]
+    }
+  ],
+  "trace_sample_count": 140,
+  "crop_bounds_xyxy": {
+    "NW": [
+      190,
+      90,
+      600,
+      505
+    ],
+    "NE": [
+      610,
+      90,
+      995,
+      505
+    ],
+    "SW": [
+      0,
+      390,
+      630,
+      944
+    ],
+    "SE": [
+      630,
+      390,
+      1294,
+      944
+    ]
+  },
+  "warning": "Wood mask includes table and other wood, and is not a chair segmentation. Landmarks and trace labels selected manually; no hidden points are generated by the image extractor."
+}
