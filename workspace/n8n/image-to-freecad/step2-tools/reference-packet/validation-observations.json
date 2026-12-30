@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "image": "img1",
+      "instance": "far_right",
+      "component": "SeatPlate",
+      "kind": "point",
+      "feature": "seat_rear_right",
+      "pixels": [
+        [
+          471.2228069538696,
+          284.34643452861894
+        ]
+      ],
+      "visibility": "visible",
+      "source": "manual",
+      "note": "Independent supplied-photo benchmark annotation."
+    }
+  ]
+}

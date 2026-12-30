@@ -1,0 +1,164 @@
+{
+  "items": [
+    {
+      "image": "img1",
+      "instance": "far_left",
+      "component": "BackrestProxy",
+      "feature": "back_top_left",
+      "kind": "point",
+      "pixels": [
+        [
+          224,
+          177
+        ]
+      ],
+      "source": "manual",
+      "note": "Earlier visually inspected upper board corner in the same source photo.",
+      "visibility": "visible"
+    },
+    {
+      "image": "img1",
+      "instance": "far_left",
+      "component": "BackrestProxy",
+      "feature": "back_top_right",
+      "kind": "point",
+      "pixels": [
+        [
+          125,
+          213
+        ]
+      ],
+      "source": "manual",
+      "note": "Earlier visually inspected upper board corner in the same source photo.",
+      "visibility": "visible"
+    },
+    {
+      "image": "img1",
+      "instance": "far_left",
+      "component": "BackrestProxy",
+      "feature": "back_bottom_left",
+      "kind": "point",
+      "pixels": [
+        [
+          231,
+          204
+        ]
+      ],
+      "source": "manual",
+      "note": "Earlier visually inspected upper board corner in the same source photo.",
+      "visibility": "visible"
+    },
+    {
+      "image": "img1",
+      "instance": "far_left",
+      "component": "BackrestProxy",
+      "feature": "back_bottom_right",
+      "kind": "point",
+      "pixels": [
+        [
+          135,
+          246
+        ]
+      ],
+      "source": "manual",
+      "note": "Earlier visually inspected upper board corner in the same source photo.",
+      "visibility": "visible"
+    },
+    {
+      "image": "img1",
+      "instance": "far_right",
+      "component": "BackrestProxy",
+      "feature": "back_top_left",
+      "kind": "point",
+      "pixels": [
+        [
+          603,
+          220
+        ]
+      ],
+      "source": "manual",
+      "note": "Earlier visually inspected upper board corner in the same source photo.",
+      "visibility": "visible"
+    },
+    {
+      "image": "img1",
+      "instance": "far_right",
+      "component": "BackrestProxy",
+      "feature": "back_top_right",
+      "kind": "point",
+      "pixels": [
+        [
+          502,
+          185
+        ]
+      ],
+      "source": "manual",
+      "note": "Earlier visually inspected upper board corner in the same source photo.",
+      "visibility": "visible"
+    },
+    {
+      "image": "img1",
+      "instance": "far_right",
+      "component": "BackrestProxy",
+      "feature": "back_bottom_left",
+      "kind": "point",
+      "pixels": [
+        [
+          594,
+          249
+        ]
+      ],
+      "source": "manual",
+      "note": "Earlier visually inspected upper board corner in the same source photo.",
+      "visibility": "visible"
+    },
+    {
+      "image": "img1",
+      "instance": "far_right",
+      "component": "BackrestProxy",
+      "feature": "back_bottom_right",
+      "kind": "point",
+      "pixels": [
+        [
+          494,
+          214
+        ]
+      ],
+      "source": "manual",
+      "note": "Earlier visually inspected upper board corner in the same source photo.",
+      "visibility": "visible"
+    },
+    {
+      "image": "img1",
+      "instance": "far_left",
+      "component": "SeatPlate",
+      "kind": "point",
+      "feature": "seat_rear_right",
+      "pixels": [
+        [
+          168.31791100872283,
+          327.0899321110844
+        ]
+      ],
+      "visibility": "visible",
+      "source": "manual",
+      "note": "Independent supplied-photo benchmark annotation."
+    },
+    {
+      "image": "img1",
+      "instance": "far_left",
+      "component": "SeatPlate",
+      "kind": "point",
+      "feature": "seat_rear_left",
+      "pixels": [
+        [
+          257.48093154021376,
+          280.68065446998366
+        ]
+      ],
+      "visibility": "visible",
+      "source": "manual",
+      "note": "Independent supplied-photo benchmark annotation."
+    }
+  ]
+}

@@ -13,14 +13,52 @@
       "name": "When clicking ‘Execute workflow’"
     },
     {
+      "parameters": {},
+      "type": "CUSTOM.runArchive",
+      "typeVersion": 1,
+      "id": "d25fa7af-313d-44ae-8d65-d6bc3b73a6e5",
+      "name": "Archive Run",
+      "position": [
+        -1042,
+        80
+      ]
+    },
+    {
       "parameters": {
-        "fileSelector": "/workspace/n8n/image-to-freecad/inputs/input*.{jpeg,jpg,png}",
+        "fileSelector": "={{ $json.inputs + '/shared-geometry.md' }}",
         "options": {}
       },
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1.1,
       "position": [
-        -1008,
+        -818,
+        -80
+      ],
+      "id": "bda32048-7771-4fa9-b997-f2ff8b08f056",
+      "name": "Load Shared Geometry"
+    },
+    {
+      "parameters": {
+        "jsCode": "const buffer = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst sharedGeometry = buffer.toString('utf8').trim();\n\nif (!sharedGeometry) {\n  throw new Error('shared-geometry.md is empty');\n}\n\nconst min_size = 512;\n\nconst priorBlock = sharedGeometry.match(/(?:^|\\n)```seed-priors[^\\S\\n]*\\n([\\s\\S]*?)\\n```/);\nconst seedPriors = priorBlock ? JSON.parse(priorBlock[1]) : {};\nreturn [{ json: { sharedGeometry, min_size, seedPriors } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -626,
+        -80
+      ],
+      "id": "07bf4b7b-480b-4e1e-9ddb-6e6601af284f",
+      "name": "Decode Prompt"
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $json.inputs + '/input*.{jpeg,jpg,png}' }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        -818,
         80
       ],
       "id": "f9cf9c60-2cbc-4458-ac1c-dd217b07a2fc",
@@ -35,7 +73,7 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.3,
       "position": [
-        -624,
+        -434,
         64
       ],
       "id": "2adb3e72-4eae-463f-9080-6745f21256b2",
@@ -52,7 +90,7 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1.2,
       "position": [
-        -432,
+        126,
         64
       ],
       "id": "20b8e92f-89be-490c-9620-08538dc99699",
@@ -61,12 +99,12 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const { fileName, imageBase64 } = $json;\n\nif (typeof imageBase64 !== 'string' || !imageBase64) {\n  throw new Error(`Missing imageBase64 for ${fileName}`);\n}\n\nconst bytes = Buffer.from(imageBase64, 'base64');\n\nfunction withDimensions(imageWidth, imageHeight) {\n  if (imageWidth < 1 || imageHeight < 1) {\n    throw new Error(`Invalid image dimensions for ${fileName}`);\n  }\n\n  return { json: { ...$json, imageWidth, imageHeight } };\n}\n\n// PNG stores width and height in its IHDR chunk.\nconst pngSignature = '89504e470d0a1a0a';\nif (bytes.subarray(0, 8).toString('hex') === pngSignature) {\n  if (bytes.length < 33 ||\n      bytes.readUInt32BE(8) !== 13 ||\n      bytes.toString('ascii', 12, 16) !== 'IHDR') {\n    throw new Error(`Invalid PNG header for ${fileName}`);\n  }\n\n  return withDimensions(bytes.readUInt32BE(16), bytes.readUInt32BE(20));\n}\n\n// JPEG stores width and height in a Start of Frame segment.\nif (bytes.length < 4 || bytes.readUInt16BE(0) !== 0xffd8) {\n  throw new Error(`Expected a JPEG or PNG: ${fileName}`);\n}\n\nconst frameMarkers = new Set([\n  0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7,\n  0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf,\n]);\n\nlet offset = 2;\n\nwhile (offset < bytes.length && bytes[offset] === 0xff) {\n  while (offset < bytes.length && bytes[offset] === 0xff) {\n    offset++;\n  }\n\n  if (offset >= bytes.length) break;\n\n  const marker = bytes[offset++];\n  if (marker === 0xda || marker === 0xd9 || marker === 0x00) break;\n  if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;\n  if (offset + 2 > bytes.length) break;\n\n  const length = bytes.readUInt16BE(offset);\n  if (length < 2 || offset + length > bytes.length) break;\n\n  if (frameMarkers.has(marker)) {\n    if (length < 8) break;\n\n    return withDimensions(\n      bytes.readUInt16BE(offset + 5),\n      bytes.readUInt16BE(offset + 3),\n    );\n  }\n\n  offset += length;\n}\n\nthrow new Error(`Could not read JPEG dimensions: ${fileName}`);"
+        "jsCode": "const { fileName, min_size } = $json;\nconst bytes = await this.helpers.getBinaryDataBuffer($itemIndex, 'data');\n\nfunction withDimensions(imageWidth, imageHeight) {\n  if (imageWidth < 1 || imageHeight < 1) {\n    throw new Error(`Invalid image dimensions for ${fileName}`);\n  }\n\n  const magnification = Math.max(1, min_size / imageWidth, min_size / imageHeight);\n  const modelImage = {\n    width: Math.ceil(imageWidth * magnification),\n    height: Math.ceil(imageHeight * magnification),\n  };\n  return { json: { ...$json, imageWidth, imageHeight, modelImage }, binary: $input.item.binary };\n}\n\n// PNG stores width and height in its IHDR chunk.\nconst pngSignature = '89504e470d0a1a0a';\nif (bytes.subarray(0, 8).toString('hex') === pngSignature) {\n  if (bytes.length < 33 ||\n      bytes.readUInt32BE(8) !== 13 ||\n      bytes.toString('ascii', 12, 16) !== 'IHDR') {\n    throw new Error(`Invalid PNG header for ${fileName}`);\n  }\n\n  return withDimensions(bytes.readUInt32BE(16), bytes.readUInt32BE(20));\n}\n\n// JPEG stores width and height in a Start of Frame segment.\nif (bytes.length < 4 || bytes.readUInt16BE(0) !== 0xffd8) {\n  throw new Error(`Expected a JPEG or PNG: ${fileName}`);\n}\n\nconst frameMarkers = new Set([\n  0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7,\n  0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf,\n]);\n\nlet offset = 2;\n\nwhile (offset < bytes.length && bytes[offset] === 0xff) {\n  while (offset < bytes.length && bytes[offset] === 0xff) {\n    offset++;\n  }\n\n  if (offset >= bytes.length) break;\n\n  const marker = bytes[offset++];\n  if (marker === 0xda || marker === 0xd9 || marker === 0x00) break;\n  if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;\n  if (offset + 2 > bytes.length) break;\n\n  const length = bytes.readUInt16BE(offset);\n  if (length < 2 || offset + length > bytes.length) break;\n\n  if (frameMarkers.has(marker)) {\n    if (length < 8) break;\n\n    return withDimensions(\n      bytes.readUInt16BE(offset + 5),\n      bytes.readUInt16BE(offset + 3),\n    );\n  }\n\n  offset += length;\n}\n\nthrow new Error(`Could not read JPEG dimensions: ${fileName}`);"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -256,
+        -242,
         64
       ],
       "id": "e8d16003-1a29-45e4-97c0-84955620f3a9",
@@ -74,38 +112,11 @@
     },
     {
       "parameters": {
-        "fileSelector": "/workspace/n8n/image-to-freecad/inputs/shared-geometry.md",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.readWriteFile",
-      "typeVersion": 1.1,
-      "position": [
-        -1008,
-        -80
-      ],
-      "id": "bda32048-7771-4fa9-b997-f2ff8b08f056",
-      "name": "Load Shared Geometry"
-    },
-    {
-      "parameters": {
-        "jsCode": "const buffer = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst sharedGeometry = buffer.toString('utf8').trim();\n\nif (!sharedGeometry) {\n  throw new Error('shared-geometry.md is empty');\n}\n\nreturn [{ json: { sharedGeometry } }];"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        -816,
-        -80
-      ],
-      "id": "07bf4b7b-480b-4e1e-9ddb-6e6601af284f",
-      "name": "Decode Prompt"
-    },
-    {
-      "parameters": {
         "method": "POST",
         "url": "http://ollama:11434/api/chat",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ ({\n  model: 'qwen3.6:35b',\n  think: false,\n  stream: false,\n  options: { temperature: 0 },\n  format: {\n    type: 'object',\n    required: ['occurrences'],\n    additionalProperties: false,\n    properties: {\n      occurrences: {\n        type: 'array',\n        items: {\n          type: 'object',\n          required: ['bbox_2d', 'visibility'],\n          additionalProperties: false,\n          properties: {\n            bbox_2d: {\n              type: 'array',\n              minItems: 4,\n              maxItems: 4,\n              items: { type: 'integer', minimum: 0, maximum: 999 },\n            },\n            visibility: {\n              type: 'string',\n              enum: ['visible', 'partial'],\n            },\n          },\n        },\n      },\n    },\n  },\n  messages: [{\n    role: 'user',\n    content: $json.sharedGeometry,\n    images: [$json.imageBase64],\n  }],\n}) }}",
+        "jsonBody": "={{ ({\n  model: 'qwen3.6:35b',\n  think: false,\n  stream: false,\n  options: { temperature: 0 },\n  format: {\n    type: 'object',\n    required: ['occurrences'],\n    additionalProperties: false,\n    properties: {\n      occurrences: {\n        type: 'array',\n        items: {\n          type: 'object',\n          required: ['bbox_2d', 'visibility'],\n          additionalProperties: false,\n          properties: {\n            bbox_2d: {\n              type: 'array',\n              minItems: 4,\n              maxItems: 4,\n              items: { type: 'integer', minimum: 0, maximum: 999 },\n            },\n            visibility: {\n              type: 'string',\n              enum: ['visible', 'partial'],\n            },\n          },\n        },\n      },\n    },\n  },\n  messages: [{\n    role: 'system',\n    content: 'Locate every occurrence that matches the target reference. Return one tight bounding box per physical occurrence around its visible extent. Use left, top, right, bottom normalized from 0 to 999 in the original image with the origin at top left. Mark substantially unobstructed occurrences visible and occluded or cropped occurrences partial. Return an empty occurrences array if there are no matches.',\n  }, {\n    role: 'user',\n    content: $json.sharedGeometry,\n    images: [$json.imageBase64],\n  }],\n}) }}",
         "options": {
           "timeout": 900000
         }
@@ -113,7 +124,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        -64,
+        318,
         64
       ],
       "id": "47c2ede6-8a66-4b82-ba49-0921f8c3dcf5",
@@ -121,12 +132,12 @@
     },
     {
       "parameters": {
-        "jsCode": "return $input.all().flatMap(({ json: response }, index) => {\n  const { fileName, imageWidth, imageHeight } =\n    $('Read Photo Dimensions').itemMatching(index).json;\n  const source = $('Merge').itemMatching(index).binary?.data;\n  const content = response.message?.content;\n\n  if (!source || !content || response.done_reason === 'length') {\n    throw new Error(`Missing photo or complete detection response for ${fileName}`);\n  }\n\n  const { occurrences } = JSON.parse(content);\n  if (!Array.isArray(occurrences)) {\n    throw new Error(`Missing occurrences for ${fileName}`);\n  }\n\n  const stem = fileName.replace(/\\.(jpeg|jpg|png)$/i, '__$1');\n\n  return occurrences.map(({ bbox_2d: box, visibility }, i) => {\n    if (\n      !Array.isArray(box) ||\n      box.length !== 4 ||\n      box.some(n => !Number.isInteger(n) || n < 0 || n > 999) ||\n      box[0] >= box[2] ||\n      box[1] >= box[3]\n    ) {\n      throw new Error(`Invalid occurrence ${i + 1} box for ${fileName}`);\n    }\n\n    const [left, top, right, bottom] = box;\n    const x = Math.floor(left * imageWidth / 999);\n    const y = Math.floor(top * imageHeight / 999);\n    const width = Math.ceil(right * imageWidth / 999) - x;\n    const height = Math.ceil(bottom * imageHeight / 999) - y;\n    const ordinal = String(i + 1).padStart(2, '0');\n    const outputPath =\n      `/workspace/n8n/image-to-freecad/outputs/${stem}__run-${$execution.id}__geometry-${ordinal}.png`;\n\n    return {\n      json: { fileName, visibility, x, y, width, height, outputPath },\n      binary: { data: source },\n      pairedItem: { item: index },\n    };\n  });\n});"
+        "jsCode": "const { min_size } = $('Decode Prompt').first().json;\nreturn $input.all().flatMap(({ json: response }, index) => {\n  const { fileName, imageWidth, imageHeight } =\n    $('Read Photo Dimensions').itemMatching(index).json;\n  const source = $('Merge').itemMatching(index).binary?.data;\n  const content = response.message?.content;\n\n  if (!source || !content || response.done_reason === 'length') {\n    throw new Error(`Missing photo or complete detection response for ${fileName}`);\n  }\n\n  const { occurrences } = JSON.parse(content);\n  if (!Array.isArray(occurrences)) {\n    throw new Error(`Missing occurrences for ${fileName}`);\n  }\n\n  const stem = fileName.replace(/\\.(jpeg|jpg|png)$/i, '__$1');\n\n  return occurrences.map(({ bbox_2d: box, visibility }, i) => {\n    if (\n      !Array.isArray(box) ||\n      box.length !== 4 ||\n      box.some(n => !Number.isInteger(n) || n < 0 || n > 999) ||\n      box[0] >= box[2] ||\n      box[1] >= box[3]\n    ) {\n      throw new Error(`Invalid occurrence ${i + 1} box for ${fileName}`);\n    }\n\n    const [left, top, right, bottom] = box;\n    const x = Math.floor(left * imageWidth / 999);\n    const y = Math.floor(top * imageHeight / 999);\n    const width = Math.ceil(right * imageWidth / 999) - x;\n    const height = Math.ceil(bottom * imageHeight / 999) - y;\n    const ordinal = String(i + 1).padStart(2, '0');\n    const cropStem = `${stem}__run-${$execution.id}__geometry-${ordinal}`;\n    const cropId = `${cropStem}__model.png`;\n    const magnification = Math.max(1, min_size / width, min_size / height);\n    const modelImage = {\n      width: Math.ceil(width * magnification),\n      height: Math.ceil(height * magnification),\n      path: `step1/run-${$execution.id}/${cropId}`,\n    };\n\n    return {\n      json: { fileName, visibility, x, y, width, height, cropId, modelImage },\n      binary: { data: source },\n      pairedItem: { item: index },\n    };\n  });\n});"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        128,
+        510,
         64
       ],
       "id": "0b1e091a-d9bb-4806-8247-1d4c926ab21f",
@@ -134,11 +145,24 @@
     },
     {
       "parameters": {
-        "operation": "crop",
-        "width": "={{ $json.width }}",
-        "height": "={{ $json.height }}",
-        "positionX": "={{ $json.x }}",
-        "positionY": "={{ $json.y }}",
+        "operation": "multiStep",
+        "operations": {
+          "operations": [
+            {
+              "operation": "crop",
+              "width": "={{ $json.width }}",
+              "height": "={{ $json.height }}",
+              "positionX": "={{ $json.x }}",
+              "positionY": "={{ $json.y }}"
+            },
+            {
+              "operation": "resize",
+              "width": "={{ $json.modelImage.width }}",
+              "height": "={{ $json.modelImage.height }}",
+              "resizeOption": "ignoreAspectRatio"
+            }
+          ]
+        },
         "options": {
           "format": "png"
         }
@@ -146,59 +170,12 @@
       "type": "n8n-nodes-base.editImage",
       "typeVersion": 2,
       "position": [
-        320,
+        702,
         64
       ],
       "id": "5a6cfe5e-8e24-4e1d-888b-1be42bd302b5",
-      "name": "Crop Geometry"
-    },
-    {
-      "parameters": {
-        "operation": "write",
-        "fileName": "={{ '/workspace/n8n/image-to-freecad/step1/' + $json.outputPath.split('/').pop() }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.readWriteFile",
-      "typeVersion": 1.1,
-      "position": [
-        512,
-        64
-      ],
-      "id": "60ee0edb-6cc8-4d7d-a74f-817fc0e2f1fe",
-      "name": "Write Step1 Crops"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "http://ollama:11434/api/chat",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  model: 'qwen3.6:35b',\n  stream: false,\n  think: false,\n  options: { temperature: 0 },\n  format: {\n    type: 'object',\n    required: ['components'],\n    properties: {\n      components: {\n        type: 'array',\n        items: {\n          type: 'object',\n          required: ['label', 'description', 'visibility', 'landmarks'],\n          properties: {\n            label: { type: 'string' },\n            description: { type: 'string' },\n            visibility: { type: 'string', enum: ['visible', 'partial'] },\n            landmarks: {\n              type: 'array',\n              items: {\n                type: 'object',\n                required: ['label', 'kind', 'points'],\n                properties: {\n                  label: { type: 'string' },\n                  kind: { type: 'string', enum: ['point', 'edge'] },\n                  points: {\n                    type: 'array',\n                    minItems: 1,\n                    items: {\n                      type: 'array',\n                      minItems: 2,\n                      maxItems: 2,\n                      items: { type: 'integer', minimum: 0, maximum: 999 }\n                    }\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  },\n  messages: [\n    {\n      role: 'system',\n      content: `Inventory the visible physical parts of one occurrence of the shared geometry.\nUse the target reference to identify the geometry and its scene context.\nUse the crop as evidence for component membership and visible landmarks.\n\nReturn one component entry per individually identifiable physical part.\nWhen several parts are visible, give each its own label, description, and landmarks.\nAttach every landmark to the physical part it lies on.\nUse a single entry when the target itself is one identifiable part.\nDescribe physical side and visible face where identifiable.\nLabel landmarks so the same physical feature can be recognized in another view.\n\nUse normalized crop coordinates from 0 to 999, with the origin at top left.\nFor a point, use exactly one coordinate pair: [[x,y]].\nFor an edge, use two or more coordinate pairs: [[x1,y1],[x2,y2]].\nInclude only landmarks supported by the visible image.\nA component may have an empty landmarks array.\nReturn {\"components\":[]} if the target occurrence cannot be identified.`\n    },\n    {\n      role: 'user',\n      content: `Target reference:\\n\\n${$('Decode Prompt').first().json.sharedGeometry}\\n\\nAnnotate the attached crop using the component inventory schema.`,\n      images: [$json.cropBase64]\n    }\n  ]\n}) }}",
-        "options": {
-          "timeout": 1200000
-        }
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        -816,
-        320
-      ],
-      "id": "ebe5c5b7-adba-4a27-8ecc-69df155ac701",
-      "name": "Annotate Crop Inventory"
-    },
-    {
-      "parameters": {
-        "jsCode": "const previous = { schemaVersion: 1, components: [] };\n\nconst cropMetadata = new Map(\n  $('Prepare Crop Items').all().map(({ json }) => [json.outputPath, json])\n);\nconst photoDimensions = new Map(\n  $('Read Photo Dimensions').all().map(({ json }) => [json.fileName, json])\n);\n\nconst examples = [];\nconst examplePhotos = new Set();\n\nfunction hasText(value) {\n  return typeof value === 'string' && value.trim().length > 0;\n}\n\nfunction readLandmark(landmark, id, crop, cropId) {\n  const { label, kind, points: rawPoints } = landmark ?? {};\n\n  const isFlatPoint =\n    kind === 'point' &&\n    Array.isArray(rawPoints) &&\n    rawPoints.length === 2 &&\n    rawPoints.every(Number.isInteger);\n  const points = isFlatPoint ? [rawPoints] : rawPoints;\n\n  const validCount = Array.isArray(points) && (\n    (kind === 'point' && points.length === 1) ||\n    (kind === 'edge' && points.length >= 2)\n  );\n\n  if (\n    !hasText(label) ||\n    !validCount ||\n    points.some(point =>\n      !Array.isArray(point) ||\n      point.length !== 2 ||\n      point.some(value => !Number.isInteger(value) || value < 0 || value > 999)\n    )\n  ) {\n    throw new Error(`Invalid landmark ${id} in ${cropId}`);\n  }\n\n  return {\n    id,\n    label,\n    kind,\n    pixels: points.map(([x, y]) => [\n      Math.round(x * (crop.width - 1) / 999),\n      Math.round(y * (crop.height - 1) / 999),\n    ]),\n  };\n}\n\nconst crops = $input.all().map(({ json: response }, index) => {\n  const encoded = $('Encode Step1 Crops').itemMatching(index).json;\n  const crop = cropMetadata.get(encoded.outputPath);\n  const photo = photoDimensions.get(crop?.fileName);\n\n  if (!crop || !photo) {\n    throw new Error(`Missing crop or source-photo metadata for item ${index + 1}`);\n  }\n\n  const cropId = crop.outputPath.split('/').pop();\n  const content = response.message?.content;\n  if (!hasText(content) || response.done_reason === 'length') {\n    throw new Error(`Missing or incomplete annotation for ${cropId}`);\n  }\n\n  let annotation;\n  try {\n    annotation = JSON.parse(content);\n  } catch {\n    throw new Error(`Invalid annotation JSON for ${cropId}`);\n  }\n  if (!Array.isArray(annotation?.components)) {\n    throw new Error(`Missing components array for ${cropId}`);\n  }\n\n  const observations = annotation.components.map((part, partIndex) => {\n    const id = `c${index + 1}_p${partIndex + 1}`;\n    if (\n      !hasText(part?.label) ||\n      !hasText(part.description) ||\n      !['visible', 'partial'].includes(part.visibility) ||\n      !Array.isArray(part.landmarks)\n    ) {\n      throw new Error(`Invalid component ${id} in ${cropId}`);\n    }\n\n    return {\n      id,\n      label: part.label,\n      description: part.description,\n      visibility: part.visibility,\n      landmarks: part.landmarks.map((landmark, landmarkIndex) =>\n        readLandmark(landmark, `${id}_f${landmarkIndex + 1}`, crop, cropId)\n      ),\n    };\n  });\n\n  if (\n    observations.length > 0 &&\n    examples.length < 3 &&\n    !examplePhotos.has(crop.fileName) &&\n    hasText(encoded.cropBase64)\n  ) {\n    examplePhotos.add(crop.fileName);\n    examples.push({ cropId, image: encoded.cropBase64 });\n  }\n\n  return {\n    cropId,\n    sourcePhoto: crop.fileName,\n    imageSize: [photo.imageWidth, photo.imageHeight],\n    cropRectangle: { x: crop.x, y: crop.y, width: crop.width, height: crop.height },\n    observations,\n  };\n});\n\nif (!crops.some(crop => crop.observations.length > 0)) {\n  throw new Error('No visible components were annotated in this crop batch');\n}\n\nconst targetReference = $('Decode Prompt').first().json.sharedGeometry;\nif (!hasText(targetReference)) {\n  throw new Error('Missing sharedGeometry from Decode Prompt');\n}\n\nconst instructions = `Build the first shared component inventory from the crop observations.\nGroup observations of the same physical component across occurrences of the same design.\nMatch by physical role, position, side, and visible face. Leave uncertain matches unassigned.\n\nWithin each component group, match landmarks that represent the same physical point or edge.\nKeep points and edges in distinct feature groups.\nUse each source observation at most once. A feature may reference only landmarks\nfrom component observations included in its own group.\n\nUse exact crop-local IDs. Set every existingId to an empty string.\nReturn JSON in this shape:\n{\"groups\":[{\"existingId\":\"\",\"label\":\"\",\"definition\":\"\",\"members\":[\"part ID\"],\n\"features\":[{\"existingId\":\"\",\"label\":\"\",\"members\":[\"landmark ID\"]}]}]}\n\nTarget reference:\n${targetReference}\n\nAttached images, in order:\n${JSON.stringify(examples.map(example => example.cropId))}\n\nCrop inventories:\n${JSON.stringify(crops)}`;\n\nreturn [{\n  json: {\n    previous,\n    crops,\n    request: {\n      model: 'qwen3.6:35b',\n      stream: false,\n      think: false,\n      format: 'json',\n      options: { temperature: 0 },\n      messages: [{\n        role: 'user',\n        content: instructions,\n        images: examples.map(example => example.image),\n      }],\n    },\n  },\n}];"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        -624,
-        320
-      ],
-      "id": "c5cbf7ed-a635-45f6-b10b-611592671df0",
-      "name": "Prepare Catalog Request"
+      "name": "Prepare Enlarged Crops",
+      "notes": "Crop the source image, then enlarge in memory. Only the resulting PNG is saved."
     },
     {
       "parameters": {
@@ -211,7 +188,7 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1.2,
       "position": [
-        -1008,
+        -818,
         320
       ],
       "id": "78e482dc-9ac2-4135-ac81-1086966b68b8",
@@ -223,60 +200,154 @@
         "url": "http://ollama:11434/api/chat",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ (() => {\n  const inventories = $json.crops\n    .map((crop, index) => ({\n      crop: `c${index + 1}`,\n      parts: crop.observations.map(({ id, label, description }) => ({\n        id, label, description\n      }))\n    }))\n    .filter(crop => crop.parts.length > 0);\n\n  const memberProperties = Object.fromEntries(\n    inventories.map(({ crop, parts }) => [\n      crop,\n      { type: 'string', enum: parts.map(part => part.id) }\n    ])\n  );\n\n  return JSON.stringify({\n    model: $json.request.model,\n    stream: false,\n    think: false,\n    options: { temperature: 0 },\n    format: {\n      type: 'object',\n      required: ['groups'],\n      additionalProperties: false,\n      properties: {\n        groups: {\n          type: 'array',\n          items: {\n            type: 'object',\n            required: ['label', 'definition', 'membersByCrop'],\n            additionalProperties: false,\n            properties: {\n              label: { type: 'string' },\n              definition: { type: 'string' },\n              membersByCrop: {\n                type: 'object',\n                properties: memberProperties,\n                additionalProperties: false\n              }\n            }\n          }\n        }\n      }\n    },\n    messages: [\n      {\n        role: 'system',\n        content: `Match observations of individual physical parts across crops of a shared design.\nEach crop contains one occurrence. Each group represents one part in the shared design.\nUse the part's physical role and position within the assembly to match it across crops.\nGive each group a unique label and a short physical definition.\nUse membersByCrop to associate a crop key with exactly one part ID from that crop.\nOmit a crop key when the part is absent or the match is uncertain.\nUse each part observation in at most one group.`\n      },\n      {\n        role: 'user',\n        content: JSON.stringify(inventories)\n      }\n    ]\n  });\n})() }}",
+        "jsonBody": "={{ JSON.stringify({\n  model: 'qwen3.6:35b', stream: false, think: false,\n  options: {temperature:0,num_predict:1200},\n  format:{type:'object',additionalProperties:false,required:['parts'],properties:{parts:{type:'array',maxItems:18,items:{\n    type:'object',additionalProperties:false,required:['label','definition','visibility','planar','bounds','visibleFaces'],properties:{\n      label:{type:'string'},definition:{type:'string'},visibility:{enum:['visible','partial']},planar:{type:'boolean'},visibleFaces:{type:'array',maxItems:3,items:{enum:[\"left_face\", \"right_face\", \"rear_face\", \"front_face\", \"bottom_face\", \"top_face\"]} },\n      bounds:{type:'array',minItems:4,maxItems:4,items:{type:'integer',minimum:0,maximum:999} },\n    } } } } },\n  messages:[{role:'system',content:`Inventory distinct visible physical parts of the single target instance centered in the crop. Give each physical part its own entry with an object-relative label, a definition of at most 12 words and tight visible bounds. Distinguish similar parts by physical placement. When the target reference gives a component label, reuse that exact label for the part across views. Include an entry only when its visible evidence belongs to that instance. Use bounds in x_min,y_min,x_max,y_max order, normalized independently to 0..999 over the supplied crop. Set planar true when a broad measurable physical face is visible. List the directions of identifiable broad faces in visibleFaces using the object frame. Front and rear must be distinguished by the orientation of the whole object. Leave the array empty if face direction is uncertain. Omit narrow bevels and hidden faces. An incompletely visible part can be partial. Return an empty parts array if no parts can be identified.`},\n  {role:'user',content:JSON.stringify({targetReference:$('Decode Prompt').first().json.sharedGeometry}),images:[$json.cropBase64]}]\n}) }}",
         "options": {
-          "timeout": 1200000
+          "timeout": 600000
         }
       },
+      "name": "Annotate Crop Inventory",
+      "id": "ebe5c5b7-adba-4a27-8ecc-69df155ac701",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        -432,
+        -626,
         320
-      ],
-      "id": "20e3d80a-73d5-4cb1-b326-52d3236ba248",
-      "name": "Reconcile Component Inventory"
+      ]
     },
     {
       "parameters": {
-        "jsCode": "const response = $input.first().json;\nconst { crops } = $('Prepare Catalog Request').first().json;\nconst content = response.message?.content;\n\nif (typeof content !== 'string' || !content.trim() || response.done_reason === 'length') {\n  throw new Error('Missing or incomplete reconciliation response');\n}\n\nlet result;\ntry {\n  result = JSON.parse(content);\n} catch {\n  throw new Error('Reconciliation response is not valid JSON');\n}\n\nif (!Array.isArray(result?.groups) || result.groups.length === 0) {\n  throw new Error('Reconciliation returned no component groups');\n}\n\nconst partIdsByCrop = new Map(\n  crops.map((crop, index) => [\n    `c${index + 1}`,\n    new Set(crop.observations.map(part => part.id)),\n  ])\n);\n\nconst candidatesByPart = new Map();\nconst usedLabels = new Set();\n\nconst groups = result.groups.map((group, index) => {\n  const { label, definition, membersByCrop } = group ?? {};\n\n  if (\n    typeof label !== 'string' || !label.trim() ||\n    typeof definition !== 'string' || !definition.trim()\n  ) {\n    throw new Error(`Missing label or definition for group ${index + 1}`);\n  }\n\n  const name = label.trim();\n  const key = name.toLowerCase().replace(/\\s+/g, ' ');\n  if (usedLabels.has(key)) {\n    throw new Error(`Duplicate component label: ${name}`);\n  }\n  usedLabels.add(key);\n\n  if (\n    !membersByCrop ||\n    typeof membersByCrop !== 'object' ||\n    Array.isArray(membersByCrop)\n  ) {\n    throw new Error(`Missing crop matches for ${name}`);\n  }\n\n  const members = Object.entries(membersByCrop).map(([cropKey, partId]) => {\n    if (!partIdsByCrop.get(cropKey)?.has(partId)) {\n      throw new Error(`Invalid part match ${partId} for ${cropKey} in ${name}`);\n    }\n\n    const candidates = candidatesByPart.get(partId) ?? [];\n    candidates.push(name);\n    candidatesByPart.set(partId, candidates);\n    return partId;\n  });\n\n  return { label: name, definition: definition.trim(), members };\n});\n\nconst conflicts = [...candidatesByPart]\n  .filter(([, labels]) => labels.length > 1)\n  .map(([observationId, candidateLabels]) => ({\n    observationId,\n    candidateLabels,\n  }));\n\nconst componentIdByPart = new Map();\nconst components = [];\nconst groupsWithoutMatches = [];\n\nfor (const group of groups) {\n  const members = group.members.filter(\n    partId => candidatesByPart.get(partId).length === 1\n  );\n\n  if (members.length === 0) {\n    groupsWithoutMatches.push(group.label);\n    continue;\n  }\n\n  const id = `component_${String(components.length + 1).padStart(3, '0')}`;\n  components.push({\n    id,\n    label: group.label,\n    definition: group.definition,\n    features: [],\n  });\n\n  for (const partId of members) {\n    componentIdByPart.set(partId, id);\n  }\n}\n\nif (components.length === 0) {\n  throw new Error('No component groups have an unambiguous observation');\n}\n\nconst linkedCrops = crops.map(crop => ({\n  ...crop,\n  observations: crop.observations.map(part => {\n    const componentId = componentIdByPart.get(part.id);\n    return componentId ? { ...part, componentId } : part;\n  }),\n}));\n\nconst catalog = {\n  schemaVersion: 1,\n  components,\n  crops: linkedCrops,\n  review: { conflicts, groupsWithoutMatches },\n};\n\nconst file = Buffer.from(JSON.stringify(catalog, null, 2) + '\\n', 'utf8');\n\nreturn [{\n  json: {\n    components: components.length,\n    crops: linkedCrops.length,\n    matchedObservations: componentIdByPart.size,\n    conflicts,\n    groupsWithoutMatches,\n  },\n  binary: {\n    data: {\n      data: file.toString('base64'),\n      mimeType: 'application/json',\n      fileName: 'component-catalog.json',\n      fileExtension: 'json',\n    },\n  },\n}];"
+        "jsCode": "const rows = $input.all();\nconst {sharedGeometry: reference, seedPriors = {}} = $('Decode Prompt').first().json;\nconst photoSizes = new Map($('Read Photo Dimensions').all().map(({json}) => [json.fileName, [json.imageWidth, json.imageHeight]]));\nconst facePositions = new Set([\"left_face\", \"right_face\", \"rear_face\", \"front_face\", \"bottom_face\", \"top_face\"]);\nconst position = x => Number.isInteger(x) && x >= 0 && x <= 999;\nconst requests = rows.map(({json: response}, i) => {\n  const encoded = $('Encode Step1 Crops').itemMatching(i).json;\n  const crop = $('Prepare Crop Items').itemMatching(i).json;\n  const imageSize = photoSizes.get(crop.fileName);\n  if (!imageSize) throw new Error(`Unknown source image: ${crop.fileName}`);\n  const { cropId } = crop;\n  let parts = [];\n  let status = 'ok';\n  try {\n    if (response.done_reason === 'length') throw new Error('incomplete response');\n    const parsed = JSON.parse(response.message.content);\n    if (!Array.isArray(parsed.parts)) throw new Error('missing part array');\n    parts = parsed.parts.flatMap((part, j) => {\n      const box = part.bounds;\n      if (!Array.isArray(box) || box.length !== 4 || !box.every(position) ||\n          box[0] >= box[2] || box[1] >= box[3] || !part.label?.trim() || !part.definition?.trim()) return [];\n      const [x0, y0, x1, y1] = box;\n      const normalized = [x0, y0, x1, y1];\n      const region = [Math.floor(x0 * crop.width / 999), Math.floor(y0 * crop.height / 999),\n                      Math.ceil(x1 * crop.width / 999), Math.ceil(y1 * crop.height / 999)];\n      return [{ id: `c${i+1}_p${j+1}`, label: part.label, definition: part.definition,\n                visibility: part.visibility, planar: part.planar, normalized, region,\n                visibleFaces: [...new Set((part.visibleFaces ?? []).filter(face => facePositions.has(face)))] }];\n    });\n    if (!parts.length) status = 'no usable parts';\n  } catch (error) {\n    status = error.message;\n  }\n  const { path, width, height } = crop.modelImage;\n  return {cropId, sourcePhoto: crop.fileName, imageSize, preparedCrop: {path, size: [width,height]},\n          cropRectangle: {x: crop.x, y: crop.y, width: crop.width, height: crop.height},\n          status, observations: parts, image: encoded.cropBase64};\n});\nconst descriptions = requests.map(({ image, ...crop }) => crop);\nconst byLabel = new Map();\nconst normalize = label=>label.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();\nfor (const crop of descriptions) {\n  const local = new Map();\n  for (const part of crop.observations) {\n    const key=normalize(part.label);\n    if (!key) continue;\n    if (!local.has(key)) local.set(key,[]);\n    local.get(key).push(part);\n  }\n  for (const [key,parts] of local) {\n    if (parts.length!==1) continue;\n    if (!byLabel.has(key)) byLabel.set(key,[]);\n    byLabel.get(key).push({part:parts[0],crop});\n  }\n}\nconst groups = [...byLabel].sort((a,b)=>a[0].localeCompare(b[0])).map(([key,rows],i)=>({\n  id:`group_${i+1}`,label:rows[0].part.label,definition:rows[0].part.definition,members:rows.map(r=>r.part.id),\n  planarCrops:rows.filter(r=>r.part.planar && r.part.visibility==='visible').map(r=>r.crop.cropId),\n  sourcePhotos:[...new Set(rows.map(r=>r.crop.sourcePhoto))],\n  faceSupport:Object.fromEntries([...facePositions].map(face=>[\n    face,rows.filter(r=>r.part.visibleFaces.includes(face)).map(r=>r.crop.cropId),\n  ]).filter(([,ids])=>ids.length)),\n}));\nconst samples=[];\nfor (const photo of new Set(requests.map(crop=>crop.sourcePhoto))) {\n  const options=requests.filter(crop=>crop.sourcePhoto===photo&&crop.observations.length);\n  options.sort((a,b)=>b.cropRectangle.width*b.cropRectangle.height-a.cropRectangle.width*a.cropRectangle.height);\n  if (options.length) samples.push(options[0]);\n}\nconst strings={type:'string'};\nconst ratio={type:'number',minimum:.16,maximum:2};\nconst face={type:'object',additionalProperties:false,\n  required:['group','facePosition','uRatio','vRatio','thicknessRatio','faceDescription'],\n  properties:{group:{enum:groups.length?groups.map(g=>g.id):['none']},facePosition:{enum:['left_face','right_face','rear_face','front_face','bottom_face','top_face']},uRatio:ratio,vRatio:ratio,thicknessRatio:{type:'number',minimum:.01,maximum:.18},faceDescription:strings}};\nconst relation={type:'object',additionalProperties:false,required:['axis','direction','gapRatio','otherOffsets'],\n  properties:{axis:{enum:['x','y','z']},direction:{enum:['positive','negative']},gapRatio:{type:'number',minimum:0,maximum:1},\n    otherOffsets:{type:'array',minItems:2,maxItems:2,items:{type:'number',minimum:-2,maximum:2}}}};\nconst schema={type:'object',additionalProperties:false,required:['pair','anchorSpanMm','relation','reason'],properties:{\n  pair:{type:'array',maxItems:2,items:face},anchorSpanMm:{type:'number',minimum:20,maximum:5000},relation,reason:strings}};\nconst task=`Select two different existing component groups to approximate as the first two solids of a shared design. Prefer independently measurable rectangular surfaces. The first is a pose anchor; prefer broad planar faces with four individually visible corners and coverage in planarCrops across original photos. A thin rim or near-collinear face is poor pose evidence. The second offers an independent, co-visible face that constrains relative placement. Use group IDs without changing their meaning; return an empty pair when evidence is insufficient.\nUse a right-handed local frame: +X to the object's right, +Y toward its front, +Z upward. Choose facePosition by the direction the measured surface faces in that object frame. Use faceSupport to prefer a pose-anchor face identifiable in at least two crops. Opposite faces of the same component give different physical corners. A horizontal surface uses top_face or bottom_face. A vertical surface across the object width uses front_face or rear_face. A vertical surface along its depth uses left_face or right_face. Describe one exact, visible physical rectangle, distinguishing it from adjacent surfaces.\nanchorSpanMm is an assumed scale. Each plate has two in-plane span ratios uRatio and vRatio in ascending XYZ-axis order after omitting the normal axis, and a thicknessRatio, all relative to anchorSpanMm. On the first plate make the larger in-plane ratio 1. The relation places the second plate beyond the first on one separation axis with the stated direction and a nonnegative gap ratio. otherOffsets gives signed center offsets on the remaining two axes in ascending XYZ order, also in anchor spans. Before returning the pair, check the following against the target description and images.\nRead uRatio and vRatio back as lengths along the two specified physical axes. Check which axis should be longer using a near-straight view when available.\nInterpret relation as the placement of the second solid relative to the anchor in the object frame. Check that the signed separation and the other signed offsets put it on the physically correct side and at the correct height. Use the axis that can separate the two solids with the smallest supported gap, and keep the other offsets close to the visible arrangement. Report the face evidence and the relative placement in reason. The user message identifies the attached crops in order.`;\nconst targetReference=reference;\nconst taskInput={sampleCropIds:samples.map(c=>c.cropId),groups:groups.map(({members,...group})=>({...group,support:members.length})),\n                 crops:descriptions.map(c=>({id:c.cropId,sourcePhoto:c.sourcePhoto,labels:c.observations.map(p=>p.label)}))};\nreturn [{json:{crops:descriptions,groups,seedPriors,request:{model:'qwen3.6:35b',stream:false,think:false,\n    format:schema,options:{temperature:0,num_predict:1000},messages:[\n      {role:'system',content:task},{role:'user',content:JSON.stringify({targetReference,taskInput}),images:samples.map(c=>c.image)},\n    ]}}}];\n"
       },
+      "name": "Prepare Part Inventory",
+      "id": "c5cbf7ed-a635-45f6-b10b-611592671df0",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -240,
+        -434,
         320
-      ],
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ollama:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.request) }}",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "name": "Propose Initial Assembly",
+      "id": "20e3d80a-73d5-4cb1-b326-52d3236ba248",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -242,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $('Prepare Part Inventory').first().json;\nconst response = $input.first().json;\nif (response.done_reason === 'length' || !response.message?.content) throw new Error('Incomplete geometry proposal');\nconst raw = JSON.parse(response.message.content);\nconst parts = new Map(input.crops.flatMap(c=>c.observations.map(p=>[p.id,{...p,cropId:c.cropId}])));\nconst groups = new Map();\nconst candidates = new Map();\nconst labels = new Set();\nfor (const row of input.groups) {\n  if (!row.id || groups.has(row.id) || !row.label?.trim() || !row.definition?.trim()) continue;\n  const key = row.label.trim().toLowerCase();\n  if (labels.has(key)) continue;\n  labels.add(key);\n  const group = {id:`component_${String(groups.size+1).padStart(3,'0')}`,\n                 label:row.label,definition:row.definition,features:[]};\n  groups.set(row.id, group);\n  const viewed = new Set();\n  for (const id of row.members) {\n    const part = parts.get(id);\n    if (!part || viewed.has(part.cropId)) continue;\n    viewed.add(part.cropId);\n    const choices = candidates.get(id) ?? [];\n    choices.push(group.id);\n    candidates.set(id, choices);\n  }\n}\nconst conflicts = [...candidates].filter(([,choices])=>choices.length>1).map(([id,choices])=>({id,candidateComponentIds:choices}));\nconst crops = input.crops.map(c=>({...c,observations:c.observations.map(part=>{\n  const ids = candidates.get(part.id) ?? [];\n  return ids.length===1 ? {...part,componentId:ids[0]} : part;\n})}));\nconst catalog = {schemaVersion:2,components:[...groups.values()],crops,review:{conflicts}};\n\nfunction planPair() {\n  if (raw.pair.length !== 2 || raw.pair[0].group === raw.pair[1].group) throw new Error('Two distinct parts were not proposed');\n  const labelKey = label => label.trim().toLowerCase();\n  const axis = ['x','y','z'];\n  const faces = {left_face:[0,'min'],right_face:[0,'max'],rear_face:[1,'min'],front_face:[1,'max'],bottom_face:[2,'min'],top_face:[2,'max']};\n  const cropById = new Map(crops.map(crop=>[crop.cropId,crop]));\n  const priors = input.seedPriors ?? {};\n  const seedNotes = [];\n  function inRange(value, range, label) {\n    if (!range) return value;\n    if (!Array.isArray(range) || range.length!==2 || !range.every(Number.isFinite) || range[0]>range[1]) {\n      throw new Error(`Invalid starting range for ${label}`);\n    }\n    if (value >= range[0] && value <= range[1]) return value;\n    seedNotes.push(`Applied the source range for ${label}.`);\n    return (range[0]+range[1])/2;\n  }\n  const firstGroup = groups.get(raw.pair[0].group);\n  if (!firstGroup) throw new Error('Unknown proposed pose anchor');\n  const scale = inRange(raw.anchorSpanMm,priors.anchorSpanMm?.[labelKey(firstGroup.label)],'anchor span');\n  if (!Number.isFinite(scale) || scale<20 || scale>5000) throw new Error('Invalid assumed scale');\n  const definitions = raw.pair.map((part,index)=>{\n    const group = groups.get(part.group);\n    const [normal] = faces[part.facePosition] ?? [-1];\n    const ratios = [part.uRatio,part.vRatio];\n    const safe = ratios.every(r=>Number.isFinite(r)&&r>=.16&&r<=2) &&\n      Number.isFinite(part.thicknessRatio)&&part.thicknessRatio>=.01&&part.thicknessRatio<=.18;\n    if (!group || normal<0 || !safe || !part.faceDescription?.trim()) {\n      throw new Error('Invalid plate or face in the assembly proposal');\n    }\n    let facePosition = part.facePosition;\n    let faceDescription = part.faceDescription;\n    if (index===0) {\n      const inventory = input.groups.find(row=>row.id===part.group);\n      const opposite = Object.keys(faces).find(face=>face!==facePosition && faces[face][0]===normal);\n      const viewCount = face => new Set((inventory?.faceSupport?.[face] ?? [])\n        .map(id=>cropById.get(id)?.sourcePhoto).filter(Boolean)).size;\n      if (viewCount(opposite)>=2 && viewCount(opposite)>viewCount(facePosition)) {\n        facePosition=opposite;\n        faceDescription=`The ${opposite.replace('_face','')} broad face of this component in the object frame.`;\n        seedNotes.push('Selected the anchor face with support from more source photos.');\n      }\n    }\n    ratios.splice(normal,0,part.thicknessRatio);\n    const aspect = priors.aspectRatios?.[labelKey(group.label)];\n    if (aspect) {\n      const [a,b] = aspect.axes.map(name=>axis.indexOf(name));\n      if (a<0 || b<0 || a===b) throw new Error('Invalid axes in the starting aspect ratio');\n      const ratio=inRange(ratios[a]/ratios[b],aspect.range,`${group.label} aspect ratio`);\n      if (ratio<=0 || !Number.isFinite(ratio)) throw new Error('Invalid starting aspect ratio');\n      ratios[b]=ratios[a]/ratio;\n    }\n    const factor = index===0 ? scale/Math.max(...ratios) : scale;\n    const sizeMm = ratios.map(value=>value*factor);\n    return {...part,facePosition,faceDescription,faceAxis:axis[normal],faceSide:faces[facePosition][1],\n      sizeMm,componentId:group.id,label:group.label,key:`part_${index+1}`};\n  });\n  const [anchor,second] = definitions;\n  const shows = (crop, definition) => crop.observations.some(\n    observation => observation.componentId === definition.componentId && observation.planar);\n  const supported = crops.filter(crop => shows(crop,anchor));\n  if (supported.length<2 || !supported.some(crop=>shows(crop,second))) {\n    throw new Error('The proposed parts lack two anchor views and a co-visible second part');\n  }\n  const rawRelation = raw.relation;\n  const directionSign = value => value==='positive' ? 1 : value==='negative' ? -1 : 0;\n  if (!axis.includes(rawRelation?.axis) || !directionSign(rawRelation.direction) ||\n      !Number.isFinite(rawRelation.gapRatio) || rawRelation.gapRatio<0 || rawRelation.gapRatio>1 ||\n      rawRelation.otherOffsets?.length!==2 || !rawRelation.otherOffsets.every(n=>Number.isFinite(n)&&Math.abs(n)<=2)) {\n    throw new Error('Invalid relative plate placement');\n  }\n  const anchorKey = labelKey(anchor.label);\n  const secondKey = labelKey(second.label);\n  const placement = (priors.relativePlacements ?? []).find(row=>\n    (row.from===anchorKey && row.to===secondKey) || (row.to===anchorKey && row.from===secondKey));\n  const reversed = placement?.to===anchorKey;\n  const separationAxis = placement?.axis ?? rawRelation.axis;\n  const separating = axis.indexOf(separationAxis);\n  const sign = directionSign(placement?.direction ?? rawRelation.direction)*(reversed?-1:1);\n  if (separating<0 || !sign) throw new Error('Invalid source placement prior');\n  if (placement) seedNotes.push(`Used the source placement of ${second.label} relative to ${anchor.label}.`);\n  if (placement && !reversed) {\n    for (const [name,range] of Object.entries(placement.toSpanRatios ?? {})) {\n      const i=axis.indexOf(name);\n      if (i<0) throw new Error('Invalid axis of a source span');\n      second.sizeMm[i]=scale*inRange(second.sizeMm[i]/scale,range,`${second.label} span on ${name}`);\n    }\n  }\n  if (second.sizeMm.some(value=>!Number.isFinite(value)||value<=0)) throw new Error('Invalid starting span');\n  const rawOffsets = new Map(axis.filter(name=>name!==rawRelation.axis).map((name,i)=>[name,rawRelation.otherOffsets[i]]));\n  const gap = inRange(rawRelation.gapRatio,placement?.gapRatio,'inter-part gap');\n  const offsetRanges = axis.map(name=>{\n    const range = placement?.offsetRatios?.[name];\n    return range && reversed ? [-range[1],-range[0]] : range;\n  });\n  const centerCoordinate = (i, ratio) => i===separating\n    ? sign*((anchor.sizeMm[i]+second.sizeMm[i])/2+ratio*scale) : ratio*scale;\n  const centerRatios = axis.map((name,i)=>i===separating ? gap\n    : inRange(rawOffsets.get(name) ?? 0,offsetRanges[i],`offset on ${name}`));\n  const origins = [\n    anchor.sizeMm.map(s=>-s/2),\n    second.sizeMm.map((s,i)=>centerCoordinate(i,centerRatios[i])-s/2),\n  ];\n  const maxAxis = anchor.sizeMm.indexOf(Math.max(...anchor.sizeMm));\n  const reason = seedNotes.length ? seedNotes.join(' ') : raw.reason;\n  const geometry = {frame:'X across from object left to right, +Y toward front, and +Z up. Dimensions are millimeters.',\n    scale:{parameter:'anchor_scale',kind:'assumed',note:'Starting estimate for the longest dimension of the pose anchor.'},\n    assumptions:[reason],parameters:{anchor_scale:{initial:scale,lower:scale,upper:scale}},nodes:{},components:{},features:{}};\n  const faceNames = [['left','right'],['rear','front'],['lower','upper']];\n  const secondNormal = axis.indexOf(second.faceAxis);\n  const linearAxes = [0,1,2].filter(i=>i!==separating);\n  const offsetSpan = i => offsetRanges[i] ? offsetRanges[i][1]-offsetRanges[i][0] : 0;\n  const widest = [...linearAxes].reverse().sort((a,b)=>offsetSpan(b)-offsetSpan(a))[0];\n  const additional = secondNormal !== separating ? secondNormal : widest;\n  const release = [separating,additional];\n  for (const i of release) {\n    const initial = origins[1][i];\n    const span = Math.max(12,Math.min(scale*.18,140));\n    const key = `second_${axis[i]}`;\n    const range = i===separating ? placement?.gapRatio : offsetRanges[i];\n    let lower=initial-span,upper=initial+span;\n    if (range) {\n      const positions=range.map(r=>centerCoordinate(i,r)-second.sizeMm[i]/2);\n      lower=Math.min(...positions);\n      upper=Math.max(...positions);\n    }\n    if (i===separating) {\n      if (sign>0) lower=Math.max(lower,origins[0][i]+anchor.sizeMm[i]);\n      else upper=Math.min(upper,origins[0][i]-second.sizeMm[i]);\n    }\n    geometry.parameters[key]={initial,lower,upper};\n  }\n  for (const [index,definition] of definitions.entries()) {\n    const {key,componentId,facePosition} = definition;\n    const origin = origins[index].map((x,i)=>index===1&&release.includes(i)?`second_${axis[i]}`:x);\n    const size = definition.sizeMm.map((x,i)=>index===0&&i===maxAxis?'anchor_scale':x);\n    geometry.nodes[key]={op:'box',origin,size};\n    geometry.components[componentId]=key;\n    const normal=axis.indexOf(definition.faceAxis);\n    const [u,v]=[0,1,2].filter(i=>i!==normal);\n    const opposite=Object.keys(faces).find(face=>face!==facePosition && faces[face][0]===normal);\n    const measurableFaces=index===0 ? [facePosition,opposite] : [facePosition];\n    definition.landmarkFaces=measurableFaces.map((face,faceIndex)=>{\n      const prefix=faceIndex===0 ? key : `${key}_opposite`;\n      const max=faces[face][1]==='max';\n      const landmarks=[[0,0],[1,0],[1,1],[0,1]].map(([a,b],corner)=>{\n        const id=`${prefix}_corner_${corner+1}`;\n        const high=[false,false,false]; high[normal]=max; high[u]=!!a; high[v]=!!b;\n        const point=origin.map((value,i)=>high[i]?`(${value})+(${size[i]})`:value);\n        geometry.features[id]={component:componentId,point};\n        return {id,kind:'point',description:`The physical ${faceNames[u][a]} and ${faceNames[v][b]} corner of this face in the object frame.`};\n      });\n      for (let i=0;i<4;i++) {\n        const a=landmarks[i].id,b=landmarks[(i+1)%4].id;\n        geometry.features[`${prefix}_edge_${i+1}`]={component:componentId,\n          curve:[{kind:'line',points:[geometry.features[a].point,geometry.features[b].point]}]};\n      }\n      // The listed in-plane axes define a surface normal. Image Y points down.\n      const outward = max ? 1 : -1;\n      const axisNormal = normal===1 ? -1 : 1;\n      const winding = outward*axisNormal < 0 ? 'clockwise' : 'counterclockwise';\n      const prior=priors.aspectRatios?.[labelKey(definition.label)];\n      const aspectRange=prior?.axes[0]===axis[u] && prior.axes[1]===axis[v] ? prior.range\n        : prior?.axes[0]===axis[v] && prior.axes[1]===axis[u] ? [1/prior.range[1],1/prior.range[0]] : undefined;\n      return {position:face,description:`The broad surface facing ${face.replace('_face','')} in the object frame.`,\n        imageWinding:winding,aspectRange,landmarks};\n    });\n    catalog.components.find(c=>c.id===componentId).features=definition.landmarkFaces.flatMap(face=>face.landmarks);\n  }\n  return {status:'proposed',definitions,geometry,supportedCrops:supported.map(c=>c.cropId),reason};\n}\nlet plan;\ntry {plan=planPair();} catch (error) {plan={status:'needs-evidence',reason:error.message,proposal:raw.pair};}\ncatalog.assemblyProposal={status:plan.status,reason:plan.reason};\nconst outputRoot=$('Archive Run').first().json.step2 + '/';\nfunction file(fileName,value,json={}) {\n  const data=Buffer.from(JSON.stringify(value,null,2)+'\\n').toString('base64');\n  return {json:{...json,outputPath:outputRoot+fileName},\n    binary:{data:{data,mimeType:'application/json',fileName,fileExtension:'json'}}};\n}\nconst pending={status:'awaiting-review',reason:plan.status==='proposed'?'Landmark measurements and review pending.':plan.reason};\nreturn [file('fit-handoff.json',pending,{catalog,plan}),file('component-catalog.json',catalog)];\n"
+      },
+      "name": "Validate Catalog and Seed",
       "id": "b2000077-35ef-4a43-a2d4-7a3409d95cc3",
-      "name": "Build Component Catalog"
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -50,
+        320
+      ]
     },
     {
       "parameters": {
         "operation": "write",
-        "fileName": "/workspace/n8n/image-to-freecad/step2/component-catalog.json",
+        "fileName": "={{ $json.outputPath }}",
         "options": {}
       },
+      "name": "Write Component Catalog",
+      "id": "8ab6539d-b244-4c75-94f1-3900716a8df8",
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1.1,
       "position": [
-        -64,
+        126,
         320
-      ],
-      "id": "8ab6539d-b244-4c75-94f1-3900716a8df8",
-      "name": "Write Component Catalog"
+      ]
     },
     {
       "parameters": {
-        "jsCode": "const buffer = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst catalog = JSON.parse(buffer.toString('utf8'));\n\nconst cropImages = new Map(\n  $('Write Step1 Crops').all().map(({ json, binary }) => [\n    json.fileName.split('/').pop(),\n    binary?.data,\n  ])\n);\n\nconst palette = [\n  ['cyan', '#00eaff'], ['yellow', '#ffe033'],\n  ['magenta', '#fb5bdf'], ['lime', '#9dff53'],\n  ['blue', '#6095ff'], ['pink', '#ff96aa'],\n  ['teal', '#35dfb0'], ['violet', '#bc94ff'],\n];\n\nconst components = new Map(catalog.components.map((component, index) => [\n  component.id,\n  { ...component, color: palette[index % palette.length] },\n]));\nconst conflicts = new Set(\n  (catalog.review?.conflicts ?? []).map(conflict => conflict.observationId)\n);\n\nreturn catalog.crops.map(crop => {\n  const image = cropImages.get(crop.cropId);\n  if (!image) throw new Error(`Missing Stage 1 image for ${crop.cropId}`);\n\n  const { width, height } = crop.cropRectangle;\n  const marks = [];\n  const legend = [];\n\n  for (const part of crop.observations) {\n    const component = components.get(part.componentId);\n    const conflict = conflicts.has(part.id);\n    const [colorName, color] = component?.color ??\n      (conflict ? ['orange', '#ff872c'] : ['gray', '#c5cbd2']);\n\n    legend.push({\n      observationId: part.id,\n      observedLabel: part.label,\n      componentId: part.componentId ?? null,\n      catalogLabel: component?.label ?? null,\n      status: conflict ? 'conflict' : component ? 'assigned' : 'unassigned',\n      color: colorName,\n    });\n\n    for (const landmark of part.landmarks) {\n      const points = landmark.pixels;\n      if (points.some(([x, y]) =>\n        !Number.isInteger(x) || !Number.isInteger(y) ||\n        x < 0 || x >= width || y < 0 || y >= height\n      )) {\n        throw new Error(`Landmark ${landmark.id} is outside ${crop.cropId}`);\n      }\n\n      if (landmark.kind === 'edge' && points.length >= 2) {\n        const path = points.map(([x, y]) => `${x},${y}`).join(' ');\n        const line = `points=\"${path}\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"`;\n        marks.push(`<polyline ${line} stroke=\"#202025\" stroke-width=\"5\"/>`);\n        marks.push(`<polyline ${line} stroke=\"${color}\" stroke-width=\"2.5\"/>`);\n      }\n\n      for (const [x, y] of points) {\n        const radius = landmark.kind === 'point' ? 4 : 2.5;\n        marks.push(`<circle cx=\"${x}\" cy=\"${y}\" r=\"${radius}\" fill=\"${color}\" stroke=\"#202025\" stroke-width=\"1.5\"/>`);\n      }\n    }\n  }\n\n  const svg = `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${width}\" height=\"${height}\">${marks.join('')}</svg>`;\n  return {\n    json: {\n      cropId: crop.cropId,\n      legend,\n      outputPath: `/workspace/n8n/image-to-freecad/step2/${crop.cropId.replace(/\\.png$/i, '')}__review.png`,\n    },\n    binary: {\n      data: image,\n      markers: {\n        data: Buffer.from(svg, 'utf8').toString('base64'),\n        mimeType: 'image/svg+xml',\n        fileName: 'markers.svg',\n        fileExtension: 'svg',\n      },\n    },\n  };\n});"
+        "jsCode": "const {catalog,plan}=$('Validate Catalog and Seed').first().json;\nif (plan.status!=='proposed') return [];\nconst crops = catalog.crops.filter(c=>plan.supportedCrops.includes(c.cropId));\nconst images = new Map($('Encode Step1 Crops').all().map(({json}) => [json.cropId, json.cropBase64]));\nconst candidates = crops.map(crop=>{\n  const observations=plan.definitions.map(d=>crop.observations.find(o=>o.componentId===d.componentId&&o.planar));\n  const faceMatches=observations.map((observation,i)=>\n    plan.definitions[i].landmarkFaces.some(face=>observation?.visibleFaces?.includes(face.position)));\n  const anchor=observations[0];\n  const preferred=anchor?.visibleFaces?.includes(plan.definitions[0].facePosition)??false;\n  const [x,y,r,b]=anchor?.region??[0,0,0,0];\n  const anchorDetail=Math.min(r-x,b-y)*(anchor?.visibility==='visible'?1:0.65);\n  return {crop,observations,preferred,anchorMatches:faceMatches[0],secondaryMatches:faceMatches[1],anchorDetail};\n});\ncandidates.sort((a,b)=>\n  Number(b.preferred)-Number(a.preferred) || Number(b.anchorMatches)-Number(a.anchorMatches) ||\n  b.anchorDetail-a.anchorDetail || Number(b.secondaryMatches)-Number(a.secondaryMatches));\nconst samples=[];\nconst photos=new Set();\nfor (const item of candidates) {\n  if (samples.length===4) break;\n  if (!item.anchorMatches || photos.has(item.crop.sourcePhoto)) continue;\n  photos.add(item.crop.sourcePhoto);\n  samples.push(item);\n}\nfor (const item of candidates) {\n  if (samples.length===4) break;\n  if (item.anchorMatches && !samples.includes(item)) samples.push(item);\n}\nfor (const item of candidates) {\n  if (samples.length===4) break;\n  if (!samples.includes(item)) samples.push(item);\n}\nif (!samples.some(item=>item.observations[1])) {\n  const joint = candidates.find(item=>item.observations[1]);\n  if (joint) samples[samples.length-1] = joint;\n}\nreturn samples.flatMap(({crop, observations}) => {\n  const cropBase64 = images.get(crop.cropId);\n  if (!cropBase64) throw new Error(`Missing prepared image for ${crop.cropId}`);\n  const {cropId, sourcePhoto, imageSize, cropRectangle, preparedCrop} = crop;\n  return plan.definitions.flatMap((def, i) => observations[i] ? [{json: {\n    cropId, sourcePhoto, imageSize, cropRectangle, preparedCrop, cropBase64,\n    componentId: def.componentId, label: def.label, face: def.faceDescription,\n    facePosition: def.facePosition, inventoryFaces: observations[i].visibleFaces ?? [],\n    approximateBounds: observations[i].normalized, landmarkFaces: def.landmarkFaces, retryCount: 0,\n  }}] : []);\n});\n"
       },
+      "name": "Prepare Landmark Requests",
+      "id": "53a74783-cf77-42a6-a391-c7a2aaf575ca",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        128,
+        318,
         320
-      ],
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ollama:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model:'muse-glimmer-1.5:30b',stream:false,think:'low',options:{temperature:0,num_predict:1500},\n  format:{type:'object',additionalProperties:false,required:['observedFace','faceVisibility','points'],properties:{\n    observedFace:{enum:['left_face','right_face','rear_face','front_face','bottom_face','top_face','unknown']},\n    faceVisibility:{enum:['visible','partial','hidden','uncertain']},\n    points:{type:'array',maxItems:4,items:{type:'object',additionalProperties:false,required:['feature','visibility','xy'],properties:{\n      feature:{enum:$json.landmarkFaces.flatMap(face=>face.landmarks.map(l=>l.id))},visibility:{enum:['visible','hidden','cropped','uncertain']},\n      xy:{type:'array',maxItems:2,items:{type:'integer',minimum:0,maximum:999} },\n    } } },\n  } },\n  messages:[{role:'system',content:\"Inspect the supplied image of one physical instance. Identify which broad physical face of the named component is shown, using the object frame and the view of neighboring parts. Select one of the listed faces as observedFace, or return unknown when neither can be identified. Judge the visible face from the image even when a different face was used to start the assembly. Approximate component bounds only help locate the part.\\n\\nFor each feature of that face, follow its physical boundaries into the junction. A bevel, frame, adjacent component, nearby object, cropped edge, or patch of background can create a false corner. Assign object-relative IDs from the physical orientation of the instance. Use only IDs listed for the one observed face. Report a point only when the physical corner and its identity are individually visible. For a hidden, cropped, or uncertain feature, give its state and an empty xy array. Use each feature ID at most once. Use x,y integers from 0 to 999 normalized independently over the entire supplied image.\\n\\n\\n\\nUse the exact boundary defined in the target reference. For each requested corner, find the junction of its two named boundaries on this broad surface. A boundary defined by endpoints may have no continuous visible seam. Check the exact endpoint along the physical edge before assigning coordinates.\\n\\nCheck the expected image winding from the listed order of the corner IDs when enough points are visible. A reversal can indicate switched physical sides or a misidentified face.\"},\n    {role:'user',content:JSON.stringify({targetReference:$('Decode Prompt').first().json.sharedGeometry,\n      view:{component:$json.label,approximateBounds:$json.approximateBounds,faces:$json.landmarkFaces} }),images:[$json.cropBase64]}]\n}) }}",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "name": "Measure Landmark Candidates",
+      "id": "fc1b7521-70cc-4e32-b96d-8a9fb6ad0287",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -818,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const {plan} = $('Validate Catalog and Seed').first().json;\nconst photos = {};\nconst instances = [];\nconst imageIds = new Map();\nconst instanceByCrop = new Map();\nconst items = [];\nconst issues = [];\nconst reviews = [];\nconst measurable = new Set(['visible','partial']);\n\nfunction readPoints(estimate, request) {\n  const points = new Map();\n  const face = request.landmarkFaces.find(row=>row.position===estimate?.observedFace);\n  if (!face || !measurable.has(estimate.faceVisibility) || !Array.isArray(estimate.points)) return points;\n  const valid = new Set(face.landmarks.map(l=>l.id));\n  const seen = new Set();\n  for (const point of estimate.points) {\n    if (!valid.has(point.feature)) continue;\n    if (seen.has(point.feature)) {\n      points.delete(point.feature);\n      continue;\n    }\n    seen.add(point.feature);\n    const xy = point.xy;\n    if (point.visibility === 'visible' && Array.isArray(xy) && xy.length === 2 &&\n        xy.every(n => Number.isInteger(n) && n >= 0 && n <= 999)) points.set(point.feature,xy);\n  }\n  return points;\n}\n\n// A plane homography maps the unit square to the four image corners.\n// In calibrated image coordinates the lengths of its first two columns\n// are proportional to the physical side lengths.\nfunction estimateAspect(corners, photo) {\n  const [cx,cy] = photo.size.map(size=>size/2);\n  const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]] = corners.map(([x,y])=>[\n    (x-cx)/photo.focalPx,(y-cy)/photo.focalPx,\n  ]);\n  const dx1=x1-x2, dx2=x3-x2, dx3=x0-x1+x2-x3;\n  const dy1=y1-y2, dy2=y3-y2, dy3=y0-y1+y2-y3;\n  const determinant=dx1*dy2-dx2*dy1;\n  if (Math.abs(determinant)<1e-10) return null;\n  const u=(dx3*dy2-dx2*dy3)/determinant, v=(dx1*dy3-dx3*dy1)/determinant;\n  const width=Math.hypot(x1-x0+u*x1,y1-y0+u*y1,u);\n  const height=Math.hypot(x3-x0+v*x3,y3-y0+v*y3,v);\n  return height>0 ? width/height : null;\n}\n\nfor (const [i,{json: response}] of $input.all().entries()) {\n  const request = $('Prepare Landmark Review').itemMatching(i).json;\n  const {cropId,componentId,sourcePhoto,cropRectangle} = request;\n  if (!imageIds.has(sourcePhoto)) {\n    const id = `img${imageIds.size+1}`;\n    imageIds.set(sourcePhoto,id);\n    photos[id] = {fileName:sourcePhoto,size:request.imageSize,\n      focalPx:Math.round(Math.max(...request.imageSize)*1.025),cameraSource:'assumed fixed focal; principal point at source-image center'};\n  }\n  const image = imageIds.get(sourcePhoto);\n  if (!instanceByCrop.has(cropId)) {\n    const row = {id:`instance${instances.length+1}`,image,cropId,cropRectangle,preparedCrop:request.preparedCrop};\n    instanceByCrop.set(cropId,row);\n    instances.push(row);\n  }\n  const instance = instanceByCrop.get(cropId).id;\n  const first = request.initialEstimate;\n  let second = null;\n  try {\n    if (response.done_reason !== 'length') second = JSON.parse(response.message.content);\n  } catch {\n    // Missing or malformed responses are recorded below.\n  }\n  const review = {cropId,componentId,facePosition:request.facePosition,retryCount:request.retryCount,\n    first,review:second,acceptedFeatures:[]};\n  reviews.push(review);\n  const recordIssue = reason => issues.push({cropId,component:componentId,reason});\n  const firstPoints = readPoints(first,request);\n  const secondPoints = readPoints(second,request);\n  if (!first || !second) {\n    recordIssue('missing or incomplete measurement or review');\n    continue;\n  }\n  if (!measurable.has(first.faceVisibility) || !measurable.has(second.faceVisibility) ||\n      first.observedFace !== second.observedFace ||\n      !request.landmarkFaces.some(face=>face.position===second.observedFace)) {\n    recordIssue('requested face visibility was not confirmed');\n    continue;\n  }\n  if (request.inventoryFaces.length && !request.inventoryFaces.includes(second.observedFace)) {\n    recordIssue('the agreed measurement face differs from the inventory face');\n  }\n  const {x,y,width,height} = cropRectangle;\n  const tolerancePx = Math.max(4,Math.min(12,Math.hypot(width,height)*0.02));\n  const toSource = ([u,v]) => [x+Math.round(u*(width-1)/999),y+Math.round(v*(height-1)/999)];\n  const face = request.landmarkFaces.find(row=>row.position===second.observedFace);\n  const reviewCorners = face.landmarks.map(l=>secondPoints.get(l.id));\n  const initialCorners = face.landmarks.map(l=>firstPoints.get(l.id));\n  const complete = reviewCorners.every(Boolean) ? reviewCorners : initialCorners;\n  if (complete.every(Boolean) && face.aspectRange) {\n    const aspect = estimateAspect(complete.map(toSource),photos[image]);\n    review.estimatedAspect = aspect;\n    const [lower,upper] = face.aspectRange;\n    if (aspect === null || !Number.isFinite(aspect) || aspect < lower || aspect > upper) {\n      recordIssue('corner rectangle does not match the source aspect range at the assumed focal length');\n      continue;\n    }\n  }\n  const accepted = new Map();\n  for (const [feature, point] of secondPoints) {\n    if (!firstPoints.has(feature)) continue;\n    const a = toSource(firstPoints.get(feature)), b = toSource(point);\n    if (Math.hypot(a[0]-b[0],a[1]-b[1]) <= tolerancePx) accepted.set(feature,b);\n  }\n  if (!accepted.size) {\n    recordIssue('no visible corner agreed with self-review');\n    continue;\n  }\n  const corners = face.landmarks.map(l=>accepted.get(l.id)).filter(Boolean);\n  if (corners.length>=3) {\n    const direction = face.imageWinding==='clockwise' ? 1 : -1;\n    const validWinding = corners.every((a,j)=>{\n      const b=corners[(j+1)%corners.length], c=corners[(j+2)%corners.length];\n      const turn=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);\n      return turn*direction>0;\n    });\n    if (!validWinding) {\n      recordIssue('corner order is mirrored, degenerate, or self-intersecting for this physical face');\n      continue;\n    }\n  }\n  review.acceptedFeatures = [...accepted.keys()];\n  for (const [feature,point] of accepted) {\n    items.push({image,instance,component:componentId,feature,kind:'point',pixels:[point],\n      source:'vision_model',visibility:'visible',note:'Model and self-review agree. Independent review is pending.'});\n  }\n}\nconst anchorFeatureSets = plan.definitions[0].landmarkFaces.map(face=>face.landmarks.map(l=>l.id));\nconst anchorFeatures = anchorFeatureSets.flat();\nconst anchor = new Set(anchorFeatures);\nconst candidateCoverage = instances.map(({id,cropId})=>({\n  cropId,anchorPoints:items.filter(row=>row.instance===id && anchor.has(row.feature)).length,\n  secondaryPoints:items.filter(row=>row.instance===id && !anchor.has(row.feature)).length,\n}));\nconst manifest = {photos,instances,anchorFeatures,anchorFeatureSets};\nconst files = {\n  'assembly-seed.json':plan.geometry,\n  'crop-manifest.json':manifest,\n  'candidate-observations.json':{version:1,items},\n  'review-status.json':{status:'candidates-only',reason:'Only independently reviewed points may enter the fit.',\n    issues,proposal:plan.reason,measurementRequests:reviews.length,proposalCount:items.length,\n    candidateCoverage,reviews},\n};\nconst base = $('Archive Run').first().json.step2 + '/';\nreturn Object.entries(files).map(([fileName,value])=>({json:{fileName,outputPath:base+fileName,payload:value},\n  binary:{data:{data:Buffer.from(JSON.stringify(value,null,2)+'\\n').toString('base64'),mimeType:'application/json',fileName,fileExtension:'json'}}}));\n"
+      },
+      "name": "Build Candidate Packet",
+      "id": "d59b8546-5240-46e2-90a0-0244f4191685",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -210,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $json.outputPath }}",
+        "options": {}
+      },
+      "name": "Write Candidate Packet",
+      "id": "86cdaf74-b2df-4f85-854b-b479468499f8",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        -2,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const {plan}=$('Validate Catalog and Seed').first().json;\nconst items=$('Build Candidate Packet').all().find(i=>i.json.fileName==='candidate-observations.json').json.payload.items;\nconst manifest=$('Build Candidate Packet').all().find(i=>i.json.fileName==='crop-manifest.json').json.payload;\nconst reviews=$('Build Candidate Packet').all().find(i=>i.json.fileName==='review-status.json').json.payload.reviews;\nconst images=new Map($('Write Step1 Crops').all().map(({json,binary})=>[json.modelImage.path,binary.data]));\nconst colors=new Map(plan.definitions.map((part,index)=>[part.componentId,['#00e7ff','#ff66cf'][index]]));\nreturn manifest.instances.map(instance=>{\n  const {width,height,x,y}=instance.cropRectangle;\n  const {path,size:[modelWidth,modelHeight]}=instance.preparedCrop;\n  const sx=(modelWidth-1)/Math.max(1,width-1);\n  const sy=(modelHeight-1)/Math.max(1,height-1);\n  const proposals=reviews.filter(review=>review.cropId===instance.cropId).flatMap(review=>{\n    const color=colors.get(review.componentId);\n    return [review.first,review.review].flatMap((estimate,index)=>(Array.isArray(estimate?.points)?estimate.points:[]).flatMap(point=>{\n      if (point.visibility!=='visible' || !Array.isArray(point.xy) || point.xy.length!==2 ||\n          !point.xy.every(value=>Number.isInteger(value)&&value>=0&&value<=999)) return [];\n      const cx=point.xy[0]*(modelWidth-1)/999, cy=point.xy[1]*(modelHeight-1)/999;\n      return index===0\n        ? '<path d=\"M '+(cx-5)+' '+cy+' h 10 m -5 -5 v 10\" stroke=\"'+color+'\" stroke-width=\"2\"/>'\n        : '<circle cx=\"'+cx+'\" cy=\"'+cy+'\" r=\"7\" fill=\"none\" stroke=\"'+color+'\" stroke-width=\"2\"/>';\n    }));\n  }).join('');\n  const markers=items.filter(o=>o.instance===instance.id).map(o=>{\n    const [px,py]=o.pixels[0];const color=colors.get(o.component);\n    return `<circle cx=\"${(px-x)*sx}\" cy=\"${(py-y)*sy}\" r=\"5\" fill=\"${color}\" stroke=\"#111\" stroke-width=\"2\"/>`;\n  }).join('');\n  const svg=`<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${modelWidth}\" height=\"${modelHeight}\">${proposals}${markers}</svg>`;\n  const fileName=instance.cropId.replace(/(?:__model)?\\.png$/,'__fit-candidates.png');\n  return {json:{outputPath:$('Archive Run').first().json.step2 + '/' + fileName,cropId:instance.cropId},\n    binary:{data:images.get(path), markers:{data:Buffer.from(svg).toString('base64'),mimeType:'image/svg+xml',fileExtension:'svg',fileName:'markers.svg'}}};\n});\n"
+      },
+      "name": "Prepare Landmark Overlays",
       "id": "e1f0e86f-56db-4ff8-a12e-d175ea5c3441",
-      "name": "Prepare Catalog Overlays"
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2,
+        736
+      ]
     },
     {
       "parameters": {
@@ -286,14 +357,44 @@
           "format": "png"
         }
       },
+      "name": "Composite Landmark Overlay",
+      "id": "6e3218d0-cd87-4fb5-9a4d-3535d904064b",
       "type": "n8n-nodes-base.editImage",
       "typeVersion": 2,
       "position": [
-        320,
-        320
+        206,
+        736
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $('Archive Run').first().json.step2 + '/reviewed-measurements.json' }}",
+        "options": {}
+      },
+      "name": "Read Reviewed Measurements",
+      "id": "d9e606d2-636f-41a1-b51a-8a3819ff8743",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        206,
+        544
       ],
-      "id": "6e3218d0-cd87-4fb5-9a4d-3535d904064b",
-      "name": "Composite Catalog Overlay"
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const archive=$('Archive Run').first().json;\nconst base=archive.step2 + '/';\nconst draft = Object.fromEntries($('Build Candidate Packet').all().map(({json})=>[json.fileName,json.payload]));\nconst geometry=draft['assembly-seed.json'];\nlet manifest=draft['crop-manifest.json'];\nconst candidates=draft['candidate-observations.json'];\nlet handoff={status:'awaiting-review',reason:'No independently reviewed measurements supplied for this candidate packet.'};\nconst readError=$input.first().json?.error;\nif (readError && !String(readError.message ?? readError).includes('No file(s) found')) {\n  handoff.reason=`Review input could not be read: ${readError.message ?? readError}`;\n}\n\nfunction canonical(value) {\n  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;\n  if (value && typeof value==='object') {\n    return `{${Object.keys(value).sort().map(key=>`${JSON.stringify(key)}:${canonical(value[key])}`).join(',')}}`;\n  }\n  return JSON.stringify(value);\n}\n\nfunction bindSourceReview(sourceReview) {\n  const {catalog,plan}=$('Validate Catalog and Seed').first().json;\n  if (sourceReview.schemaVersion!==1 || !sourceReview.photos) throw new Error('Unsupported source-landmark review format');\n  const hashes=new Map(archive.files.map(file=>[file.name,file.sha256]));\n  if (hashes.get('shared-geometry.md')!==sourceReview.targetSha256) {\n    throw new Error('The saved landmark review applies to a different target description');\n  }\n  const bound={photos:{},instances:[],anchorFeatures:manifest.anchorFeatures,\n               anchorFeatureSets:manifest.anchorFeatureSets};\n  const partitions={fit:{version:1,items:[]},holdout:{version:1,items:[]}};\n  const usedCrops=new Set();\n  const within=([px,py],{x,y,width,height})=>px>=x&&px<x+width&&py>=y&&py<y+height;\n  function overlap([x,y,w,h], crop) {\n    const width=Math.max(0,Math.min(x+w,crop.x+crop.width)-Math.max(x,crop.x));\n    const height=Math.max(0,Math.min(y+h,crop.y+crop.height)-Math.max(y,crop.y));\n    const intersection=width*height;\n    return intersection/(w*h+crop.width*crop.height-intersection);\n  }\n  for (const [fileName,photo] of Object.entries(sourceReview.photos)) {\n    if (hashes.get(fileName)!==photo.sha256) throw new Error(`The reviewed source image changed: ${fileName}`);\n    const image=`img${Object.keys(bound.photos).length+1}`;\n    for (const item of photo.occurrences) {\n      const points=item.faces.flatMap(face=>[...face.points.map(point=>point.xy), ...(face.curves??[]).flatMap(curve=>curve.pixels)]);\n      const matches=catalog.crops.filter(c=>c.sourcePhoto===fileName&&points.every(p=>within(p,c.cropRectangle)))\n        .map(c=>({crop:c,score:overlap(item.sourceRectangle,c.cropRectangle)}))\n        .sort((a,b)=>b.score-a.score);\n      if (!matches.length || matches[0].score<0.45 || matches[0].score-(matches[1]?.score??0)<0.12) continue;\n      const {cropId,imageSize,cropRectangle,preparedCrop}=matches[0].crop;\n      if (usedCrops.has(cropId)) throw new Error(`Multiple reviewed occurrences map to ${cropId}`);\n      const fit=[];\n      const holdout=[];\n      for (const reviewedFace of item.faces) {\n        const component=plan.definitions.find(def=>def.label.trim().toLowerCase()===reviewedFace.label.trim().toLowerCase());\n        const face=component?.landmarkFaces.find(entry=>entry.position===reviewedFace.face);\n        if (!face) continue;\n        for (const {corner,set,xy} of reviewedFace.points) {\n          const feature=face.landmarks[corner-1];\n          if (!feature || !['fit','holdout'].includes(set)) throw new Error(`Invalid source landmark in ${item.id}`);\n          (set==='fit'?fit:holdout).push({image,instance:item.id,feature:feature.id,component:component.componentId,\n            kind:'point',pixels:[xy],source:'manual',visibility:'visible',note:sourceReview.provenance?.[fileName]});\n        }\n        for (const {edge,set,pixels} of reviewedFace.curves??[]) {\n          const corner=face.landmarks[edge-1];\n          const feature=corner?.id.replace(/_corner_\\d+$/, '_edge_'+edge);\n          if (!geometry.features[feature]?.curve || !['fit','holdout'].includes(set)) {\n            throw new Error(`Invalid source edge in ${item.id}`);\n          }\n          (set==='fit'?fit:holdout).push({image,instance:item.id,feature,component:component.componentId,\n            kind:'curve',pixels,source:'manual',visibility:'partial',note:sourceReview.provenance?.[fileName]});\n        }\n      }\n      if (!bound.anchorFeatureSets.some(set=>set.every(id=>fit.some(row=>row.feature===id)))) continue;\n      usedCrops.add(cropId);\n      bound.photos[image]={fileName,size:imageSize,focalPx:Math.round(Math.max(...imageSize)*1.025),\n                           cameraSource:'assumed fixed focal; principal point at source-image center'};\n      bound.instances.push({id:item.id,image,cropId,cropRectangle,preparedCrop});\n      partitions.fit.items.push(...fit);\n      partitions.holdout.items.push(...holdout);\n    }\n  }\n  return {geometry,manifest:bound,observations:partitions.fit,validationObservations:partitions.holdout,\n          reviewedBy:sourceReview.reviewedBy};\n}\n\nconst attachedReview=Boolean($input.first().binary?.data);\nif (archive.sourceReviewError && !attachedReview) handoff.reason=archive.sourceReviewError;\nif (attachedReview || archive.sourceReview) {\n  try {\n    const review=attachedReview\n      ? JSON.parse((await this.helpers.getBinaryDataBuffer(0,'data')).toString('utf8'))\n      : bindSourceReview(archive.sourceReview);\n    if (!attachedReview) manifest=review.manifest;\n    if (!review.reviewedBy?.trim()) throw new Error('Review provenance is missing');\n    if (canonical(review.geometry)!==canonical(geometry) || canonical(review.manifest)!==canonical(manifest)) {\n      throw new Error('Review does not match the candidate seed geometry and source-crop manifest');\n    }\n    const excluded=review.excludedCropIds ?? [];\n    const cropIds=new Set(manifest.instances.map(row=>row.cropId));\n    if (!Array.isArray(excluded) || new Set(excluded).size!==excluded.length ||\n        excluded.some(cropId=>!cropIds.has(cropId))) throw new Error('Review lists an unknown or duplicate excluded crop');\n    const included=manifest.instances.filter(row=>!excluded.includes(row.cropId));\n    if (included.length<2) throw new Error('At least two pose-anchor occurrences must remain in the fit');\n    const byInstance=new Map(included.map(v=>[`${v.image}/${v.id}`,v]));\n    const seen=new Set();\n    function check(rows) {\n      if (!Array.isArray(rows?.items) || !rows.items.length) throw new Error('Reviewed fit and holdout sets are both required');\n      for (const row of rows.items) {\n        const key=`${row.image}/${row.instance}/${row.feature}`;\n        const instance=byInstance.get(`${row.image}/${row.instance}`);\n        const feature=geometry.features[row.feature];\n        if (row.source!=='manual' || !instance || !feature || row.component!==feature.component ||\n            !['visible','partial'].includes(row.visibility) || seen.has(key) ||\n            !(row.kind==='point'&&feature.point || row.kind==='curve'&&feature.curve)) {\n          throw new Error(`Invalid or repeated reviewed feature ${key}`);\n        }\n        const {x,y,width,height}=instance.cropRectangle;\n        if (!Array.isArray(row.pixels) || (row.kind==='point'?row.pixels.length!==1:row.pixels.length<2) ||\n            row.pixels.some(point=>!Array.isArray(point)||point.length!==2||\n              !point.every(Number.isFinite)||point[0]<x||point[0]>=x+width||point[1]<y||point[1]>=y+height)) {\n          throw new Error(`Reviewed pixels are outside the crop or have the wrong shape: ${key}`);\n        }\n        seen.add(key);\n      }\n    }\n    check(review.observations);\n    check(review.validationObservations);\n    const anchorSets=manifest.anchorFeatureSets ?? [manifest.anchorFeatures];\n    const training=review.observations.items;\n    const holdout=review.validationObservations.items;\n    for (const instance of included) {\n      const visible=new Map(training.filter(row=>row.image===instance.image && row.instance===instance.id &&\n          row.kind==='point' && row.visibility==='visible').map(row=>[row.feature,row.pixels[0]]));\n      function usableFace(set) {\n        if (set.length!==4 || !set.every(feature=>visible.has(feature))) return false;\n        const corners=set.map(feature=>visible.get(feature));\n        if (!manifest.anchorFeatureSets) {\n          const [sx,sy]=corners.reduce(([x,y],[a,b])=>[x+a,y+b],[0,0]);\n          corners.sort(([a,b],[c,d])=>Math.atan2(b-sy/4,a-sx/4)-Math.atan2(d-sy/4,c-sx/4));\n        }\n        const signedTurns=corners.map(([ax,ay],i)=>{\n          const [bx,by]=corners[(i+1)%4], [cx,cy]=corners[(i+2)%4];\n          return (bx-ax)*(cy-by)-(by-ay)*(cx-bx);\n        });\n        return signedTurns.every(turn=>turn>1) || signedTurns.every(turn=>turn < -1);\n      }\n      if (!anchorSets.some(usableFace)) {\n        throw new Error(`Missing four checked pose-anchor points for ${instance.cropId}`);\n      }\n    }\n    const secondary = Object.keys(geometry.components).find(id=>geometry.features[manifest.anchorFeatures[0]].component!==id);\n    if (training.filter(row=>row.component===secondary).length<2 ||\n        !holdout.some(row=>row.component===secondary)) throw new Error('Secondary component lacks fit or holdout evidence');\n    const sourceIds=new Set(included.map(row=>row.image));\n    const fitManifest={...manifest,instances:included,\n      photos:Object.fromEntries(Object.entries(manifest.photos).filter(([id])=>sourceIds.has(id)))};\n    handoff={status:'ready',geometry,manifest:fitManifest,observations:review.observations,\n             validationObservations:review.validationObservations,reviewedBy:review.reviewedBy};\n  } catch (error) {\n    handoff={status:'awaiting-review',reason:error.message};\n  }\n}\nhandoff.runId=archive.runId;\nconst fileName='fit-handoff.json';\nreturn [{json:{status:handoff.status,reason:handoff.reason,proposalCount:candidates.items.length,outputPath:base+fileName},\n  binary:{data:{data:Buffer.from(JSON.stringify(handoff,null,2)+'\\n').toString('base64'),mimeType:'application/json',fileName,fileExtension:'json'}}}];\n"
+      },
+      "name": "Validate Fit Handoff",
+      "id": "898cf721-1f7a-49a0-8ca8-a4786f8fcd68",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        414,
+        544
+      ]
     },
     {
       "parameters": {
@@ -301,14 +402,97 @@
         "fileName": "={{ $json.outputPath }}",
         "options": {}
       },
+      "name": "Write Fit Handoff",
+      "id": "389c13d9-df51-4496-b0ec-de737ba699e7",
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1.1,
       "position": [
-        512,
-        320
+        622,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "resize",
+        "width": "={{ $json.modelImage.width }}",
+        "height": "={{ $json.modelImage.height }}",
+        "resizeOption": "ignoreAspectRatio",
+        "options": {
+          "format": "png"
+        }
+      },
+      "name": "Enlarge Source Photos",
+      "id": "d2d90981-e3b2-4ecf-aea0-b61259f4b03f",
+      "type": "n8n-nodes-base.editImage",
+      "typeVersion": 2,
+      "position": [
+        -50,
+        64
       ],
+      "notes": "The dimensions use one magnification factor for both axes. Original source coordinates remain available for the handoff."
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ '/workspace/n8n/image-to-freecad/' + $json.modelImage.path }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        894,
+        64
+      ],
+      "id": "b9d6f6e6-d7e1-4190-8d57-0ac7fd74f91c",
+      "name": "Write Step1 Crops"
+    },
+    {
+      "parameters": {
+        "jsCode": "const maxRetries = 1;\n\nreturn $input.all().map(({json: response}, i) => {\n  const request = $('Prepare Landmark Requests').itemMatching(i).json;\n  if (request.retryCount >= maxRetries) throw new Error('Landmark retry budget exceeded');\n  let initialEstimate = null;\n  try {\n    if (response.done_reason !== 'length') initialEstimate = JSON.parse(response.message.content);\n  } catch {\n    // The review can recover a candidate even if the first response is incomplete.\n  }\n  return {\n    json: {...request, initialEstimate, retryCount: request.retryCount + 1},\n    pairedItem: {item: i},\n  };\n});\n"
+      },
+      "name": "Prepare Landmark Review",
+      "id": "6024420f-6488-448e-847f-18c2334cdfd1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -626,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ollama:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model:'muse-glimmer-1.5:30b',stream:false,think:'low',options:{temperature:0,num_predict:1500},\n  format:{type:'object',additionalProperties:false,required:['observedFace','faceVisibility','points'],properties:{\n    observedFace:{enum:['left_face','right_face','rear_face','front_face','bottom_face','top_face','unknown']},\n    faceVisibility:{enum:['visible','partial','hidden','uncertain']},\n    points:{type:'array',maxItems:4,items:{type:'object',additionalProperties:false,required:['feature','visibility','xy'],properties:{\n      feature:{enum:$json.landmarkFaces.flatMap(face=>face.landmarks.map(l=>l.id))},visibility:{enum:['visible','hidden','cropped','uncertain']},\n      xy:{type:'array',maxItems:2,items:{type:'integer',minimum:0,maximum:999} },\n    } } },\n  } },\n  messages:[{role:'system',content:\"Independently verify measurements of one physical instance from this image. Identify the direction the visible broad face of the named component points in the object frame. Use the views of adjacent parts to distinguish opposing surfaces. Select one of the listed faces as observedFace, or unknown if the face cannot be identified. Use only the feature IDs defined for that one face.\\n\\nTrace the physical boundaries supporting each corner independently. Adjacent furniture, supports, edge thickness and an obstructing object can resemble part of the face. Check object-relative corner identity as viewpoint changes. Give visible coordinates only when the exact physical junction can be seen. Use hidden, cropped, or uncertain with an empty xy array for other corners. Coordinates are x,y integers from 0 to 999 over the entire supplied image.\\n\\n\\n\\nUse the exact boundary defined in the target reference. For each requested corner, find the junction of its two named boundaries on this broad surface. A boundary defined by endpoints may have no continuous visible seam. Check the exact endpoint along the physical edge before assigning coordinates.\\n\\nCheck the expected image winding from the listed order of the corner IDs when enough points are visible. A reversal can indicate switched physical sides or a misidentified face.\"},\n    {role:'user',content:JSON.stringify({targetReference:$('Decode Prompt').first().json.sharedGeometry,\n      view:{component:$json.label,approximateBounds:$json.approximateBounds,faces:$json.landmarkFaces},retryCount:$json.retryCount}),images:[$json.cropBase64]}]\n}) }}",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "name": "Review Landmark Candidates",
+      "id": "83a85514-7dab-40f0-b386-b6767487805d",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -418,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $json.outputPath }}",
+        "options": {}
+      },
+      "name": "Write Step2 Images",
       "id": "7f314a87-06c4-44e6-b8bb-4351ca3d946f",
-      "name": "Write Review Images"
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        414,
+        736
+      ]
     }
   ],
   "pinData": {},
@@ -317,12 +501,7 @@
       "main": [
         [
           {
-            "node": "Load Shared Geometry",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Read Photos",
+            "node": "Archive Run",
             "type": "main",
             "index": 0
           }
@@ -344,7 +523,7 @@
       "main": [
         [
           {
-            "node": "Encode Photo",
+            "node": "Read Photo Dimensions",
             "type": "main",
             "index": 0
           }
@@ -355,7 +534,7 @@
       "main": [
         [
           {
-            "node": "Read Photo Dimensions",
+            "node": "Locate Shared Geometry",
             "type": "main",
             "index": 0
           }
@@ -366,7 +545,7 @@
       "main": [
         [
           {
-            "node": "Locate Shared Geometry",
+            "node": "Enlarge Source Photos",
             "type": "main",
             "index": 0
           }
@@ -410,40 +589,7 @@
       "main": [
         [
           {
-            "node": "Crop Geometry",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Crop Geometry": {
-      "main": [
-        [
-          {
-            "node": "Write Step1 Crops",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Write Step1 Crops": {
-      "main": [
-        [
-          {
-            "node": "Encode Step1 Crops",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Annotate Crop Inventory": {
-      "main": [
-        [
-          {
-            "node": "Prepare Catalog Request",
+            "node": "Prepare Enlarged Crops",
             "type": "main",
             "index": 0
           }
@@ -461,29 +607,40 @@
         ]
       ]
     },
-    "Prepare Catalog Request": {
+    "Annotate Crop Inventory": {
       "main": [
         [
           {
-            "node": "Reconcile Component Inventory",
+            "node": "Prepare Part Inventory",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Reconcile Component Inventory": {
+    "Prepare Part Inventory": {
       "main": [
         [
           {
-            "node": "Build Component Catalog",
+            "node": "Propose Initial Assembly",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Build Component Catalog": {
+    "Propose Initial Assembly": {
+      "main": [
+        [
+          {
+            "node": "Validate Catalog and Seed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Catalog and Seed": {
       "main": [
         [
           {
@@ -498,29 +655,171 @@
       "main": [
         [
           {
-            "node": "Prepare Catalog Overlays",
+            "node": "Prepare Landmark Requests",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Prepare Catalog Overlays": {
+    "Measure Landmark Candidates": {
       "main": [
         [
           {
-            "node": "Composite Catalog Overlay",
+            "node": "Prepare Landmark Review",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Composite Catalog Overlay": {
+    "Build Candidate Packet": {
       "main": [
         [
           {
-            "node": "Write Review Images",
+            "node": "Write Candidate Packet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Landmark Overlays",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Candidate Packet": {
+      "main": [
+        [
+          {
+            "node": "Read Reviewed Measurements",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Reviewed Measurements": {
+      "main": [
+        [
+          {
+            "node": "Validate Fit Handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Fit Handoff": {
+      "main": [
+        [
+          {
+            "node": "Write Fit Handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Landmark Overlays": {
+      "main": [
+        [
+          {
+            "node": "Composite Landmark Overlay",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Composite Landmark Overlay": {
+      "main": [
+        [
+          {
+            "node": "Write Step2 Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enlarge Source Photos": {
+      "main": [
+        [
+          {
+            "node": "Encode Photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Enlarged Crops": {
+      "main": [
+        [
+          {
+            "node": "Write Step1 Crops",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Landmark Requests": {
+      "main": [
+        [
+          {
+            "node": "Measure Landmark Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Step1 Crops": {
+      "main": [
+        [
+          {
+            "node": "Encode Step1 Crops",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Landmark Review": {
+      "main": [
+        [
+          {
+            "node": "Review Landmark Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review Landmark Candidates": {
+      "main": [
+        [
+          {
+            "node": "Build Candidate Packet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Archive Run": {
+      "main": [
+        [
+          {
+            "node": "Load Shared Geometry",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Photos",
             "type": "main",
             "index": 0
           }
@@ -533,11 +832,8 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "d93f6963-58b4-4dcc-8b5a-4c6b555d5f7f",
-  "meta": {
-    "instanceId": "e99baa80c5af348c4659133ef7b238b30cb767b3eb63c15867bc9e5b834985cd"
-  },
-  "nodeGroups": [],
+  "versionId": "698d6a20-533f-46d9-929d-b7c31bf8b805",
+  "meta": null,
   "id": "1i0Qbmnixt2qkuBE",
   "tags": []
 }

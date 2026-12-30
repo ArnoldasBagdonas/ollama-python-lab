@@ -1,0 +1,794 @@
+{
+  "model": "muse-glimmer-1.5:30b",
+  "resizeBackend": "n8n Edit Image v2 canvas backend",
+  "endpointOrder": [
+    "image-left",
+    "image-right"
+  ],
+  "method": "Three visible upper-edge crops from two photos. Same prompt and crop at each size. Source-pixel endpoints independently inspected.",
+  "statistics": [
+    {
+      "minimumPx": 128,
+      "reportedEndpoints": 6,
+      "rmsPx": 11.489,
+      "maxPx": 16.155,
+      "meanInferenceSeconds": 19.043
+    },
+    {
+      "minimumPx": 192,
+      "reportedEndpoints": 6,
+      "rmsPx": 6.338,
+      "maxPx": 13.342,
+      "meanInferenceSeconds": 19.037
+    },
+    {
+      "minimumPx": 256,
+      "reportedEndpoints": 6,
+      "rmsPx": 3.873,
+      "maxPx": 7.211,
+      "meanInferenceSeconds": 15.522
+    },
+    {
+      "minimumPx": 384,
+      "reportedEndpoints": 6,
+      "rmsPx": 3.535,
+      "maxPx": 4.123,
+      "meanInferenceSeconds": 17.521
+    },
+    {
+      "minimumPx": 512,
+      "reportedEndpoints": 6,
+      "rmsPx": 2.449,
+      "maxPx": 3.162,
+      "meanInferenceSeconds": 16.883
+    },
+    {
+      "minimumPx": 640,
+      "reportedEndpoints": 6,
+      "rmsPx": 2.198,
+      "maxPx": 3.606,
+      "meanInferenceSeconds": 22.006
+    }
+  ],
+  "trials": [
+    {
+      "name": "side",
+      "photo": "input004.jpeg",
+      "box": [
+        60,
+        208,
+        127,
+        272
+      ],
+      "reference": [
+        [
+          68,
+          255
+        ],
+        [
+          112,
+          221
+        ]
+      ],
+      "minimum": 128,
+      "submitted": [
+        134,
+        128
+      ],
+      "reason": "stop",
+      "sec": 27.173,
+      "sourcePixels": [
+        [
+          62,
+          250
+        ],
+        [
+          120,
+          220
+        ]
+      ],
+      "errorsPx": [
+        7.81,
+        8.062
+      ]
+    },
+    {
+      "name": "side",
+      "photo": "input004.jpeg",
+      "box": [
+        60,
+        208,
+        127,
+        272
+      ],
+      "reference": [
+        [
+          68,
+          255
+        ],
+        [
+          112,
+          221
+        ]
+      ],
+      "minimum": 192,
+      "submitted": [
+        201,
+        192
+      ],
+      "reason": "stop",
+      "sec": 19.484,
+      "sourcePixels": [
+        [
+          67,
+          250
+        ],
+        [
+          113,
+          220
+        ]
+      ],
+      "errorsPx": [
+        5.099,
+        1.414
+      ]
+    },
+    {
+      "name": "side",
+      "photo": "input004.jpeg",
+      "box": [
+        60,
+        208,
+        127,
+        272
+      ],
+      "reference": [
+        [
+          68,
+          255
+        ],
+        [
+          112,
+          221
+        ]
+      ],
+      "minimum": 256,
+      "submitted": [
+        268,
+        256
+      ],
+      "reason": "stop",
+      "sec": 12.109,
+      "sourcePixels": [
+        [
+          67,
+          252
+        ],
+        [
+          114,
+          222
+        ]
+      ],
+      "errorsPx": [
+        3.162,
+        2.236
+      ]
+    },
+    {
+      "name": "side",
+      "photo": "input004.jpeg",
+      "box": [
+        60,
+        208,
+        127,
+        272
+      ],
+      "reference": [
+        [
+          68,
+          255
+        ],
+        [
+          112,
+          221
+        ]
+      ],
+      "minimum": 384,
+      "submitted": [
+        402,
+        384
+      ],
+      "reason": "stop",
+      "sec": 17.025,
+      "sourcePixels": [
+        [
+          67,
+          253
+        ],
+        [
+          115,
+          221
+        ]
+      ],
+      "errorsPx": [
+        2.236,
+        3.0
+      ]
+    },
+    {
+      "name": "high-left",
+      "photo": "input001.jpeg",
+      "box": [
+        104,
+        159,
+        245,
+        233
+      ],
+      "reference": [
+        [
+          125,
+          213
+        ],
+        [
+          224,
+          177
+        ]
+      ],
+      "minimum": 128,
+      "submitted": [
+        244,
+        128
+      ],
+      "reason": "stop",
+      "sec": 13.168,
+      "sourcePixels": [
+        [
+          140,
+          207
+        ],
+        [
+          229,
+          181
+        ]
+      ],
+      "errorsPx": [
+        16.155,
+        6.403
+      ]
+    },
+    {
+      "name": "high-left",
+      "photo": "input001.jpeg",
+      "box": [
+        104,
+        159,
+        245,
+        233
+      ],
+      "reference": [
+        [
+          125,
+          213
+        ],
+        [
+          224,
+          177
+        ]
+      ],
+      "minimum": 192,
+      "submitted": [
+        366,
+        192
+      ],
+      "reason": "stop",
+      "sec": 20.239,
+      "sourcePixels": [
+        [
+          129,
+          212
+        ],
+        [
+          221,
+          178
+        ]
+      ],
+      "errorsPx": [
+        4.123,
+        3.162
+      ]
+    },
+    {
+      "name": "high-left",
+      "photo": "input001.jpeg",
+      "box": [
+        104,
+        159,
+        245,
+        233
+      ],
+      "reference": [
+        [
+          125,
+          213
+        ],
+        [
+          224,
+          177
+        ]
+      ],
+      "minimum": 256,
+      "submitted": [
+        488,
+        256
+      ],
+      "reason": "stop",
+      "sec": 14.555,
+      "sourcePixels": [
+        [
+          121,
+          207
+        ],
+        [
+          224,
+          179
+        ]
+      ],
+      "errorsPx": [
+        7.211,
+        2.0
+      ]
+    },
+    {
+      "name": "high-left",
+      "photo": "input001.jpeg",
+      "box": [
+        104,
+        159,
+        245,
+        233
+      ],
+      "reference": [
+        [
+          125,
+          213
+        ],
+        [
+          224,
+          177
+        ]
+      ],
+      "minimum": 384,
+      "submitted": [
+        732,
+        384
+      ],
+      "reason": "stop",
+      "sec": 17.005,
+      "sourcePixels": [
+        [
+          124,
+          209
+        ],
+        [
+          220,
+          178
+        ]
+      ],
+      "errorsPx": [
+        4.123,
+        4.123
+      ]
+    },
+    {
+      "name": "high-right",
+      "photo": "input001.jpeg",
+      "box": [
+        480,
+        166,
+        623,
+        240
+      ],
+      "reference": [
+        [
+          502,
+          185
+        ],
+        [
+          603,
+          220
+        ]
+      ],
+      "minimum": 128,
+      "submitted": [
+        248,
+        128
+      ],
+      "reason": "stop",
+      "sec": 16.788,
+      "sourcePixels": [
+        [
+          497,
+          198
+        ],
+        [
+          602,
+          207
+        ]
+      ],
+      "errorsPx": [
+        13.928,
+        13.038
+      ]
+    },
+    {
+      "name": "high-right",
+      "photo": "input001.jpeg",
+      "box": [
+        480,
+        166,
+        623,
+        240
+      ],
+      "reference": [
+        [
+          502,
+          185
+        ],
+        [
+          603,
+          220
+        ]
+      ],
+      "minimum": 192,
+      "submitted": [
+        372,
+        192
+      ],
+      "reason": "stop",
+      "sec": 17.388,
+      "sourcePixels": [
+        [
+          505,
+          198
+        ],
+        [
+          601,
+          222
+        ]
+      ],
+      "errorsPx": [
+        13.342,
+        2.828
+      ]
+    },
+    {
+      "name": "high-right",
+      "photo": "input001.jpeg",
+      "box": [
+        480,
+        166,
+        623,
+        240
+      ],
+      "reference": [
+        [
+          502,
+          185
+        ],
+        [
+          603,
+          220
+        ]
+      ],
+      "minimum": 256,
+      "submitted": [
+        495,
+        256
+      ],
+      "reason": "stop",
+      "sec": 19.903,
+      "sourcePixels": [
+        [
+          501,
+          189
+        ],
+        [
+          604,
+          219
+        ]
+      ],
+      "errorsPx": [
+        4.123,
+        1.414
+      ]
+    },
+    {
+      "name": "high-right",
+      "photo": "input001.jpeg",
+      "box": [
+        480,
+        166,
+        623,
+        240
+      ],
+      "reference": [
+        [
+          502,
+          185
+        ],
+        [
+          603,
+          220
+        ]
+      ],
+      "minimum": 384,
+      "submitted": [
+        743,
+        384
+      ],
+      "reason": "stop",
+      "sec": 18.534,
+      "sourcePixels": [
+        [
+          506,
+          186
+        ],
+        [
+          602,
+          217
+        ]
+      ],
+      "errorsPx": [
+        4.123,
+        3.162
+      ]
+    },
+    {
+      "name": "side",
+      "photo": "input004.jpeg",
+      "box": [
+        60,
+        208,
+        127,
+        272
+      ],
+      "reference": [
+        [
+          68,
+          255
+        ],
+        [
+          112,
+          221
+        ]
+      ],
+      "minimum": 512,
+      "submitted": [
+        536,
+        512
+      ],
+      "reason": "stop",
+      "sec": 14.532,
+      "sourcePixels": [
+        [
+          66,
+          255
+        ],
+        [
+          114,
+          220
+        ]
+      ],
+      "errorsPx": [
+        2.0,
+        2.236
+      ]
+    },
+    {
+      "name": "high-left",
+      "photo": "input001.jpeg",
+      "box": [
+        104,
+        159,
+        245,
+        233
+      ],
+      "reference": [
+        [
+          125,
+          213
+        ],
+        [
+          224,
+          177
+        ]
+      ],
+      "minimum": 512,
+      "submitted": [
+        976,
+        512
+      ],
+      "reason": "stop",
+      "sec": 17.836,
+      "sourcePixels": [
+        [
+          124,
+          210
+        ],
+        [
+          221,
+          176
+        ]
+      ],
+      "errorsPx": [
+        3.162,
+        3.162
+      ]
+    },
+    {
+      "name": "high-right",
+      "photo": "input001.jpeg",
+      "box": [
+        480,
+        166,
+        623,
+        240
+      ],
+      "reference": [
+        [
+          502,
+          185
+        ],
+        [
+          603,
+          220
+        ]
+      ],
+      "minimum": 512,
+      "submitted": [
+        990,
+        512
+      ],
+      "reason": "stop",
+      "sec": 18.282,
+      "sourcePixels": [
+        [
+          501,
+          186
+        ],
+        [
+          602,
+          218
+        ]
+      ],
+      "errorsPx": [
+        1.414,
+        2.236
+      ]
+    },
+    {
+      "name": "side",
+      "photo": "input004.jpeg",
+      "box": [
+        60,
+        208,
+        127,
+        272
+      ],
+      "reference": [
+        [
+          68,
+          255
+        ],
+        [
+          112,
+          221
+        ]
+      ],
+      "minimum": 640,
+      "submitted": [
+        670,
+        640
+      ],
+      "reason": "stop",
+      "sec": 15.456,
+      "sourcePixels": [
+        [
+          68,
+          254
+        ],
+        [
+          113,
+          220
+        ]
+      ],
+      "errorsPx": [
+        1.0,
+        1.414
+      ]
+    },
+    {
+      "name": "high-left",
+      "photo": "input001.jpeg",
+      "box": [
+        104,
+        159,
+        245,
+        233
+      ],
+      "reference": [
+        [
+          125,
+          213
+        ],
+        [
+          224,
+          177
+        ]
+      ],
+      "minimum": 640,
+      "submitted": [
+        1220,
+        640
+      ],
+      "reason": "stop",
+      "sec": 21.714,
+      "sourcePixels": [
+        [
+          123,
+          210
+        ],
+        [
+          224,
+          178
+        ]
+      ],
+      "errorsPx": [
+        3.606,
+        1.0
+      ]
+    },
+    {
+      "name": "high-right",
+      "photo": "input001.jpeg",
+      "box": [
+        480,
+        166,
+        623,
+        240
+      ],
+      "reference": [
+        [
+          502,
+          185
+        ],
+        [
+          603,
+          220
+        ]
+      ],
+      "minimum": 640,
+      "submitted": [
+        1237,
+        640
+      ],
+      "reason": "stop",
+      "sec": 28.849,
+      "sourcePixels": [
+        [
+          503,
+          186
+        ],
+        [
+          602,
+          217
+        ]
+      ],
+      "errorsPx": [
+        1.414,
+        3.162
+      ]
+    }
+  ],
+  "smallestStableMinimumPx": 512
+}

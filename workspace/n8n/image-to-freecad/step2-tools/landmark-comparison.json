@@ -1,0 +1,98 @@
+[
+  {
+    "model": "muse-glimmer-1.5:30b",
+    "case": 1,
+    "variant": "bounded-context",
+    "seconds": 16.26,
+    "rawRmsPx": 33.23,
+    "snappedRmsPx": 37.08
+  },
+  {
+    "model": "muse-glimmer-1.5:30b",
+    "case": 1,
+    "variant": "focused",
+    "seconds": 16.82,
+    "rawRmsPx": 31.92,
+    "snappedRmsPx": 29.98
+  },
+  {
+    "model": "muse-glimmer-1.5:30b",
+    "case": 1,
+    "variant": "focused-square",
+    "seconds": 20.53,
+    "rawRmsPx": 26.79,
+    "snappedRmsPx": 29.85
+  },
+  {
+    "model": "muse-glimmer-1.5:30b",
+    "case": 2,
+    "variant": "bounded-context",
+    "seconds": 19.44,
+    "rawRmsPx": 33.22,
+    "snappedRmsPx": 37.96
+  },
+  {
+    "model": "muse-glimmer-1.5:30b",
+    "case": 2,
+    "variant": "focused",
+    "seconds": 16.63,
+    "rawRmsPx": 22.76,
+    "snappedRmsPx": 27.2
+  },
+  {
+    "model": "muse-glimmer-1.5:30b",
+    "case": 2,
+    "variant": "focused-square",
+    "seconds": 17.98,
+    "rawRmsPx": 26.09,
+    "snappedRmsPx": 27.64
+  },
+  {
+    "model": "qwen3.6:35b",
+    "case": 1,
+    "variant": "bounded-context",
+    "seconds": 8.97,
+    "rawRmsPx": 37.8,
+    "snappedRmsPx": 37.0
+  },
+  {
+    "model": "qwen3.6:35b",
+    "case": 1,
+    "variant": "focused",
+    "seconds": 2.37,
+    "rawRmsPx": 32.77,
+    "snappedRmsPx": 31.48
+  },
+  {
+    "model": "qwen3.6:35b",
+    "case": 1,
+    "variant": "focused-square",
+    "seconds": 2.45,
+    "rawRmsPx": 41.8,
+    "snappedRmsPx": 41.67
+  },
+  {
+    "model": "qwen3.6:35b",
+    "case": 2,
+    "variant": "bounded-context",
+    "seconds": 2.2,
+    "rawRmsPx": 46.76,
+    "snappedRmsPx": 45.9
+  },
+  {
+    "model": "qwen3.6:35b",
+    "case": 2,
+    "variant": "focused",
+    "seconds": 2.23,
+    "rawRmsPx": 56.49,
+    "snappedRmsPx": 55.13
+  },
+  {
+    "model": "qwen3.6:35b",
+    "case": 2,
+    "variant": "focused-square",
+    "seconds": 2.5,
+    "rawRmsPx": 27.93,
+    "snappedRmsPx": 31.22
+  }
+]

@@ -1,0 +1,95 @@
+{
+  "poseRank": [
+    12,
+    12
+  ],
+  "shapeRank": [
+    2,
+    2
+  ],
+  "shapeAtBounds": [],
+  "holdoutBeforePx": {
+    "point": 6.643943614416625,
+    "image:img1": 6.643943614416625,
+    "instance:img1/far_right": 6.643943614416625,
+    "feature:seat_rear_right": 6.643943614416625
+  },
+  "holdoutAfterPx": {
+    "point": 5.673402451246752,
+    "image:img1": 5.673402451246752,
+    "instance:img1/far_right": 5.673402451246752,
+    "feature:seat_rear_right": 5.673402451246752
+  },
+  "heldOutSamples": 1,
+  "heldOutCoverage": 1.0,
+  "shapeParameters": {
+    "width": 472.0,
+    "second_y": -161.31619107226993,
+    "second_z": 403.4802611376878
+  },
+  "nativeCad": {
+    "valid": true,
+    "freecad": [
+      "26",
+      "3",
+      "0",
+      "20261203 (Git shallow)",
+      "Unknown",
+      "2026/12/03 15:07:02",
+      "(HEAD detached at bdfd04f95)",
+      "bdfd04f951df2520c80ef7229a83e37b1d89d4a2"
+    ],
+    "occt": "8.0.2",
+    "components": {
+      "BackrestProxy": {
+        "valid": true,
+        "solid_count": 1,
+        "closed": true,
+        "volume_mm3": 1339536.0
+      },
+      "SeatPlate": {
+        "valid": true,
+        "solid_count": 1,
+        "closed": true,
+        "volume_mm3": 6449408.0
+      }
+    },
+    "solid_count": 2,
+    "native_reopen_valid": true,
+    "native_components": {
+      "BackrestProxy": {
+        "valid": true,
+        "solid_count": 1,
+        "closed": true,
+        "volume_mm3": 1339536.0
+      },
+      "SeatPlate": {
+        "valid": true,
+        "solid_count": 1,
+        "closed": true,
+        "volume_mm3": 6449408.0
+      }
+    },
+    "step_valid": true,
+    "step": {
+      "valid": true,
+      "solid_count": 2,
+      "closed": true,
+      "volume_mm3": 7788943.999999076
+    },
+    "stl_facets": 24,
+    "contacts": [],
+    "missing_contacts": [],
+    "overlaps": [],
+    "bounds_mm": [
+      472.0,
+      582.6838089277301,
+      485.5197388623122
+    ],
+    "mesh_kind": "compound tessellation of separate solids",
+    "contact_tolerance_mm": 0.1,
+    "overlap_tolerance_mm3": 0.01,
+    "editability": "Native operation properties and editable planar sketches. Fitted dimensions stored as metadata. Spatial sweep wires are frozen."
+  },
+  "passed": true
+}

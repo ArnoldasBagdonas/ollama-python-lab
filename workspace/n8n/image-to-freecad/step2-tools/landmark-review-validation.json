@@ -1,0 +1,56 @@
+{
+  "runReviewed": 141,
+  "landmarkChecks": [
+    {
+      "crop": "input001__jpeg__run-141__geometry-02__model.png",
+      "case": "Opposing face",
+      "finding": "Showing the first predictions to the model repeated four wrong-face coordinates. The blind face verifier classified the visible front face and omitted the four requested rear points."
+    },
+    {
+      "crop": "input001__jpeg__run-141__geometry-02__model.png",
+      "case": "Whole board versus upper board",
+      "checkedUpperBoardAspect": 3.626,
+      "measuredWholeBoardAspect": 1.729,
+      "finding": "The aspect check rejected the larger outline."
+    },
+    {
+      "crop": "input003__png__run-141__geometry-03__model.png",
+      "case": "Side view",
+      "finding": "The blind estimates did not agree on visible corner positions. One measured ordering was mirrored for the stated face."
+    },
+    {
+      "crop": "input001__jpeg__run-141__geometry-02__model.png",
+      "case": "Obscured seat",
+      "finding": "The two passes agreed on one seat point. The other proposed seat corners were withheld."
+    }
+  ],
+  "removedVariants": [
+    "Review with the original coordinates included. It repeated the wrong-face proposal.",
+    "A second model and explicit rectangle-ratio feedback. Neither reliably located the board joint on this check."
+  ],
+  "seed": {
+    "selectedParts": [
+      "backrest",
+      "seat"
+    ],
+    "anchorSpanMm": 480,
+    "note": "The model selected the pair. The compiler applied the declared shared-geometry ranges to the proposed seed."
+  },
+  "step3Control": {
+    "inputs": "Independently checked existing front-face and seat observations on two occurrences in input001.jpeg. Prepared Run 141 images used for projections.",
+    "heldOutSamples": 1,
+    "heldOutBeforePx": 21.893026679742995,
+    "heldOutAfterPx": 5.535908063888404,
+    "poseRank": [
+      12,
+      12
+    ],
+    "shapeRank": [
+      2,
+      2
+    ],
+    "nativeClosedSolids": 2,
+    "nativeCadValid": true,
+    "passed": true
+  }
+}

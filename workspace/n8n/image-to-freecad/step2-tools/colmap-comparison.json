@@ -1,0 +1,59 @@
+{
+  "engine": "PyCOLMAP",
+  "version": "4.2.1",
+  "features": "SIFT",
+  "pairing": "exhaustive",
+  "matcher": "CPU, default thresholds",
+  "intrinsics": "one camera per source image",
+  "sourceImages": [
+    "input001.jpeg",
+    "input002.jpeg",
+    "input003.png",
+    "input004.jpeg"
+  ],
+  "pairs": [
+    {
+      "images": [
+        "input002.jpeg",
+        "input001.jpeg"
+      ],
+      "verifiedMatches": 0
+    },
+    {
+      "images": [
+        "input002.jpeg",
+        "input004.jpeg"
+      ],
+      "verifiedMatches": 0
+    },
+    {
+      "images": [
+        "input002.jpeg",
+        "input003.png"
+      ],
+      "verifiedMatches": 0
+    },
+    {
+      "images": [
+        "input001.jpeg",
+        "input004.jpeg"
+      ],
+      "verifiedMatches": 0
+    },
+    {
+      "images": [
+        "input001.jpeg",
+        "input003.png"
+      ],
+      "verifiedMatches": 0
+    },
+    {
+      "images": [
+        "input004.jpeg",
+        "input003.png"
+      ],
+      "verifiedMatches": 0
+    }
+  ],
+  "models": []
+}

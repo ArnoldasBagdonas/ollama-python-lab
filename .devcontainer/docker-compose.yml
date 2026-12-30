@@ -171,6 +171,7 @@ services:
       N8N_SSRF_PROTECTION_ENABLED: "true"
       N8N_SSRF_ALLOWED_HOSTNAMES: ollama
       N8N_RESTRICT_FILE_ACCESS_TO: /workspace/n8n/image-to-freecad
+      N8N_CUSTOM_EXTENSIONS: /opt/ollama-lab-n8n/custom
     volumes:
       - n8n-data:/home/node/.n8n
       - ./n8n:/opt/ollama-lab-n8n:ro

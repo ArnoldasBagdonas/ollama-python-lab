@@ -1,0 +1,283 @@
+{
+  "frame": "X across width, positive Y front, positive Z up. Camera-relative instance poses.",
+  "scale": {
+    "parameter": "width",
+    "kind": "assumed",
+    "note": "472 mm width from earlier two-board pilot, not measured."
+  },
+  "parameters": {
+    "width": {
+      "initial": 472,
+      "lower": 472,
+      "upper": 472
+    },
+    "second_y": {
+      "initial": -244,
+      "lower": -440,
+      "upper": 100
+    },
+    "second_z": {
+      "initial": 450,
+      "lower": 310,
+      "upper": 640
+    }
+  },
+  "nodes": {
+    "first": {
+      "op": "box",
+      "size": [
+        "width",
+        22,
+        129
+      ],
+      "origin": [
+        "-width/2",
+        -256,
+        732
+      ]
+    },
+    "second": {
+      "op": "box",
+      "size": [
+        "width",
+        488,
+        28
+      ],
+      "origin": [
+        "-width/2",
+        "second_y",
+        "second_z-28"
+      ]
+    }
+  },
+  "components": {
+    "BackrestProxy": "first",
+    "SeatPlate": "second"
+  },
+  "features": {
+    "back_top_left": {
+      "component": "BackrestProxy",
+      "point": [
+        "-width/2",
+        -234,
+        861
+      ]
+    },
+    "back_top_right": {
+      "component": "BackrestProxy",
+      "point": [
+        "width/2",
+        -234,
+        861
+      ]
+    },
+    "back_bottom_right": {
+      "component": "BackrestProxy",
+      "point": [
+        "width/2",
+        -234,
+        732
+      ]
+    },
+    "back_bottom_left": {
+      "component": "BackrestProxy",
+      "point": [
+        "-width/2",
+        -234,
+        732
+      ]
+    },
+    "back_edge_1": {
+      "component": "BackrestProxy",
+      "curve": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              "-width/2",
+              -234,
+              861
+            ],
+            [
+              "width/2",
+              -234,
+              861
+            ]
+          ]
+        }
+      ]
+    },
+    "back_edge_2": {
+      "component": "BackrestProxy",
+      "curve": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              "width/2",
+              -234,
+              861
+            ],
+            [
+              "width/2",
+              -234,
+              732
+            ]
+          ]
+        }
+      ]
+    },
+    "back_edge_3": {
+      "component": "BackrestProxy",
+      "curve": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              "width/2",
+              -234,
+              732
+            ],
+            [
+              "-width/2",
+              -234,
+              732
+            ]
+          ]
+        }
+      ]
+    },
+    "back_edge_4": {
+      "component": "BackrestProxy",
+      "curve": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              "-width/2",
+              -234,
+              732
+            ],
+            [
+              "-width/2",
+              -234,
+              861
+            ]
+          ]
+        }
+      ]
+    },
+    "seat_rear_left": {
+      "component": "SeatPlate",
+      "point": [
+        "-width/2",
+        "second_y",
+        "second_z"
+      ]
+    },
+    "seat_rear_right": {
+      "component": "SeatPlate",
+      "point": [
+        "width/2",
+        "second_y",
+        "second_z"
+      ]
+    },
+    "seat_front_right": {
+      "component": "SeatPlate",
+      "point": [
+        "width/2",
+        "second_y+488",
+        "second_z"
+      ]
+    },
+    "seat_front_left": {
+      "component": "SeatPlate",
+      "point": [
+        "-width/2",
+        "second_y+488",
+        "second_z"
+      ]
+    },
+    "seat_edge_1": {
+      "component": "SeatPlate",
+      "curve": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              "-width/2",
+              "second_y",
+              "second_z"
+            ],
+            [
+              "width/2",
+              "second_y",
+              "second_z"
+            ]
+          ]
+        }
+      ]
+    },
+    "seat_edge_2": {
+      "component": "SeatPlate",
+      "curve": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              "width/2",
+              "second_y",
+              "second_z"
+            ],
+            [
+              "width/2",
+              "second_y+488",
+              "second_z"
+            ]
+          ]
+        }
+      ]
+    },
+    "seat_edge_3": {
+      "component": "SeatPlate",
+      "curve": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              "width/2",
+              "second_y+488",
+              "second_z"
+            ],
+            [
+              "-width/2",
+              "second_y+488",
+              "second_z"
+            ]
+          ]
+        }
+      ]
+    },
+    "seat_edge_4": {
+      "component": "SeatPlate",
+      "curve": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              "-width/2",
+              "second_y+488",
+              "second_z"
+            ],
+            [
+              "-width/2",
+              "second_y",
+              "second_z"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

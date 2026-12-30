@@ -1,0 +1,43 @@
+{
+  "photos": {
+    "img1": {
+      "fileName": "input001.jpeg",
+      "size": [
+        800,
+        800
+      ],
+      "focalPx": 820,
+      "cameraSource": "assumed"
+    }
+  },
+  "instances": [
+    {
+      "image": "img1",
+      "id": "far_left",
+      "cropId": "input001__jpeg__run-131__geometry-01.png",
+      "cropRectangle": {
+        "x": 119,
+        "y": 173,
+        "width": 242,
+        "height": 246
+      }
+    },
+    {
+      "image": "img1",
+      "id": "far_right",
+      "cropId": "input001__jpeg__run-131__geometry-02.png",
+      "cropRectangle": {
+        "x": 385,
+        "y": 180,
+        "width": 223,
+        "height": 266
+      }
+    }
+  ],
+  "anchorFeatures": [
+    "back_top_left",
+    "back_top_right",
+    "back_bottom_left",
+    "back_bottom_right"
+  ]
+}
