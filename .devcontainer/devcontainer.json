@@ -3,7 +3,7 @@
   "dockerComposeFile": ["docker-compose.yml"],
   "service": "workspace",
   "workspaceFolder": "/workspace",
-  "forwardPorts": [5173],
+  "forwardPorts": [5173, 5678, 6080, 6081],
   "remoteUser": "vscode",
   "postCreateCommand": "node /opt/ollama-lab/.devcontainer/setup.cjs",
   "waitFor": "postCreateCommand",

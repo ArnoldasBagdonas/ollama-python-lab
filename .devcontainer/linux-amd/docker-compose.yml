@@ -1,4 +1,4 @@
-name: ollama-python-lab-linux-amd
+name: ollama-python-lab-n8n-linux-amd
 
 services:
   ollama:

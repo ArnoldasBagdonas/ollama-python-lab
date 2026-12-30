@@ -183,12 +183,50 @@ function samePath(a, b) { return !!a && path.relative(a, b) === ''; }
 // Keep actual Compose project names, including the ones VS Code assigns to CPU profiles.
 function composeContainers(context) {
     const fields = ['project', 'project.working_dir', 'service'].map(label => `{{json (.Label "${composeLabel}${label}")}}`);
-    const format = '[' + [...fields, '{{json (.Label "devcontainer.local_folder")}}', '{{json .Image}}'].join(',') + ']';
+    const format = '[' + [...fields, '{{json (.Label "devcontainer.local_folder")}}', '{{json .Image}}',
+        '{{json .State}}'].join(',') + ']';
     return lines(query(context, 'ps', '-a', '--filter', 'label=' + composeLabel + 'project', '--format', format))
         .map(row => {
-            const [project, directory, service, owner, image] = JSON.parse(row);
-            return { project, directory, service, owner, image };
+            const [project, directory, service, owner, image, state] = JSON.parse(row);
+            return { project, directory, service, owner, image, state };
         });
+}
+
+function belongsToCheckout(container, directory) {
+    return samePath(container.directory, directory) && (!container.owner || samePath(container.owner, root));
+}
+
+function resetN8nPassword(context = defaultEngine(windows)) {
+    const directory = path.join(root, '.devcontainer');
+    const containers = composeContainers(context);
+    const projects = new Set(containers.filter(c => c.service === 'n8n' && c.state === 'running'
+        && belongsToCheckout(c, directory)).map(c => c.project));
+    if (!projects.size) throw new Error('Open the devcontainer and start n8n before resetting its owner password.');
+    if (projects.size > 1) throw new Error('Close the other running devcontainer profiles before resetting the n8n password.');
+    const [project] = projects;
+    if (containers.some(c => c.project === project && !belongsToCheckout(c, directory))) {
+        throw new Error(`Another checkout also uses Compose project ${project}.`);
+    }
+
+    const compose = ['compose', '-p', project, '-f', path.join(directory, 'docker-compose.yml')];
+    docker(context, ...compose, 'exec', 'n8n', 'node', '/opt/ollama-lab-n8n/reset-password.cjs');
+    docker(context, ...compose, 'restart', 'n8n');
+    console.log('n8n restarted. Sign in with the new password.');
+}
+
+function profileDirectory(selected, win = windows) {
+    if (selected === 'cpu') return '';
+    if (win) return 'windows-amd';
+    const device = fs.statSync('/dev/accel/accel0', { throwIfNoEntry: false });
+    if (device?.isCharacterDevice()) {
+        try {
+            const pciDevice = fs.readFileSync('/sys/class/accel/accel0/device/device', 'utf8').trim();
+            if (pciDevice === '0x17f0') return 'linux-amd-npu';
+        } catch (error) {
+            if (error.code !== 'ENOENT') throw error;
+        }
+    }
+    return 'linux-amd';
 }
 
 function openContainer(mode) {
@@ -197,7 +235,7 @@ function openContainer(mode) {
     if (!location || !fs.existsSync(location)) throw new Error(`Install Dev Containers with code --install-extension ${extension}.`);
     const context = prepareEngine(readState());
     const selected = selectMode(mode);
-    const directory = path.join(root, '.devcontainer', selected === 'cpu' ? '' : windows ? 'windows-amd' : 'linux-amd');
+    const directory = path.join(root, '.devcontainer', profileDirectory(selected));
     const config = path.join(directory, 'devcontainer.json');
     const profile = JSON.parse(fs.readFileSync(config, 'utf8'));
     const files = profile.dockerComposeFile.flatMap(file => ['-f', path.resolve(directory, file)]);
@@ -221,7 +259,7 @@ function cleanDevcontainer() {
     const context = cleanupEngine();
     const directory = path.join(root, '.devcontainer');
     const containers = composeContainers(context);
-    const belongsHere = c => samePath(c.directory, directory) && (!c.owner || samePath(c.owner, root));
+    const belongsHere = c => belongsToCheckout(c, directory);
     const projects = new Set(containers.filter(belongsHere).map(c => c.project));
     const workspaceImages = new Set();
     for (const project of projects) {
@@ -232,8 +270,12 @@ function cleanDevcontainer() {
         }
     }
     for (const project of projects) {
-        // Both profiles extend these same two services. Compose preserves named volumes.
-        docker(context, 'compose', '-p', project, '-f', path.join(directory, 'docker-compose.yml'), 'down', '--rmi', 'local');
+        const files = ['-f', path.join(directory, 'docker-compose.yml')];
+        if (containers.some(c => c.project === project && c.service === 'lemonade')) {
+            files.push('-f', path.join(directory, 'linux-amd', 'docker-compose.yml'),
+                '-f', path.join(directory, 'linux-amd-npu', 'docker-compose.yml'));
+        }
+        docker(context, 'compose', '-p', project, ...files, 'down', '--rmi', 'local');
     }
     for (const image of workspaceImages) {
         if (query(context, 'image', 'ls', '-q', image) && !query(context, 'ps', '-aq', '--filter', 'ancestor=' + image)) {
@@ -337,6 +379,7 @@ async function main(action, mode = 'auto') {
     if (action === undefined || ['help', '--help', '-h'].includes(action)) {
         console.log(`host.cjs <command>
   open [auto|gpu|cpu] Open the devcontainer in the current VS Code window. Auto prefers GPU.
+  reset-password      Set a new password for the local n8n owner and restart n8n.
   undo                Restore Docker settings changed by setup.
   devcontainer-clean  Remove this checkout's dev containers and local workspace images.
   docker-clean-all    Purge native Docker and registered Docker Desktop on Ubuntu, or Docker Desktop on Windows/WSL.
@@ -357,6 +400,7 @@ Run make help for the corresponding Make targets.`);
     try {
         switch (action) {
         case 'open': return openContainer(mode);
+        case 'reset-password': return resetN8nPassword();
         case 'undo': return undo(readState());
         case 'devcontainer-clean': return cleanDevcontainer();
         case 'docker-clean-all': return await cleanDocker();
@@ -365,7 +409,10 @@ Run make help for the corresponding Make targets.`);
     } finally { lock.close(); }
 }
 
-module.exports = { prepareEngine, undo, editorUri, windowsCodeCli, cleanDocker, cleanDevcontainer, selectMode };
+module.exports = {
+    prepareEngine, undo, editorUri, windowsCodeCli, cleanDocker, cleanDevcontainer,
+    selectMode, profileDirectory, resetN8nPassword,
+};
 if (require.main === module) main(...process.argv.slice(2)).catch(error => {
     console.error(error.message);
     process.exitCode = 1;

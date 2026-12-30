@@ -1,4 +1,4 @@
-name: ollama-python-lab-windows-amd
+name: ollama-python-lab-n8n-windows-amd
 
 services:
   ollama:

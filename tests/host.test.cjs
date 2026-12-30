@@ -83,6 +83,27 @@ test('Ubuntu automatic mode requires an AMD render node and /dev/kfd', t => {
     assert.equal(host.selectMode('auto', false), 'cpu');
 });
 
+test('only the Linux AMD profile with an XDNA2 device starts the NPU service', t => {
+    let node = false;
+    let pciDevice = '0x17f0';
+    const stat = t.mock.method(fs, 'statSync', file => {
+        assert.equal(file, '/dev/accel/accel0');
+        return node ? { isCharacterDevice: () => true } : undefined;
+    });
+    t.mock.method(fs, 'readFileSync', file => {
+        assert.equal(file, '/sys/class/accel/accel0/device/device');
+        return pciDevice;
+    });
+    assert.equal(host.profileDirectory('cpu', false), '');
+    assert.equal(host.profileDirectory('gpu', true), 'windows-amd');
+    assert.equal(stat.mock.callCount(), 0);
+    assert.equal(host.profileDirectory('gpu', false), 'linux-amd');
+    node = true;
+    assert.equal(host.profileDirectory('gpu', false), 'linux-amd-npu');
+    pciDevice = '0x1502';
+    assert.equal(host.profileDirectory('gpu', false), 'linux-amd');
+});
+
 test('Ubuntu undo checks for workloads before stopping the service it started', t => {
     t.mock.method(cp, 'spawnSync', (command, args) => {
         if (command === 'systemctl') return { status: 0 };
@@ -155,6 +176,57 @@ test('scoped clean refuses a Compose name shared with a different checkout', t =
         ].map(x => JSON.stringify(x)).join('\n');
     });
     assert.throws(() => host.cleanDevcontainer(), /Another checkout/);
+});
+
+test('scoped clean includes the active NPU overlay and keeps its named volumes', t => {
+    const directory = path.join(root, '.devcontainer');
+    const operations = [];
+    fakeDocker(t, args => {
+        const cmd = args.slice(2);
+        if (cmd[0] === 'context') return 'unix:///var/run/docker.sock';
+        if (cmd[0] === 'ps') return JSON.stringify(
+            ['local', directory, 'lemonade', '', 'ollama-lab-lemonade:latest', 'running'],
+        );
+        if (cmd[0] === 'compose') { operations.push(cmd); return; }
+        assert.fail(cmd.join(' '));
+    });
+    host.cleanDevcontainer();
+    assert.deepEqual(operations, [[
+        'compose', '-p', 'local',
+        '-f', path.join(directory, 'docker-compose.yml'),
+        '-f', path.join(directory, 'linux-amd', 'docker-compose.yml'),
+        '-f', path.join(directory, 'linux-amd-npu', 'docker-compose.yml'),
+        'down', '--rmi', 'local',
+    ]]);
+});
+
+test('password recovery targets this checkout and restarts only after a successful reset', t => {
+    const directory = path.join(root, '.devcontainer');
+    let resetStatus = 0;
+    const operations = [];
+    t.mock.method(console, 'log', () => {});
+    t.mock.method(cp, 'spawnSync', (command, args) => {
+        assert.equal(command, 'docker');
+        assert.deepEqual(args.slice(0, 2), ['--context', 'default']);
+        const cmd = args.slice(2);
+        if (cmd[0] === 'ps') {
+            return { status: 0, stdout: [
+                ['current', directory, 'workspace', root, 'vsc-checkout', 'running'],
+                ['current', directory, 'n8n', '', 'n8nio/n8n', 'running'],
+                ['previous', directory, 'n8n', '', 'n8nio/n8n', 'exited'],
+                ['other', '/other/.devcontainer', 'n8n', '', 'n8nio/n8n', 'running'],
+            ].map(c => JSON.stringify(c)).join('\n') };
+        }
+        operations.push(cmd);
+        return { status: cmd.includes('exec') ? resetStatus : 0 };
+    });
+
+    host.resetN8nPassword('default');
+    resetStatus = 1;
+    assert.throws(() => host.resetN8nPassword('default'), /failed/);
+    const compose = ['compose', '-p', 'current', '-f', path.join(directory, 'docker-compose.yml')];
+    const reset = [...compose, 'exec', 'n8n', 'node', '/opt/ollama-lab-n8n/reset-password.cjs'];
+    assert.deepEqual(operations, [reset, [...compose, 'restart', 'n8n'], reset]);
 });
 
 function simulatePurge(t, { registered = ['default', 'desktop-linux', 'remote'],

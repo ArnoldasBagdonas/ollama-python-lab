@@ -2,5 +2,8 @@ __pycache__/
 *.pyc
 **/.qwen/browser-output/
 node_modules/
-/workspace/sandbox/*
-!/workspace/sandbox/.gitkeep
+/workspace/webui-sandbox/*
+!/workspace/webui-sandbox/.gitkeep
+
+/workspace/.cad-output/
+/workspace/python-agent/.venv/

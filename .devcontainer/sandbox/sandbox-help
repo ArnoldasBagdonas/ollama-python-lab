@@ -1,0 +1,79 @@
+#!/bin/sh
+set -eu
+
+if [ "${0##*/}" = cad-help ] && [ "$#" -eq 0 ]; then
+    set -- cad
+fi
+
+case "${1:-}" in
+    ''|help|-h|--help)
+        cat <<'HELP'
+Sandbox tools
+  cad-help                 CAD tool groups
+  cad-help freecad         Mechanical modeling and FreeCAD macros
+  cad-help kicad           Electronics design and KiCad CLI
+  sandbox-help npu         Installed NPU models and reference inspection
+  sandbox-help python      Python tools
+
+Work in /sandbox. Use a tool's native --help to find its full options.
+HELP
+        ;;
+    cad)
+        cat <<'HELP'
+CAD tools
+  cad-help freecad         Editable models, macros, measurements, and STEP
+  cad-help kicad           Schematics, symbols, footprints, boards, checks, and exports
+  cad-screen open FILE     Show a saved design on the sandbox desktop
+HELP
+        ;;
+    freecad)
+        cat <<'HELP'
+FreeCAD
+  freecadcmd --help        Discover the FreeCAD console options
+  freecad --help           Discover the GUI and macro options
+  cad-screen              Start the sandbox desktop
+  freecad job.FCMacro      Run a macro that uses the graphical workbench
+  cad-screen open FILE     Open an FCStd or STEP file on the sandbox desktop
+
+To run a script in FreeCAD's console:
+  printf '%s\n' 'exec(compile(open("job.py", "rb").read(), "job.py", "exec"))' | freecadcmd -c
+
+Use the native FreeCAD API for parametric modeling, importing geometry, measuring,
+checking shapes, and exporting. Let FreeCAD save the FCStd and reopen it to verify.
+HELP
+        ;;
+    kicad)
+        cat <<'HELP'
+KiCad
+  kicad-cli --help
+  kicad-cli sch --help
+  kicad-cli pcb --help
+  kicad-cli fp --help
+  kicad-cli sym --help
+  kicad-cli jobset --help
+  cad-screen open FILE     Open a project, schematic, board, or footprint on the desktop
+
+Use the editors for interactive design and the CLI for checks, jobsets,
+library operations, documentation, fabrication outputs, and 3D exports.
+HELP
+        ;;
+    npu)
+        cat <<'HELP'
+NPU models on the supported profile
+  npu_models              List installed models with capabilities and task guidance
+  npu_inspect_reference   Inspect a local image with an installed vision model
+  npu_transcribe          Transcribe a local WAV with installed Parakeet
+
+These are WebUI tools offered when sandbox is selected on the NPU profile.
+Choose an installed model that matches the task. Use make npu in the VS Code
+devcontainer terminal to manage installed models and model contexts.
+HELP
+        ;;
+    python)
+        printf '%s\n' 'Python' '  python --version' '  python --help' '  python -m pip list'
+        ;;
+    *)
+        printf 'Unknown group %s. Run sandbox-help for the list.\n' "$1" >&2
+        exit 2
+        ;;
+esac

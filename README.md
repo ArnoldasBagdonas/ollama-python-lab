@@ -1,82 +1,83 @@
-# Local Ollama agents and Open WebUI
+# Local AI lab for VS Code
 
-Run Cline, OpenCode, Qwen Code, Pi, and Goose CLI against local Ollama models. Open WebUI provides a browser chat interface to the same Ollama service.
+Chat with an AI model running on your computer, ask an agent to help with project files, or work on a design in KiCad or FreeCAD. You can also build automations with n8n. The lab sets up the apps and command-line tools in a VS Code devcontainer, a workspace with its own tools and settings.
 
-The devcontainer includes Python 3.12, pip, uv, and the VS Code Python and Pylance extensions for developing Python projects in `workspace/`.
+**Use VS Code’s integrated terminal for every command in this Quick Start.** Put your project files in the repository’s `workspace/` folder. Changes you save in that folder also appear on your computer.
 
-## Host memory requirement
+## Quick Start
 
-The lab requires **at least 64 GiB of system RAM** for interactive coding with `qwen3.6:35b` at the configured 262,144-token context window. On the reference host, the CPU and integrated GPU share that memory.
+**Before you begin**, install Git, GNU Make, desktop VS Code with the **Dev Containers** extension, and Docker. On Windows, use Docker Desktop with WSL2 in Linux-container mode. On Linux, use Docker Engine with Docker Compose. Start Docker before opening the lab.
 
-## Start the workspace
+**Memory.** Plan for at least 64 GiB of RAM to use the default GPU model with its current settings. If you have less memory, try a smaller model or lower its `context` in [models.gpu.json](model-config/models.gpu.json).
 
-1. Put the files you want to work on in `workspace/`. On the host, run the following from the checkout with Docker, GNU Make, and desktop VS Code with the Dev Containers extension installed.
+### 1. Open the devcontainer
 
-   ```sh
-   make devcontainer
-   ```
+In VS Code, open the Command Palette, choose **Git: Clone**, and paste this address.
 
-   The launcher selects an AMD GPU when available on Ubuntu or Windows with WSL2. Use `MODE=cpu` to force CPU execution or `MODE=gpu` to require the GPU. After pulling changes to the container image or mount, use **Dev Containers: Rebuild Container** in VS Code.
+```text
+https://github.com/ArnoldasBagdonas/ollama-python-lab.git
+```
 
-2. In the container terminal, choose a model and open Open WebUI.
+Open the cloned folder when prompted. Choose **Terminal → New Terminal** and run the launcher.
 
-   ```sh
-   make run MODEL=qwen3.6:35b
-   ```
+```sh
+make devcontainer
+```
 
-   If the selected model is missing, the terminal offers to download it. Run `make run` without a model to see the inventory. Model defaults and context limits are in [models.json](models.json).
+Wait for VS Code to reopen the project in the devcontainer. The first launch may take a few minutes while Docker downloads and sets up the tools.
 
-3. Start `pi`, `qwen`, `opencode`, or `goose session` in the terminal. Each uses the model selected by `make run`. Goose's developer extension can read and edit files and run commands in `/workspace`. To switch models, run `make run MODEL=tag` and start a fresh session. Cline is available in the VS Code sidebar with its own local Ollama settings.
+### 2. Start the tools you want
 
-## Python examples
+Once VS Code shows the devcontainer is open, choose **Terminal → New Terminal** again. Start with `make gpu` for your first chat.
 
-These seven terminal examples follow Sabaybiometzger’s tutorial in order and use the Ollama model selected by `make run`. [Build a Local Agent System with Ollama](https://medium.com/@sabaybiometzger/build-a-local-agent-system-with-the-openai-agents-sdk-and-ollama-3901e2550ed9)
-
-| Example | What it demonstrates |
+| Command | What it opens |
 | --- | --- |
-| [01 · Native Ollama client](workspace/01_ollama_client/main.py) | List installed models and generate a one-sentence answer. |
-| [02 · OpenAI client](workspace/02_openai_client/main.py) | Ask the same question through Ollama’s OpenAI-compatible chat endpoint. |
-| [03 · First agent](workspace/03_first_agent/main.py) | Define a joke-telling agent and run it with the Agents SDK. |
-| [04 · Model settings](workspace/04_model_settings/main.py) | Set a poet agent’s sampling temperature. |
-| [05 · Structured output](workspace/05_structured_output/main.py) | Return a typed letter count with Pydantic and compare it with Python’s count. |
-| [06 · Tool calling](workspace/06_tool_calling/main.py) | Compare a support agent’s baseline answer with a Wikipedia lookup, a reaction to a complaint, and a direct reply. |
-| [07 · Tools and handoffs](workspace/07_tools_and_handoffs/main.py) | Have a moderator consult two debate agents as tools and hand the results to a Markdown editor. |
+| `make gpu` | Open WebUI for chat and n8n for automation. If you’re new to the lab, start in the **Open WebUI** tab. |
+| `make npu` | The NPU model connection in Open WebUI on supported Linux systems with AMD XDNA2. Use it to inspect part photos, CAD drawings, and screenshots. |
+| `make screen` | The sandbox CAD desktop in VS Code. You and the WebUI agent can see the same editor and take turns using the keyboard and mouse. |
 
-Use `make run MODEL=tag` to select the Ollama LLM. In the devcontainer terminal, install the examples’ shared helper and dependencies once for the Python environment you use. [Shared Python setup](workspace/example_support/README.md)
+## Install or choose a model
+
+Run `make gpu` or `make npu` in the devcontainer terminal to see the categories and recommended models. Both commands accept `r` for recommended models, `d` for category defaults, or exact model names separated by commas. Press Enter to skip downloads. During a GPU download, Ollama reports progress for each layer. During an NPU download, the terminal shows FastFlowLM’s progress messages when available. Lemonade keeps downloading if you close the terminal while the devcontainer stays open.
+
+| Catalog | Where the startup default is set |
+| --- | --- |
+| [models.gpu.json](model-config/models.gpu.json) | `make gpu` loads the first installed model in the `recommended` list. The first choice is currently `qwen3.6:35b`. |
+| [models.npu.json](model-config/models.npu.json) | `make npu` loads the first installed model in the `recommended` list. The first choice for CAD images is `qwen3.5:9b`, followed by the smaller `qwen3.5:4b`. |
+
+To use a specific model for this run, copy its exact name from the appropriate catalog and pass it with `MODEL=`. If it’s missing, the command offers to download it.
 
 ```sh
-python -m pip install -e /workspace/example_support
+make gpu MODEL=qwen3.6:35b
+make npu MODEL=qwen3.5:9b
 ```
 
-Run `python main.py` from any example folder. To try the native Ollama client, run these commands.
+To change your regular startup choice, install the model, move it to the top of the matching list in the JSON file, and run the command again. Rerun `make gpu` before starting a new terminal agent session so it picks up the model you selected.
 
-```sh
-cd /workspace/01_ollama_client
-python main.py
-```
+## Choose a tool
 
-Examples 06 and 07 use tool calling. Example 06 sends the lookup term to English Wikipedia and prints the reaction GIF as a link. SDK tracing is disabled for the agent examples.
+VS Code sets these tools up when it builds the devcontainer. Pick one to start.
 
-## Run code in Open WebUI
+| Tool | How to open it | What it’s for |
+| --- | --- | --- |
+| **Open WebUI** | Opens with `make gpu`. Reopen it with `make webui`. | Chat with a local AI model. Start here for your first conversation. |
+| **n8n** | Opens with `make gpu`. Reopen it with `make n8n`. | Build automations by connecting steps. A step can use a local AI model. |
+| **Cline** | Open the **Cline** extension in the VS Code sidebar. | Ask an agent to explain or edit files while you work in VS Code. |
+| **OpenCode** | Run `opencode` in the devcontainer terminal. | Ask an agent to implement or debug a change across project files. |
+| **Qwen Code** | Run `qwen` in the devcontainer terminal. | Work with project files and paste a screenshot to show the agent what you see. |
+| **Pi** | Run `pi` in the devcontainer terminal. | Give a terminal agent a task and attach a file or reference image. |
+| **Goose CLI** | Run `goose session` in the devcontainer terminal. | Work through a task that involves several steps, tools, or commands. |
 
-After rebuilding the devcontainer, run `make run` as usual. This registers **sandbox** for administrator chats. In the message box, click the cloud icon beside **+** and choose **sandbox**. The selected machine's name appears beside the icon. To use it by default for new chats in a folder, create or open a chat folder named **sandbox**, choose **… → Edit**, select **sandbox** as its machine and set its working directory to `/sandbox`.
+For a first conversation, open Open WebUI and send a simple prompt such as “Explain what you can help me with in one sentence.”
 
-Use an Ollama model with tool support. Open WebUI 0.14 uses native tool calling by default. Ask the model to run `gcc --version` to check the connection. A working chat shows a `run_command` tool call and the installed compiler version. The sandbox can also run Python 3.12 and render PNGs with Matplotlib or Pillow. [Open Terminal in Open WebUI](https://docs.openwebui.com/ecosystem/open-terminal/)
+This branch uses its own Compose project and n8n data volume. The first time you open n8n, create an owner account. Open the editor with `make n8n` to create your first workflow.
 
-Ask the model to save both the editable `.py` and the rendered `.png` in `/sandbox`. Download either file from the machine's file browser, or open it directly in `workspace/sandbox/` on the host. This folder persists across rebuilds and is shared by chats using this machine.
+To work on CAD in Open WebUI, select **sandbox** first, then attach the input files. WebUI saves those attachments in the sandbox's working folder so its CAD and NPU tools can use them. You can also put files directly in `workspace/webui-sandbox/`. The agent sees the same files at `/sandbox` and can look up commands with `cad-help`.
 
-For C debugging, ask the model to compile with `gcc -g -Og` and launch the binary under GDB. It can set a breakpoint, inspect variables, and return a backtrace in one tool call using `gdb --batch`. [GDB batch mode](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Mode-Options.html)
+Run `make screen` to see the sandbox desktop. Use `make screen APP=kicad` or `make screen APP=freecad` to open an editor yourself. For work in the main devcontainer with the VS Code agents, run `make screen TARGET=workspace`.
 
-The runner has two CPUs, 1 GiB of RAM and a private network with no internet route. Its only host folder is `workspace/sandbox/`. A gateway blocks the terminal's reverse connection to WebUI. To add Python libraries or system packages, edit [.devcontainer/sandbox/Dockerfile](.devcontainer/sandbox/Dockerfile) and rebuild. On Linux systems where your user ID or group ID differs from 1000, set `SANDBOX_UID` and `SANDBOX_GID` to the folder owner's IDs in the environment used to launch VS Code.
+To work from photos, provide several views and a measured dimension for scale. On the supported NPU profile, select **sandbox** and ask which installed NPU model fits the task. The agent can use `npu_models` to check the available tasks and `npu_inspect_reference` to inspect a local drawing or image. Manage model installation and loading with `make npu` in the VS Code devcontainer terminal.
 
-## Files and Git history
+## More help
 
-The container mounts the host's `workspace/` at `/workspace`. Edits appear immediately on the host. On first setup, the container creates a separate local Git baseline with no remote. Local commits survive closing an agent or restarting the same container. Rebuilding the container starts a new baseline from the files currently on the host.
-
-The parent checkout's Git history stays on the host. VS Code Dev Containers can forward a running host SSH agent independently of the workspace mount. For work that requires host credentials to be inaccessible, use a host account or VM without those credentials. [VS Code credential sharing](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials)
-
-## Screenshots and browser previews
-
-For a visual task, run `make run MODEL=qwen3.6:35b AGENT_BROWSER=1`, then open a fresh Qwen Code or Pi session. Ask it to open the local preview URL, take a screenshot, and compare it with your reference. Use a vision-capable model. In the Qwen terminal, press **Ctrl+K, Ctrl+V**, then paste the reference image into the box. In Pi, pass a reference file with `pi @reference.png`.
-
-Run `make help` for the available commands. From the host, `make devcontainer-clean` removes this checkout's containers and keeps downloaded models. `make docker-clean-all` is a system-wide purge that also removes model volumes and other projects' Docker data after confirmation.
+Run `make help` in the VS Code terminal for the command list. To run the local multi-agent example, see the [Python agent quick start](workspace/python-agent/README.md).

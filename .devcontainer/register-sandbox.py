@@ -2,7 +2,6 @@
 
 import asyncio
 import os
-import secrets
 from pathlib import Path
 
 
@@ -12,13 +11,7 @@ async def register():
         os.environ["WEBUI_SECRET_KEY"] = Path(".webui_secret_key").read_text()
     from open_webui.models.config import Config
 
-    # make run holds the install lock. Publish atomically to the waiting runner.
     key_path = Path(os.environ["LAB_SANDBOX_KEY"])
-    if not key_path.exists():
-        temporary = key_path.with_suffix(".tmp")
-        temporary.write_text(secrets.token_hex(32), encoding="ascii")
-        temporary.chmod(0o644)
-        temporary.replace(key_path)
     key = key_path.read_text(encoding="ascii").strip()
     if not key:
         raise ValueError("The sandbox key file is empty")
@@ -29,15 +22,18 @@ async def register():
     for machine in machines:
         # Saved chats and file links reference the original machine ID.
         if machine.get("id") in {"sandbox", "lab-sandbox"} and machine.get("url") == url:
-            if machine.get("name") != "sandbox" or machine.get("key") != key:
-                machine.update(name="sandbox", key=key)
+            config = machine.get("config") or {}
+            if (machine.get("name") != "sandbox" or machine.get("key") != key
+                    or config.get("chat_uploads") != "filesystem"):
+                machine.update(name="sandbox", key=key, config={**config, "chat_uploads": "filesystem"})
                 await Config.upsert({setting: machines})
             return
     if any(machine.get("id") == "sandbox" for machine in machines):
         raise ValueError("A different WebUI machine already uses the sandbox ID")
     machines.append({
         "id": "sandbox", "name": "sandbox", "url": url,
-        "auth_type": "bearer", "key": key, "config": {"access_grants": []},
+        "auth_type": "bearer", "key": key,
+        "config": {"access_grants": [], "chat_uploads": "filesystem"},
     })
     await Config.upsert({setting: machines})
 

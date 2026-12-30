@@ -1,7 +1,10 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { randomBytes } = require('node:crypto');
 const { execFileSync, spawnSync } = require('node:child_process');
+const { configureClineCad } = require('./cad-clients.cjs');
+const { seedCadProfiles } = require('./run.cjs');
 const { STATE, VENV, VERSION, OLLAMA, inventory, api, cappedContext } = require('./models.cjs');
 
 const run = (file, ...args) => execFileSync(file, args, { stdio: 'inherit' });
@@ -21,7 +24,7 @@ async function configureCline() {
             const show = await api('show', { model });
             limit = cappedContext(limit, show.model_info);
         } catch {
-            console.log('Cannot inspect the recommended model yet. Using models.json for Cline setup.');
+            console.log('Cannot inspect the recommended model yet. Using models.gpu.json for Cline setup.');
         }
     }
     const settings = {
@@ -61,14 +64,26 @@ async function setup() {
             run('git', '-c', 'commit.gpgSign=false', 'commit', '--quiet', '--allow-empty', '-m', 'Workspace baseline');
         }
         install();
+        seedCadProfiles();
         if (process.env.LAB_SANDBOX_KEY) {
-            const directory = path.dirname(process.env.LAB_SANDBOX_KEY);
+            const key = process.env.LAB_SANDBOX_KEY;
+            const directory = path.dirname(key);
             run('mountpoint', '-q', directory);
             run('sudo', '-n', 'chown', process.getuid() + ':' + process.getgid(), directory);
+            if (!fs.existsSync(key)) {
+                const temporary = key + '.' + randomBytes(8).toString('hex');
+                try {
+                    fs.writeFileSync(temporary, randomBytes(32).toString('hex'), { mode: 0o644, flag: 'wx' });
+                    fs.renameSync(temporary, key);
+                } finally {
+                    fs.rmSync(temporary, { force: true });
+                }
+            }
         }
         return;
     }
     await configureCline();
+    configureClineCad();
     if (fs.statSync(STATE).uid !== process.getuid()) {
         run('sudo', '-n', 'chown', '-hR', process.getuid() + ':' + process.getgid(), STATE);
     }
