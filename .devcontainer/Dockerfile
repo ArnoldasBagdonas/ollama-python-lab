@@ -110,7 +110,8 @@ RUN opencode --version && install -d -o vscode -g vscode /home/vscode/.config/op
     ln -s /var/lib/ollama-lab-webui/client-profiles/selected/opencode.json /home/vscode/.config/opencode/opencode.json
 RUN npm install --global @qwen-code/qwen-code@0.29.10 && qwen --version && npm cache clean --force
 ENV QWEN_CODE_SYSTEM_SETTINGS_PATH=/var/lib/ollama-lab-webui/client-profiles/selected/qwen.json
-RUN apt-get update && apt-get install -y --no-install-recommends chromium-headless-shell fonts-liberation && \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    chromium-headless-shell ffmpeg fonts-liberation && \
     rm -rf /var/lib/apt/lists/* && npm install --global @playwright/mcp@0.0.87 && npm cache clean --force
 COPY .devcontainer/vscode/ /tmp/webui-browser/
 RUN node /tmp/webui-browser/package-extension.cjs && rm -rf /tmp/webui-browser

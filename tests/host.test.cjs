@@ -291,8 +291,39 @@ test('an unreachable registered Desktop stops cleanup before either engine is pu
         if (context === 'desktop-linux') throw new Error('socket unavailable');
         return context;
     } });
-    await assert.rejects(cleanDocker(host.dockerHost, { input: reply('purge default desktop-linux'), win: false, context: '' }), /Cannot inspect desktop-linux/);
+    await assert.rejects(cleanDocker(host.dockerHost, { input: reply('purge default desktop-linux'), win: false, context: '' }), error => {
+        assert.match(error.message, /Cannot inspect desktop-linux/);
+        assert.match(error.message, /socket unavailable/);
+        assert.match(error.message, /systemctl --user start docker-desktop/);
+        assert.match(error.message, /PURGE_CONTEXT=default/);
+        return true;
+    });
     assert.deepEqual(calls, [['default', 'system df']]);
+});
+
+test('Windows gives separate guidance for a missing or inaccessible Docker Desktop Linux pipe', async t => {
+    let failure = 'The system cannot find the file specified.';
+    const calls = simulatePurge(t, {
+        registered: ['desktop-linux'],
+        endpoint: () => 'npipe:////./pipe/dockerDesktopLinuxEngine',
+        engineId() { throw new Error(failure); },
+    });
+    await assert.rejects(cleanDocker(host.dockerHost, { preview: true, win: true, context: '' }), error => {
+        assert.match(error.message, /Cannot inspect desktop-linux/);
+        assert.match(error.message, /The system cannot find the file specified/);
+        assert.match(error.message, /Open Docker Desktop on Windows/);
+        assert.match(error.message, /Switch to Linux containers/);
+        assert.match(error.message, /docker --context desktop-linux info/);
+        return true;
+    });
+    failure = 'permission denied while trying to connect to the docker API';
+    await assert.rejects(cleanDocker(host.dockerHost, { preview: true, win: true, context: '' }), error => {
+        assert.match(error.message, /permission denied/);
+        assert.match(error.message, /Windows host terminal under the account that started Docker Desktop/);
+        assert.match(error.message, /docker --context desktop-linux info/);
+        return true;
+    });
+    assert.deepEqual(calls, []);
 });
 
 test('a remote endpoint in a registered local context prevents cleanup', async t => {

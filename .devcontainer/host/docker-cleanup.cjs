@@ -61,6 +61,38 @@ function purgeContexts({ output, query, defaultEngine }, win, selected) {
     return contexts.map(context => cleanupEngine(query, context));
 }
 
+function engineAccessHelp(context, win, message) {
+    if (/permission denied|access (?:is )?denied/i.test(message)) {
+        return win
+            ? 'Use a Windows host terminal under the account that started Docker Desktop.'
+            : 'Check that your Ubuntu user has access to the selected Docker socket.';
+    }
+    if (win) {
+        const start = 'Open Docker Desktop on Windows and wait for the engine to finish starting.';
+        if (context === 'desktop-linux') {
+            return `${start} If its menu offers 'Switch to Linux containers', select it.`;
+        }
+        return start;
+    }
+    if (context === 'desktop-linux') {
+        return 'Start Docker Desktop on Ubuntu with `systemctl --user start docker-desktop`. '
+            + 'To clean only native Docker, rerun with PURGE_CONTEXT=default.';
+    }
+    return 'If native Docker is stopped, start it with `sudo systemctl start docker`.';
+}
+
+function purgeEngineId(query, context, win) {
+    let id;
+    try {
+        id = query(context, 'info', '--format', '{{.ID}}');
+    } catch (error) {
+        throw new Error(`Cannot inspect ${context}.\n${error.message}\n${engineAccessHelp(context, win, error.message)}\n`
+            + `Verify the connection with \`docker --context ${context} info\` before retrying cleanup.`);
+    }
+    if (!id) throw new Error(`Docker returned an empty engine ID for ${context}.`);
+    return id;
+}
+
 async function confirmCleanup(confirmation, input) {
     process.stdout.write(`Type '${confirmation}' to continue: `);
     let answer;
@@ -213,19 +245,14 @@ async function cleanDocker(host, { preview = false, input = process.stdin, win =
     const contexts = purgeContexts(host, win, selected);
     const engines = new Map();
     for (const context of contexts) {
-        try {
-            const id = query(context, 'info', '--format', '{{.ID}}');
-            if (!id) throw new Error('Docker returned an empty engine ID.');
-            if (engines.has(id)) {
-                console.log(`${context} shares the engine already listed for ${engines.get(id)}.`);
-                continue;
-            }
-            engines.set(id, context);
-            console.log(`Docker disk usage on ${context}`);
-            docker(context, 'system', 'df');
-        } catch (error) {
-            throw new Error(`Cannot inspect ${context}. Start or check this engine, or select a single engine with PURGE_CONTEXT.\n${error.message}`);
+        const id = purgeEngineId(query, context, win);
+        if (engines.has(id)) {
+            console.log(`${context} shares the engine already listed for ${engines.get(id)}.`);
+            continue;
         }
+        engines.set(id, context);
+        console.log(`Docker disk usage on ${context}`);
+        docker(context, 'system', 'df');
     }
     console.log(`This stops every container and permanently deletes images, build cache, unused networks and local volumes for every project on ${contexts.join(' and ')}, including Ollama models and databases.`);
     if (preview) return;
