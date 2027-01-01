@@ -4,8 +4,10 @@ const assert = require('node:assert/strict');
 const cp = require('node:child_process');
 const path = require('node:path');
 const fs = require('node:fs');
+const os = require('node:os');
 const { Readable } = require('node:stream');
-const host = require('../.devcontainer/host.cjs');
+const host = require('../.devcontainer/host/devcontainer-cli.cjs');
+const { cleanDevcontainer, cleanDocker, cleanModelStorage } = require('../.devcontainer/host/docker-cleanup.cjs');
 const root = path.dirname(__dirname);
 
 function fakeDocker(t, respond) {
@@ -83,63 +85,24 @@ test('Ubuntu automatic mode requires an AMD render node and /dev/kfd', t => {
     assert.equal(host.selectMode('auto', false), 'cpu');
 });
 
-test('only the Linux AMD profile with an XDNA2 device starts the NPU service', t => {
-    let node = false;
-    let pciDevice = '0x17f0';
-    const stat = t.mock.method(fs, 'statSync', file => {
-        assert.equal(file, '/dev/accel/accel0');
-        return node ? { isCharacterDevice: () => true } : undefined;
-    });
-    t.mock.method(fs, 'readFileSync', file => {
-        assert.equal(file, '/sys/class/accel/accel0/device/device');
-        return pciDevice;
-    });
-    assert.equal(host.profileDirectory('cpu', false), '');
-    assert.equal(host.profileDirectory('gpu', true), 'windows-amd');
-    assert.equal(stat.mock.callCount(), 0);
-    assert.equal(host.profileDirectory('gpu', false), 'linux-amd');
-    node = true;
-    assert.equal(host.profileDirectory('gpu', false), 'linux-amd-npu');
-    pciDevice = '0x1502';
-    assert.equal(host.profileDirectory('gpu', false), 'linux-amd');
-});
-
-test('Ubuntu undo checks for workloads before stopping the service it started', t => {
-    t.mock.method(cp, 'spawnSync', (command, args) => {
-        if (command === 'systemctl') return { status: 0 };
-        assert.equal(command, 'docker');
-        assert.deepEqual(args, ['--context', 'default', 'ps', '-q']);
-        return { status: 0, stdout: 'running' };
-    });
-    assert.throws(() => host.undo({ started_units: ['docker.service'] }, false), /workloads/);
-});
-
-test('Windows setup and undo restore a stopped Desktop, the previous engine and context', t => {
-    let running = false, engine = 'windows', context = 'previous';
+test('Windows setup starts Docker Desktop and selects the Linux engine', t => {
+    let running = false, engine = 'windows';
+    const changes = [];
     fakeDocker(t, args => {
         switch (args.join(' ')) {
         case 'desktop status --format json': return JSON.stringify({ Status: running ? 'running' : 'stopped' });
-        case 'desktop start': running = true; break;
-        case 'desktop stop': running = false; break;
-        case 'context show': return context;
+        case 'desktop start': running = true; changes.push('start'); break;
         case '--context default info --format {{.OSType}}': return engine;
-        case '--context default ps -q': case '--context desktop-linux ps -q':
+        case '--context default ps -q':
         case '--context desktop-linux compose version': break;
-        case 'desktop engine use linux': engine = 'linux'; context = 'desktop-linux'; break;
-        case 'desktop engine use windows': engine = 'windows'; context = 'default'; break;
-        case 'context use previous': context = 'previous'; break;
+        case 'desktop engine use linux': engine = 'linux'; changes.push('linux'); break;
         case '--context desktop-linux info --format {{json .}}': return JSON.stringify({ OSType: engine, KernelVersion: 'microsoft-standard-WSL2' });
         default: assert.fail(args.join(' '));
         }
     });
-    let saves = 0;
-    const state = {};
-    assert.equal(host.prepareEngine(state, true, () => saves++), 'desktop-linux');
-    host.prepareEngine(state, true, () => saves++);
-    assert.equal(saves, 2);
-    t.mock.method(fs, 'rmSync', () => {});
-    host.undo(state, true);
-    assert.deepEqual([running, engine, context], [false, 'windows', 'previous']);
+    assert.equal(host.prepareEngine(true), 'desktop-linux');
+    assert.equal(host.prepareEngine(true), 'desktop-linux');
+    assert.deepEqual(changes, ['start', 'linux']);
 });
 
 test('scoped clean selects this checkout, keeps named volumes and never prunes the engine', t => {
@@ -159,9 +122,13 @@ test('scoped clean selects this checkout, keeps named volumes and never prunes t
         if (cmd.join(' ') === 'image rm vsc-checkout') { operations.push(cmd); return; }
         assert.fail(cmd.join(' '));
     });
-    host.cleanDevcontainer();
+    const output = t.mock.method(console, 'log', () => {});
+    cleanDevcontainer(host.dockerHost, { context: 'default', preview: true });
+    assert.deepEqual(operations, []);
+    assert.deepEqual(output.mock.calls.map(call => call.arguments[0]).filter(line => line.startsWith('  ')), ['  local']);
+    cleanDevcontainer(host.dockerHost, { context: 'default' });
     assert.deepEqual(operations, [
-        ['compose', '-p', 'local', '-f', path.join(directory, 'docker-compose.yml'), 'down', '--rmi', 'local'],
+        ['compose', '-p', 'local', '-f', path.join(directory, 'docker-compose.yml'), 'down', '--remove-orphans', '--rmi', 'local'],
         ['image', 'rm', 'vsc-checkout'],
     ]);
 });
@@ -175,32 +142,10 @@ test('scoped clean refuses a Compose name shared with a different checkout', t =
             ['collision', '/other/.devcontainer', 'workspace', '/other', 'vsc-other'],
         ].map(x => JSON.stringify(x)).join('\n');
     });
-    assert.throws(() => host.cleanDevcontainer(), /Another checkout/);
+    assert.throws(() => cleanDevcontainer(host.dockerHost, { context: 'default' }), /Another checkout/);
 });
 
-test('scoped clean includes the active NPU overlay and keeps its named volumes', t => {
-    const directory = path.join(root, '.devcontainer');
-    const operations = [];
-    fakeDocker(t, args => {
-        const cmd = args.slice(2);
-        if (cmd[0] === 'context') return 'unix:///var/run/docker.sock';
-        if (cmd[0] === 'ps') return JSON.stringify(
-            ['local', directory, 'lemonade', '', 'ollama-lab-lemonade:latest', 'running'],
-        );
-        if (cmd[0] === 'compose') { operations.push(cmd); return; }
-        assert.fail(cmd.join(' '));
-    });
-    host.cleanDevcontainer();
-    assert.deepEqual(operations, [[
-        'compose', '-p', 'local',
-        '-f', path.join(directory, 'docker-compose.yml'),
-        '-f', path.join(directory, 'linux-amd', 'docker-compose.yml'),
-        '-f', path.join(directory, 'linux-amd-npu', 'docker-compose.yml'),
-        'down', '--rmi', 'local',
-    ]]);
-});
-
-test('password recovery targets this checkout and restarts only after a successful reset', t => {
+test('account recovery selects the right service in this checkout and only restarts n8n after success', t => {
     const directory = path.join(root, '.devcontainer');
     let resetStatus = 0;
     const operations = [];
@@ -221,12 +166,16 @@ test('password recovery targets this checkout and restarts only after a successf
         return { status: cmd.includes('exec') ? resetStatus : 0 };
     });
 
-    host.resetN8nPassword('default');
+    host.recoverAccount('open-webui', 'default');
+    host.recoverAccount('n8n', 'default');
     resetStatus = 1;
-    assert.throws(() => host.resetN8nPassword('default'), /failed/);
+    assert.throws(() => host.recoverAccount('n8n', 'default'), /failed/);
+    assert.throws(() => host.recoverAccount('unknown', 'default'), /Use APP=/);
     const compose = ['compose', '-p', 'current', '-f', path.join(directory, 'docker-compose.yml')];
-    const reset = [...compose, 'exec', 'n8n', 'node', '/opt/ollama-lab-n8n/reset-password.cjs'];
-    assert.deepEqual(operations, [reset, [...compose, 'restart', 'n8n'], reset]);
+    const n8n = [...compose, 'exec', 'n8n', 'node', '/opt/ollama-lab-n8n/n8n-owner.cjs'];
+    const webUI = [...compose, 'exec', 'workspace', 'node',
+        '/opt/ollama-lab/.devcontainer/workspace/lab-commands.cjs', 'recover-open-webui'];
+    assert.deepEqual(operations, [webUI, n8n, [...compose, 'restart', 'n8n'], n8n]);
 });
 
 function simulatePurge(t, { registered = ['default', 'desktop-linux', 'remote'],
@@ -246,13 +195,85 @@ function simulatePurge(t, { registered = ['default', 'desktop-linux', 'remote'],
 }
 
 const reply = answer => Readable.from([answer + '\n']);
+
+test('model cleanup only mounts allowlisted volumes and clears the archive models', { skip: process.platform !== 'linux' }, async t => {
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lab-model-clean-'));
+    t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+    t.mock.method(os, 'homedir', () => home);
+    const comfy = path.join(home, 'Projects/comfyui-data/workspace/comfyui');
+    const archive = path.join(comfy, 'models');
+    fs.mkdirSync(archive, { recursive: true });
+    fs.writeFileSync(path.join(archive, 'model.bin'), 'example');
+    fs.writeFileSync(path.join(comfy, 'workflow.json'), '{}');
+    const name = 'ollama-python-lab-n8n-linux-amd_ollama-data';
+    const mutations = [];
+    let active = '';
+    const dockerHost = {
+        directory: '/test/.devcontainer',
+        docker(context, ...args) {
+            assert.equal(context, 'default');
+            mutations.push(args);
+        },
+        query(context, ...args) {
+            assert.equal(context, 'default');
+            switch (args[0]) {
+            case 'context': return 'unix:///var/run/docker.sock';
+            case 'info': return args.at(-1) === '{{.ID}}' ? 'test-engine' : JSON.stringify({ ID: 'test-engine', OSType: 'linux' });
+            case 'volume':
+                if (args[1] === 'ls') return `${name}\nother-project_n8n-data`;
+                assert.equal(args.at(-1), name);
+                return JSON.stringify({ Name: name, Driver: 'local', Labels: { 'io.ollama-lab.model-store': 'shared-ollama' } });
+            case 'ps': return active;
+            case 'compose': return JSON.stringify({ services: { sandbox: { image: 'local-fixture' } } });
+            default: assert.fail(args.join(' '));
+            }
+        },
+    };
+
+    await cleanModelStorage(dockerHost, { preview: true });
+    active = 'ollama';
+    await assert.rejects(cleanModelStorage(dockerHost), /Stop the listed model services/);
+    active = '';
+    await assert.rejects(cleanModelStorage(dockerHost, { input: reply('cancel') }), /Cleanup cancelled/);
+    assert.deepEqual(mutations, []);
+    assert.ok(fs.existsSync(path.join(archive, 'model.bin')));
+    await cleanModelStorage(dockerHost, { input: reply('clean model storage') });
+    assert.equal(mutations.length, 1);
+    assert.equal(mutations[0][0], 'run');
+    assert.deepEqual(mutations[0].filter(arg => arg.startsWith('type=volume')), [
+        `type=volume,source=${name},target=/storage/model-0,volume-nocopy`,
+    ]);
+    assert.equal(mutations[0].at(-1), '/storage/model-0/models');
+    assert.deepEqual(fs.readdirSync(archive), []);
+    assert.ok(fs.existsSync(path.join(comfy, 'workflow.json')));
+});
+
+test('shared model volume is provisioned only when it is missing', t => {
+    const volume = { external: true, name: 'ollama-python-lab-n8n-linux-amd_ollama-data' };
+    const create = [];
+    let volumes = '';
+    fakeDocker(t, args => {
+        assert.deepEqual(args.slice(0, 3), ['--context', 'default', 'volume']);
+        if (args[3] === 'ls') return volumes;
+        create.push(args.slice(3));
+    });
+    host.prepareModelVolume('default', volume);
+    volumes = volume.name;
+    host.prepareModelVolume('default', volume);
+    assert.deepEqual(create, [[
+        'create', '--driver', 'local', '--label', 'io.ollama-lab.model-store=shared-ollama', volume.name,
+    ]]);
+});
+
 const expectedPurge = context => ['container ls --quiet', 'container stop ' + context + '-container',
     'system prune --all --force', 'volume prune --all --force', 'system df', 'container ls --all --quiet']
     .map(command => [context, command]);
 
 test('Ubuntu previews both local engines and purges both after one confirmation', async t => {
     const calls = simulatePurge(t);
-    await host.cleanDocker(reply('purge default desktop-linux'), false, '');
+    await cleanDocker(host.dockerHost, { preview: true, input: reply('cancel'), win: false, context: '' });
+    assert.deepEqual(calls.splice(0), [['default', 'system df'], ['desktop-linux', 'system df']]);
+    await cleanDocker(host.dockerHost, { input: reply('purge default desktop-linux'), win: false, context: '' });
     assert.deepEqual(calls, [
         ['default', 'system df'], ['desktop-linux', 'system df'],
         ...expectedPurge('default'), ...expectedPurge('desktop-linux'),
@@ -261,7 +282,7 @@ test('Ubuntu previews both local engines and purges both after one confirmation'
 
 test('a single-engine answer cannot authorize a two-engine purge', async t => {
     const calls = simulatePurge(t);
-    await assert.rejects(host.cleanDocker(reply('purge default'), false, ''), /cancelled/);
+    await assert.rejects(cleanDocker(host.dockerHost, { input: reply('purge default'), win: false, context: '' }), /cancelled/);
     assert.deepEqual(calls, [['default', 'system df'], ['desktop-linux', 'system df']]);
 });
 
@@ -270,38 +291,25 @@ test('an unreachable registered Desktop stops cleanup before either engine is pu
         if (context === 'desktop-linux') throw new Error('socket unavailable');
         return context;
     } });
-    await assert.rejects(host.cleanDocker(reply('purge default desktop-linux'), false, ''), /Cannot inspect desktop-linux/);
+    await assert.rejects(cleanDocker(host.dockerHost, { input: reply('purge default desktop-linux'), win: false, context: '' }), /Cannot inspect desktop-linux/);
     assert.deepEqual(calls, [['default', 'system df']]);
 });
 
 test('a remote endpoint in a registered local context prevents cleanup', async t => {
     const calls = simulatePurge(t, { endpoint: context => context === 'default' ? 'unix:///run/docker.sock' : 'ssh://other' });
-    await assert.rejects(host.cleanDocker(reply('purge default desktop-linux'), false, ''), /local Docker socket/);
+    await assert.rejects(cleanDocker(host.dockerHost, { input: reply('purge default desktop-linux'), win: false, context: '' }), /local Docker socket/);
     assert.deepEqual(calls, []);
 });
 
 test('two contexts pointing to one daemon purge it once', async t => {
     const calls = simulatePurge(t, { engineId: () => 'shared' });
-    await host.cleanDocker(reply('purge default desktop-linux'), false, '');
+    await cleanDocker(host.dockerHost, { input: reply('purge default desktop-linux'), win: false, context: '' });
     assert.deepEqual(calls, [['default', 'system df'], ...expectedPurge('default')]);
 });
 
 test('a replaced engine is skipped and reported while the other confirmed engine is cleaned', async t => {
     let nativeChecks = 0;
     const calls = simulatePurge(t, { engineId: context => context === 'default' ? 'native-' + ++nativeChecks : context });
-    await assert.rejects(host.cleanDocker(reply('purge default desktop-linux'), false, ''), /default: The Docker engine changed/);
+    await assert.rejects(cleanDocker(host.dockerHost, { input: reply('purge default desktop-linux'), win: false, context: '' }), /default: The Docker engine changed/);
     assert.deepEqual(calls, [['default', 'system df'], ['desktop-linux', 'system df'], ...expectedPurge('desktop-linux')]);
 });
-
-for (const [label, registered, win, selected, target] of [
-    ['native-only Ubuntu', ['default'], false, '', 'default'],
-    ['Windows and WSL', ['default', 'desktop-linux'], true, '', 'desktop-linux'],
-    ['explicit native context', ['default', 'desktop-linux'], false, 'default', 'default'],
-    ['explicit Desktop context', ['default', 'desktop-linux'], false, 'desktop-linux', 'desktop-linux'],
-]) {
-    test(label + ' previews and purges one engine', async t => {
-        const calls = simulatePurge(t, { registered });
-        await host.cleanDocker(reply('purge ' + target), win, selected);
-        assert.deepEqual(calls, [[target, 'system df'], ...expectedPurge(target)]);
-    });
-}

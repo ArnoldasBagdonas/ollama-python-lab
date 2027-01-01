@@ -288,32 +288,5 @@
       "default": "qwen4:35b-a3b-q4_K_M",
       "models": ["qwen4:35b-a3b-q4_K_M", "muse-glimmer-1.5:30b"]
     }
-  ],
-  "optional_backends": [
-    {
-      "task": "Spatial vision",
-      "model": "SpatialAxiom-9B",
-      "runtime": "llama.cpp ROCm"
-    },
-    {
-      "task": "Image generation and editing",
-      "model": "SDXL Turbo",
-      "runtime": "Lemonade sd-cpp"
-    },
-    {
-      "task": "3D reconstruction",
-      "model": "Depth Anything 3",
-      "runtime": "depth-anything.cpp Vulkan"
-    },
-    {
-      "task": "3D asset generation",
-      "model": "TRELLIS.2",
-      "runtime": "Lemonade ROCm or Vulkan"
-    },
-    {
-      "task": "3D scene generation",
-      "model": "HunyuanWorld",
-      "runtime": "Separate GPU pipeline"
-    }
   ]
 }

@@ -18,3 +18,9 @@ services:
         read_only: true
         bind:
           create_host_path: false
+
+volumes:
+  ollama-data:
+    # Use the volume already attached to the Windows AMD profile.
+    name: "${COMPOSE_PROJECT_NAME}_ollama-data"
+    external: false

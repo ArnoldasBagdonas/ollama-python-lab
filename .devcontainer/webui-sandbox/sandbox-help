@@ -12,10 +12,10 @@ Sandbox tools
   cad-help                 CAD tool groups
   cad-help freecad         Mechanical modeling and FreeCAD macros
   cad-help kicad           Electronics design and KiCad CLI
-  sandbox-help npu         Installed NPU models and reference inspection
   sandbox-help python      Python tools
 
 Work in /sandbox. Use a tool's native --help to find its full options.
+Use curl, HTTPS Git URLs, or package managers with the configured proxy to fetch public dependencies.
 HELP
         ;;
     cad)
@@ -55,18 +55,6 @@ KiCad
 
 Use the editors for interactive design and the CLI for checks, jobsets,
 library operations, documentation, fabrication outputs, and 3D exports.
-HELP
-        ;;
-    npu)
-        cat <<'HELP'
-NPU models on the supported profile
-  npu_models              List installed models with capabilities and task guidance
-  npu_inspect_reference   Inspect a local image with an installed vision model
-  npu_transcribe          Transcribe a local WAV with installed Parakeet
-
-These are WebUI tools offered when sandbox is selected on the NPU profile.
-Choose an installed model that matches the task. Use make npu in the VS Code
-devcontainer terminal to manage installed models and model contexts.
 HELP
         ;;
     python)

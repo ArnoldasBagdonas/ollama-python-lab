@@ -1,6 +1,7 @@
+// Activates the VS Code extension and bridges workspace commands to the browser preview.
 const net = require('node:net');
 const vscode = require('vscode');
-const { registerImagePaste } = require('./terminal-image.cjs');
+const { registerImagePaste } = require('./terminal-image-paste.cjs');
 
 function activate(context) {
     registerImagePaste(vscode, context);

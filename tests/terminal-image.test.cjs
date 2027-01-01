@@ -1,7 +1,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { registerImagePaste } = require('../.devcontainer/terminal-image.cjs');
+const path = require('node:path');
+const { registerImagePaste } = require('../.devcontainer/vscode/terminal-image-paste.cjs');
 
 test('image paste sends only a generated file path to the original terminal and leaves the prompt unsubmitted', async t => {
     let openPanel, paste, sent;
@@ -27,6 +28,7 @@ test('image paste sends only a generated file path to the original terminal and 
     const [text, submit] = sent;
     const match = /^\x1b\[200~(\/tmp\/ollama-lab-paste-[\w-]+\/[\w-]+\.png)\x1b\[201~$/.exec(text);
     assert.ok(match);
+    t.after(() => fs.rmSync(path.dirname(match[1]), { recursive: true, force: true }));
     assert.equal(submit, false);
     assert.deepEqual(fs.readFileSync(match[1]), Buffer.from(bytes));
 });

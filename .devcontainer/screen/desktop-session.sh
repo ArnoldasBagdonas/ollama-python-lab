@@ -1,4 +1,5 @@
 #!/bin/bash
+# Runs the noVNC desktop in either the workspace or the Open WebUI sandbox runner.
 set -euo pipefail
 
 export DISPLAY=:99

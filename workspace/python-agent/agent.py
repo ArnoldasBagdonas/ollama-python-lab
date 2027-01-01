@@ -2,6 +2,9 @@
 
 import argparse
 import asyncio
+import json
+import os
+from pathlib import Path
 
 from agents import Agent, AgentsException, OpenAIChatCompletionsModel, Runner, set_tracing_disabled
 from openai import APIError, AsyncOpenAI
@@ -63,14 +66,24 @@ async def run(topic: str, model_name: str, base_url: str) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("topic", nargs="?", default=DEFAULT_TOPIC, help="question for both specialists")
-    parser.add_argument("--model", default="qwen3:4b", help="installed Ollama model tag")
+    parser.add_argument("--model", help="installed Ollama model tag (defaults to the first model recommended by the lab)")
     parser.add_argument("--base-url", default="http://127.0.0.1:11434/v1", help="Ollama OpenAI-compatible URL")
     args = parser.parse_args()
+    model = args.model
+    if model is None:
+        catalog = Path(os.environ.get("LAB_OLLAMA_CATALOG") or
+                       Path(__file__).resolve().parents[2] / "model-config/models.ollama.json")
+        try:
+            model = json.loads(catalog.read_text(encoding="utf-8-sig"))["recommended"][0]["model"]
+            if not isinstance(model, str) or not model.strip():
+                raise ValueError("Missing model tag")
+        except (OSError, ValueError, TypeError, KeyError, IndexError):
+            parser.error(f"Cannot read the default model from {catalog}. Pass --model with an installed Ollama tag.")
 
     try:
-        print(asyncio.run(run(args.topic, args.model, args.base_url)))
+        print(asyncio.run(run(args.topic, model, args.base_url)))
     except (APIError, AgentsException) as error:
-        parser.exit(1, f"Agent run failed for {args.model} at {args.base_url}: {error}\n")
+        parser.exit(1, f"Agent run failed for {model} at {args.base_url}: {error}\n")
 
 
 if __name__ == "__main__":

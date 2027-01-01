@@ -1,7 +1,8 @@
+// Proxies Ollama requests and forwards the n8n and sandbox desktop loopback ports.
 const http = require('node:http');
 const net = require('node:net');
 const { json } = require('node:stream/consumers');
-const { inventory, api, tag, cappedContext } = require('./models.cjs');
+const { inventory, api, tag, cappedContext } = require('./ollama-models.cjs');
 
 function createProxy(upstream = 'http://ollama-direct:11434', readConfig = inventory) {
     const target = new URL(upstream);
@@ -58,6 +59,5 @@ if (require.main === module) {
             browser.pipe(upstream).pipe(browser);
         }).listen(port, '127.0.0.1');
     }
-    if (process.env.LAB_NPU_URL) require('./sandbox-npu.cjs').createSandboxNpu().listen(8766, '0.0.0.0');
 }
 module.exports = { createProxy };
