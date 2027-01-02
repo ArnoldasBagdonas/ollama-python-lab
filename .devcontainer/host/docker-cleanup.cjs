@@ -20,10 +20,10 @@ function cleanupEngine(query, context) {
     return context;
 }
 
-function cleanDevcontainer(host, { preview = false, context = process.env.PURGE_CONTEXT || host.defaultEngine(windows) } = {}) {
+function cleanDevcontainer(host, { preview = false, win = windows, context = process.env.PURGE_CONTEXT || host.defaultEngine(win) } = {}) {
     const { directory, composeContainers, belongsToCheckout, docker, query } = host;
     cleanupEngine(query, context);
-    const containers = composeContainers(context);
+    const containers = inspectCleanupEngine(context, win, () => composeContainers(context));
     const belongsHere = c => belongsToCheckout(c);
     const projects = new Set(containers.filter(belongsHere).map(c => c.project));
     const workspaceImages = new Set();
@@ -61,7 +61,7 @@ function purgeContexts({ output, query, defaultEngine }, win, selected) {
     return contexts.map(context => cleanupEngine(query, context));
 }
 
-function engineAccessHelp(context, win, message) {
+function engineAccessHelp(context, win, message, fullPurge) {
     if (/permission denied|access (?:is )?denied/i.test(message)) {
         return win
             ? 'Use a Windows host terminal under the account that started Docker Desktop.'
@@ -75,22 +75,19 @@ function engineAccessHelp(context, win, message) {
         return start;
     }
     if (context === 'desktop-linux') {
-        return 'Start Docker Desktop on Ubuntu with `systemctl --user start docker-desktop`. '
-            + 'To clean only native Docker, rerun with PURGE_CONTEXT=default.';
+        const start = 'Start Docker Desktop on Ubuntu with `systemctl --user start docker-desktop`.';
+        return fullPurge ? `${start} To clean only native Docker, rerun with PURGE_CONTEXT=default.` : start;
     }
     return 'If native Docker is stopped, start it with `sudo systemctl start docker`.';
 }
 
-function purgeEngineId(query, context, win) {
-    let id;
+function inspectCleanupEngine(context, win, inspect, { fullPurge = false } = {}) {
     try {
-        id = query(context, 'info', '--format', '{{.ID}}');
+        return inspect();
     } catch (error) {
-        throw new Error(`Cannot inspect ${context}.\n${error.message}\n${engineAccessHelp(context, win, error.message)}\n`
+        throw new Error(`Cannot inspect ${context}.\n${error.message}\n${engineAccessHelp(context, win, error.message, fullPurge)}\n`
             + `Verify the connection with \`docker --context ${context} info\` before retrying cleanup.`);
     }
-    if (!id) throw new Error(`Docker returned an empty engine ID for ${context}.`);
-    return id;
 }
 
 async function confirmCleanup(confirmation, input) {
@@ -245,7 +242,8 @@ async function cleanDocker(host, { preview = false, input = process.stdin, win =
     const contexts = purgeContexts(host, win, selected);
     const engines = new Map();
     for (const context of contexts) {
-        const id = purgeEngineId(query, context, win);
+        const id = inspectCleanupEngine(context, win, () => query(context, 'info', '--format', '{{.ID}}'), { fullPurge: true });
+        if (!id) throw new Error(`Docker returned an empty engine ID for ${context}.`);
         if (engines.has(id)) {
             console.log(`${context} shares the engine already listed for ${engines.get(id)}.`);
             continue;

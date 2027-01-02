@@ -145,6 +145,36 @@ test('scoped clean refuses a Compose name shared with a different checkout', t =
     assert.throws(() => cleanDevcontainer(host.dockerHost, { context: 'default' }), /Another checkout/);
 });
 
+test('scoped clean explains how to reconnect to Docker on Windows and Ubuntu', t => {
+    const cases = [
+        {
+            win: true, context: 'desktop-linux', endpoint: 'npipe:////./pipe/dockerDesktopLinuxEngine',
+            detail: 'The system cannot find the file specified.', guidance: /Switch to Linux containers/,
+        },
+        {
+            win: false, context: 'default', endpoint: 'unix:///var/run/docker.sock',
+            detail: 'Cannot connect to the Docker daemon.', guidance: /sudo systemctl start docker/,
+        },
+    ];
+    for (const { win, context, endpoint, detail, guidance } of cases) {
+        const mock = t.mock.method(cp, 'spawnSync', (command, args) => {
+            assert.equal(command, 'docker');
+            assert.deepEqual(args.slice(0, 2), ['--context', context]);
+            if (args[2] === 'context') return { status: 0, stdout: endpoint };
+            assert.equal(args[2], 'ps');
+            return { status: 1, stderr: detail };
+        });
+        assert.throws(() => cleanDevcontainer(host.dockerHost, { win, context }), error => {
+            assert.ok(error.message.includes(detail));
+            assert.match(error.message, guidance);
+            assert.ok(error.message.includes(`docker --context ${context} info`));
+            return true;
+        });
+        assert.equal(mock.mock.callCount(), 2);
+        mock.mock.restore();
+    }
+});
+
 test('account recovery selects the right service in this checkout and only restarts n8n after success', t => {
     const directory = path.join(root, '.devcontainer');
     let resetStatus = 0;
